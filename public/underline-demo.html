@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Interactive Highlighted Sentence Underline Motion Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #fdfdfb;
+      color: #1a1a1a;
+      line-height: 1.8;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .demo-header {
+      max-width: 720px;
+      width: 100%;
+      margin: 20px 0 30px;
+      padding: 20px;
+      background: #ffffff;
+      border: 1px solid #e2e2dc;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .demo-header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .demo-header p {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #555;
+    }
+
+    .input-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #cccccc;
+      border-radius: 2px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 70px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group textarea:focus {
+      border-color: #1a1a1a;
+    }
+
+    .container {
+      max-width: 720px;
+      width: 100%;
+      margin: 80px 0;
+    }
+
+    .spacer {
+      height: 50vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8e8e8a;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px dashed #e5e5e0;
+      width: 100%;
+      max-width: 720px;
+      margin: 20px 0;
+    }
+
+    .target-sentence-container {
+      font-size: 17px;
+      line-height: 1.95;
+      color: #222222;
+      font-weight: 300;
+      word-break: keep-all;
+    }
+
+    /* 
+      [요구사항 1~4]
+      1. 명확하고 깔끔한 직선 (Solid Line)
+      2. 두께: 3px
+      3. 끊김 없는 여러 줄 처리: linear-gradient + box-decoration-break: clone
+      4. 색상: 35% opacity 검은색 (rgba(0, 0, 0, 0.35))
+    */
+    .animated-underline {
+      display: inline;
+      background-image: linear-gradient(to right, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35));
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 0% 3px; /* 3px 두께의 직선 */
+      padding-bottom: 3px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone; /* 반응형 여러 줄에서도 매끄러운 단일 선 연결 */
+      transition: background-size 1.5s cubic-bezier(0.25, 1, 0.5, 1); /* 1.5초 동안 그려지는 애니메이션 */
+    }
+
+    /* 화면(뷰포트) 진입 시 가시화 클래스 */
+    .animated-underline.is-visible {
+      background-size: 100% 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 실시간 입력 컨트롤 패널 -->
+  <div class="demo-header">
+    <h1>✨ 강조 문장 밑줄 애니메이션 실시간 테스트</h1>
+    <p>아래 입력창에 강조하고자 하는 문장을 자유롭게 적으면, 3px 두께 & 35% opacity 검은색 직선 밑줄과 1.5초 흐름 모션이 실시간 적용됩니다.</p>
+    
+    <div class="input-group">
+      <label for="customInput">강조 문장 입력 (CUSTOM HIGHLIGHTED SENTENCE)</label>
+      <textarea id="customInput" placeholder="강조할 문장을 입력하세요...">Following the exhibition, the entire pavilion is intentionally disassembled, and its modular components are thoughtfully repurposed into functional, high-end everyday furniture.</textarea>
+    </div>
+  </div>
+
+  <div class="spacer">스크롤을 내려 아래 문장을 확인하세요 ↓</div>
+
+  <div class="container">
+    <p class="target-sentence-container">
+      <span class="animated-underline" id="targetSentence">
+        Following the exhibition, the entire pavilion is intentionally disassembled, and its modular components are thoughtfully repurposed into functional, high-end everyday furniture.
+      </span>
+    </p>
+  </div>
+
+  <div class="spacer">화면 밖으로 스크롤한 후 다시 들어오면 밑줄 모션이 다시 실행됩니다 ↑</div>
+
+  <!-- [요구사항 5 & 6] Intersection Observer API 기반 반복 실행 모션 스크립트 -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const target = document.getElementById("targetSentence");
+      const customInput = document.getElementById("customInput");
+
+      if (!target) return;
+
+      // 실시간 입력 연동
+      if (customInput) {
+        customInput.addEventListener("input", (e) => {
+          target.textContent = e.target.value || "문장을 입력해주세요.";
+          // 모션 리셋 후 재실행
+          target.classList.remove("is-visible");
+          setTimeout(() => {
+            target.classList.add("is-visible");
+          }, 50);
+        });
+      }
+
+      // 뷰포트 교차 감지 옵션
+      const observerOptions = {
+        root: null,
+        rootMargin: "0px",
+        threshold: 0.2 // 문장이 뷰포트에 20% 이상 노출 시 작동
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // 뷰포트에 진입할 때마다 is-visible 클래스 추가 -> 1.5초간 왼쪽에서 오른쪽으로 밑줄이 채워짐
+            entry.target.classList.add("is-visible");
+          } else {
+            // 뷰포트에서 벗어나면 클래스 제거 -> 재진입 시 모션이 다시 처음부터 그려지도록 초기화
+            entry.target.classList.remove("is-visible");
+          }
+        });
+      }, observerOptions);
+
+      observer.observe(target);
+    });
+  </script>
+</body>
+</html>

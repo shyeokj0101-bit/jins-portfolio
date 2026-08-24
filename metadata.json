@@ -1,0 +1,6 @@
+{
+  "name": "Jin's Portfolio",
+  "description": "A minimalist woodwork and furniture design portfolio demonstrating high craftsmanship and sensory materiality.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

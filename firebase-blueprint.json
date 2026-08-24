@@ -1,0 +1,24 @@
+{
+  "entities": {
+    "items": {
+      "title": "Furniture and Craft Works",
+      "description": "Collection of curated woodcraft and furniture items",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "woodType": { "type": "string" },
+        "dimensions": { "type": "string" },
+        "year": { "type": "string" },
+        "finish": { "type": "string" },
+        "hasStarDrawing": { "type": "boolean" },
+        "highlightedSentence": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["title", "description", "imageUrl"]
+    }
+  }
+}
