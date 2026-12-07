@@ -184,17 +184,16 @@
 
   /* the plate height follows the title bar, so every plate is exactly one screen.
      the demo strip and the header stay put above it, so measure the whole stack. */
+  /* the whole top is one sticky header, so its height is the offset of the stage */
   function stickyTop() {
-    const strip = $('.strip');
-    const head = $('.site-head');
-    return (strip ? strip.offsetHeight : 0) + (head ? head.offsetHeight : 0);
+    const chrome = $('#topChrome');
+    return chrome ? chrome.offsetHeight - marqueeBar.offsetHeight : 0;
   }
   function measureBars() {
-    const strip = $('.strip');
+    const chrome = $('#topChrome');
     const root = document.documentElement.style;
-    root.setProperty('--stripH', (strip ? strip.offsetHeight : 0) + 'px');
-    root.setProperty('--stick', stickyTop() + 'px');
     root.setProperty('--mqh', marqueeBar.offsetHeight + 'px');
+    root.setProperty('--stick', ((chrome ? chrome.offsetHeight : 0) - marqueeBar.offsetHeight) + 'px');
   }
 
   const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;

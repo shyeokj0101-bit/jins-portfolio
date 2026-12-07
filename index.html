@@ -16,13 +16,15 @@
 </head>
 <body>
 
+<!-- ── one sticky chrome: notice strip + header + title track ── -->
+<header class="top-chrome" id="topChrome">
 <!-- ── notice strip ─────────────────────────────────────────────── -->
 <div class="strip">
   <span><b>assignment demo</b> · 본 사이트는 과제 제출용 시연 사이트입니다 — 실제 결제·배송은 이루어지지 않습니다</span>
 </div>
 
 <!-- ── header ───────────────────────────────────────────────────── -->
-<header class="site-head">
+<div class="site-head">
   <div class="head-in">
     <a class="brand" href="#top" aria-label="shell we 홈">
       <img class="brand-mark" src="assets/img/wordmark.svg" alt="shell we" width="82" height="17" />
@@ -35,13 +37,7 @@
       [ cart <span class="n" id="cartCount">0</span> ]
     </button>
   </div>
-</header>
-
-<main id="top">
-
-<!-- ── showcase: three plates stacked; scrolling walks down the collection ── -->
-<div class="showcase" id="showcase">
-
+</div>
   <!-- sticky title track: the flower on stage takes the middle, bold & upright -->
   <div class="marquee-bar" id="marqueeBar">
     <div class="marquee" role="tablist" aria-label="컬렉션 선택" id="marquee">
@@ -54,6 +50,13 @@
       </div>
     </div>
   </div>
+
+</header>
+
+<main id="top">
+
+<!-- ── showcase: three plates stacked; scrolling walks down the collection ── -->
+<div class="showcase" id="showcase">
 
   <div class="stage-stack" id="stageStack">
 

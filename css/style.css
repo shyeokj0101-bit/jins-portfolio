@@ -81,8 +81,14 @@ a{color:inherit; text-decoration:none}
 /* ==========================================================================
    top strip + header
    ========================================================================== */
+/* one sticky unit for the whole top: notice strip, header and title track.
+   iOS Safari cannot slide one sticky element under another if there is only one. */
+.top-chrome{
+  position:sticky; top:0; z-index:60;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
 .strip{
-  position:sticky; top:0; z-index:62;
   border-bottom:1px solid var(--line);
   background:var(--paper);
   font-family:var(--mono); font-size:10px; letter-spacing:.1em;
@@ -93,7 +99,7 @@ a{color:inherit; text-decoration:none}
 .strip b{color:var(--ink); font-weight:500}
 
 .site-head{
-  position:sticky; top:var(--stripH,34px); z-index:60;
+  position:relative; z-index:2;
   background:rgba(243,240,232,.88);
   backdrop-filter:saturate(1.1) blur(14px);
   -webkit-backdrop-filter:saturate(1.1) blur(14px);
@@ -133,7 +139,7 @@ a{color:inherit; text-decoration:none}
    its neighbours wait at the two edges, italic and faint
    ========================================================================== */
 .marquee-bar{
-  position:sticky; top:var(--stick,92px); z-index:40;
+  position:relative; z-index:1;
   background:var(--paper);
   border-bottom:1px solid var(--line);
   overflow:hidden;
@@ -183,7 +189,9 @@ a{color:inherit; text-decoration:none}
 /* ==========================================================================
    the showcase — three plates, one under the next
    ========================================================================== */
-.showcase{background:var(--paper); position:relative}
+.showcase{background:var(--paper); position:relative;
+  /* room to bring the third box up under the sticky title track */
+  padding-bottom:calc(var(--mqh,96px) + 64px)}
 .stage-stack{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,0fr);
@@ -200,7 +208,7 @@ a{color:inherit; text-decoration:none}
 @supports not (height:100svh){
   .scard{height:calc(100vh - var(--stick,92px) - var(--mqh,96px))}
 }
-.scard .stage{flex:1; height:auto; min-height:0; background:var(--dark)}
+.scard .stage{flex:1; height:auto; min-height:0; background:#101115}
 .scard-bar{
   flex:0 0 auto;
   display:flex; align-items:center; gap:12px;
@@ -239,7 +247,7 @@ a{color:inherit; text-decoration:none}
   transition:background-color .6s ease;
 }
 .stage-bg{
-  position:absolute; inset:0; background-size:cover; background-position:center 62%;
+  position:absolute; inset:0; z-index:0; background-size:cover; background-position:center 62%;
   opacity:0; transition:opacity .7s ease, transform 1.2s ease;
   transform:scale(1.02); mix-blend-mode:screen; filter:grayscale(1);
   pointer-events:none;
@@ -273,9 +281,12 @@ a{color:inherit; text-decoration:none}
 /* purchase page only — see body.shop .stage-art */
 .stage-art{display:none}
 .stage-loader{
-  position:absolute; inset:auto 0 50% 0; text-align:center; z-index:1;
+  position:absolute; inset:auto 0 auto 0; top:50%; translate:0 -50%;
+  margin:0 auto; width:max-content; max-width:calc(100% - 40px);
+  padding:12px 18px; z-index:1;
+  background:rgba(16,17,21,.82); border:1px solid rgba(246,244,239,.28);
   font-family:var(--mono); font-size:10px; letter-spacing:.22em; text-transform:uppercase;
-  color:rgba(246,244,239,.5); transition:opacity .4s ease;
+  color:rgba(246,244,239,.86); transition:opacity .4s ease;
 }
 .stage-loader.done{opacity:0}
 
@@ -791,10 +802,12 @@ a{color:inherit; text-decoration:none}
   .strip{font-size:9px; letter-spacing:.06em; padding:6px 14px}
   .mq-track{padding:11px 0 7px; gap:22px}
   .mq{font-size:30px}
-  .scard-bar{gap:9px; padding:10px var(--pad)}
+  .scard-bar{gap:8px; padding:10px var(--pad); flex-wrap:nowrap; white-space:nowrap}
   .scard-kr{display:none}
   .scard-idx{display:none}
-  .scard-open{padding:7px 9px; font-size:9px; letter-spacing:.08em}
+  .scard-name{font-size:16px; overflow:hidden; text-overflow:ellipsis}
+  .scard-price{font-size:10.5px; letter-spacing:0}
+  .scard-open{padding:7px 8px; font-size:9px; letter-spacing:.06em; flex:0 0 auto}
   .card-media{width:40%}
   .card-body .nm{font-size:18px}
   .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1017,7 +1030,7 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
 }
 @media (max-width:600px){
   .open-prompt{bottom:20px}
-  body.shop .stage-hinttop{display:none}
+  .stage-hinttop{display:none}
   .open-prompt .t{font-size:9px; padding:9px 13px 8px; letter-spacing:.12em; white-space:nowrap}
   .open-prompt .s{display:none}
   .shop-kv{grid-template-columns:1fr}
