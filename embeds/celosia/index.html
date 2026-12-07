@@ -1548,15 +1548,15 @@ function drawFlower(view, s, dpr, p) {
   const rgba = (c, k, a) => `rgba(${Math.min(255, Math.max(0, c[0] * k)) | 0},${Math.min(255, Math.max(0, c[1] * k)) | 0},${Math.min(255, Math.max(0, c[2] * k)) | 0},${a})`;
 
   /* ---- exact visibility: BSP of the boards' mid-planes -----------------
-     Every plate is a flat board and the boards really do cross in space: the
-     four Y-ribs meet on the axis, each cloud petal is threaded onto a wing so
-     the wing runs through its slit, and the stem passes through all of them.
-     One depth key per board can never order such a pair — at the angle where
-     their mean depths swap, the same two plates flip and the white 자개 is
-     sliced for a frame (the blink the pod showed while it turned). So the
-     boards are cut along their true 3-D intersections and every fragment is
-     painted strictly back-to-front for the camera: no rank, no threshold,
-     nothing to pop at any yaw or pitch. */
+     Every piece is a flat board, and the boards really do cross in space: the
+     four Y-ribs meet on the axis, each petal is bisected lengthwise by the rib
+     plate it is threaded onto, and the stem runs through all of them. One
+     depth key per board can never order such a pair — at the angle where their
+     mean depths swap, the same two boards flip and a rib/wing is sliced for a
+     frame (the 꽃술 vanishing in the top view, ribs and petals trading places
+     while the turntable turns). So the boards are cut along their true 3-D
+     intersections and every fragment is painted strictly back-to-front for the
+     camera: no rank, no threshold, nothing to pop at any yaw or pitch. */
   const EPS = 5e-4;        /* units (0.05 mm) — the plane offset treated as zero */
   const CUT_EPS = 5e-3;
 
@@ -1607,8 +1607,8 @@ function drawFlower(view, s, dpr, p) {
       if (!arr.length) return null;
       if (depth > 40) return { leaf: arr.slice() };
       /* the first board of the list picks the splitting plane: the petals are
-         pushed in first, so a petal plane is used above a rib plane and
-         whatever sits on a petal is ordered against that petal itself */
+         pushed in before the ribs, so a petal plane is used above a rib plane
+         and whatever sits on a petal is ordered against that petal itself */
       let seed = arr[0];
       for (let i = 1; i < arr.length; i++) if (arr[i].prio < seed.prio) seed = arr[i];
       const n = seed.plane.n, d = seed.plane.d;
@@ -1695,11 +1695,18 @@ function drawFlower(view, s, dpr, p) {
       const rim = Math.pow(1 - Math.abs(nv[2]), 2.2) * .35;
       const shade = (.45 + diff * .62 + rim) * glow;
       /* the board's own mid-plane and half thickness (exact for any pose) */
+      const faceS = (useF ? pl.F : pl.B).map(place);
       const mid = [], dv = [0, 0, 0];
       for (let i = 0; i < pl.F.length; i++) {
         const f = place(pl.F[i]), b = place(pl.B[i]);
         mid.push([(f[0] + b[0]) / 2, (f[1] + b[1]) / 2, (f[2] + b[2]) / 2]);
         if (i === 0) { dv[0] = (f[0] - b[0]) / 2; dv[1] = (f[1] - b[1]) / 2; dv[2] = (f[2] - b[2]) / 2; }
+      }
+      let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+      for (const q of faceS) {
+        const s2 = prjW(q);
+        if (s2[0] < bx0) bx0 = s2[0]; if (s2[0] > bx1) bx1 = s2[0];
+        if (s2[1] < by0) by0 = s2[1]; if (s2[1] > by1) by1 = s2[1];
       }
       /* the 자개 is glued to one face; seen at a grazing angle it is not shown
          at all, so a plate edge-on can never flash a white hairline */
@@ -1712,6 +1719,7 @@ function drawFlower(view, s, dpr, p) {
         decor: showInlay ? [pl.inlay.map(place)] : null,
         useF: useF,
         prio: piece.group === "petals" ? 0 : 1,
+        gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
         inlayColor: pl.inlayColor, alpha: a
@@ -1730,26 +1738,21 @@ function drawFlower(view, s, dpr, p) {
 
   ctx.setTransform(...view);
   const w2 = 1.2 * dpr / s;
-  const pathOf = pts => {
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
-    ctx.closePath();
-  };
   for (const it of order) {
-    const m = it.poly.length, n = it.dv;
+    const n = it.dv, m = it.poly.length;
     const face = [], back = [];
     for (let k = 0; k < m; k++) {
       const q = it.poly[k];
       face.push(prjW([q[0] + n[0], q[1] + n[1], q[2] + n[2]]));
       back.push(prjW([q[0] - n[0], q[1] - n[1], q[2] - n[2]]));
     }
-    const F = it.useF ? face : back, B = it.useF ? back : face;
+    const F = face, B = back;
+    const vis = it.useF ? face : back;
     /* the footprint's winding gives every edge its true outward normal: the
        1.2 mm thickness band along an edge is a surface only on the side of the
-       board that turns AWAY from the camera — the rest of the band is hidden by
-       the board itself, and drawing it on a plate caught edge-on would lay a
-       ladder of rungs across it */
+       board that turns AWAY from the camera — the rest of the band is hidden
+       by the board itself, and on a plate caught edge-on (a Y-rib seen from
+       above) drawing it would lay a ladder of rungs across the plate. */
     let ax = 0, ay = 0, az = 0;
     for (let k = 0; k < m; k++) {
       const j = (k + 1) % m, a0 = it.poly[k], b0 = it.poly[j];
@@ -1780,16 +1783,21 @@ function drawFlower(view, s, dpr, p) {
     if (band) { ctx.fillStyle = it.edge; ctx.fill(); }
     /* 2) the face the camera sees, stroked with its own colour so the seam
           between two fragments of one board never shows */
-    pathOf(F);
+    ctx.beginPath();
+    ctx.moveTo(vis[0][0], vis[0][1]);
+    for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
+    ctx.closePath();
     ctx.fillStyle = it.fill; ctx.fill();
     ctx.strokeStyle = it.fill; ctx.lineWidth = w2; ctx.stroke();
-    /* 3) the 자개 inlay on the pearl face, clipped by the same planes as its
-          own board and to the fragment it is glued to, so a rib passing through
-          the petal's slit can never slice it or let a white hairline slip past
-          the rim while the flower turns */
+    /* 3) the 자개 inlay, clipped by the same planes as its own petal and to the
+          fragment it is glued to, so no rib can ever slice it or let a white
+          hairline slip past the rim while the flower turns */
     if (it.decor) {
       ctx.save();
-      pathOf(F);
+      ctx.beginPath();
+      ctx.moveTo(vis[0][0], vis[0][1]);
+      for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
+      ctx.closePath();
       ctx.clip();
       for (const dp of it.decor) {
         if (dp.length < 3) continue;
