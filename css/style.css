@@ -808,7 +808,7 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .strip-line2{display:block}
   .brand-line{display:none}
   .head-in{gap:8px}
-  .brand img{height:18px}
+  .brand img{height:14px}
   .nav{display:flex; gap:6px; margin-left:auto; align-items:center}
   .nav a,.nav button{font-size:8.5px; letter-spacing:.06em; padding:3px 2px; white-space:nowrap}
   .cart-btn{margin-left:4px; font-size:8px; letter-spacing:.05em; padding:3px 6px; white-space:nowrap}
@@ -839,12 +839,12 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .wordmark-row{height:26px}
   .strip{font-size:7.5px; letter-spacing:.04em; padding:3px 12px}
   .mq-track{padding:18px 10px 10px; gap:clamp(14px,4vw,24px); justify-content:flex-start}
-  .mq{font-size:clamp(16px,4.4vw,22px); gap:1px}
+  .mq{font-size:clamp(18px,5.2vw,24px); gap:1px}
   .mq sup{position:static; font-size:7.5px; letter-spacing:.02em; line-height:1.15; white-space:nowrap}
   .scard-bar{gap:8px; padding:10px var(--pad); flex-wrap:nowrap; white-space:nowrap}
   .scard-kr{display:none}
   .scard-idx{display:none}
-  .scard-name{font-size:16px; overflow:hidden; text-overflow:ellipsis}
+  .scard-name{font-size:20px; overflow:hidden; text-overflow:ellipsis}
   .scard-price{font-size:10.5px; letter-spacing:0}
   .scard-open{padding:7px 8px; font-size:9px; letter-spacing:.06em; flex:0 0 auto}
   .card-media{width:40%}
