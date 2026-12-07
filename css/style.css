@@ -1157,22 +1157,16 @@ body.is-brand #brandPage{display:block}
   animation:wmWheelBot 3.4s cubic-bezier(.35,0,.25,1) infinite;
 }
 @keyframes wmWheelTop{
-  0%, 10%{opacity:0; transform:translate(-30px, -14px)}
-  18%{opacity:1; transform:translate(20px, 0px)}
-  28%{transform:translate(145px, -8px)}
-  38%{transform:translate(230px, 4px)}
-  48%{transform:translate(425px, -8px)}
-  58%{opacity:1; transform:translate(565px, 2px)}
-  68%, 100%{opacity:0; transform:translate(620px, -14px)}
+  0%, 10%{opacity:0; transform:translateX(-36px)}
+  16%{opacity:1; transform:translateX(0px)}
+  60%{opacity:1; transform:translateX(586px)}
+  68%, 100%{opacity:0; transform:translateX(624px)}
 }
 @keyframes wmWheelBot{
-  0%, 10%{opacity:0; transform:translate(-30px, 14px)}
-  18%{opacity:1; transform:translate(20px, 0px)}
-  28%{transform:translate(145px, 8px)}
-  38%{transform:translate(230px, -4px)}
-  48%{transform:translate(425px, 8px)}
-  58%{opacity:1; transform:translate(565px, -2px)}
-  68%, 100%{opacity:0; transform:translate(620px, 14px)}
+  0%, 10%{opacity:0; transform:translateX(-36px)}
+  16%{opacity:1; transform:translateX(0px)}
+  60%{opacity:1; transform:translateX(586px)}
+  68%, 100%{opacity:0; transform:translateX(624px)}
 }
 .bp-stage-copy{
   position:relative; width:min(540px, 90vw); min-height:140px;
