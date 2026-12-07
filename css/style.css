@@ -54,7 +54,7 @@
 }
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--head) + 14px)}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--stick,92px) + 14px)}
 html,body{margin:0;padding:0}
 body{
   background:var(--paper); color:var(--ink);
@@ -82,6 +82,7 @@ a{color:inherit; text-decoration:none}
    top strip + header
    ========================================================================== */
 .strip{
+  position:sticky; top:0; z-index:62;
   border-bottom:1px solid var(--line);
   background:var(--paper);
   font-family:var(--mono); font-size:10px; letter-spacing:.1em;
@@ -92,7 +93,7 @@ a{color:inherit; text-decoration:none}
 .strip b{color:var(--ink); font-weight:500}
 
 .site-head{
-  position:sticky; top:0; z-index:60;
+  position:sticky; top:var(--stripH,34px); z-index:60;
   background:rgba(243,240,232,.88);
   backdrop-filter:saturate(1.1) blur(14px);
   -webkit-backdrop-filter:saturate(1.1) blur(14px);
@@ -127,36 +128,106 @@ a{color:inherit; text-decoration:none}
 .cart-btn .n{font-variant-numeric:tabular-nums}
 
 /* ==========================================================================
-   marquee of titles (product switcher)
+   marquee of titles — sticky above the plates
+   the flower on stage takes the middle in full ink, upright & bold;
+   its neighbours wait at the two edges, italic and faint
    ========================================================================== */
-.marquee{
+.marquee-bar{
+  position:sticky; top:var(--stick,92px); z-index:40;
+  background:var(--paper);
   border-bottom:1px solid var(--line);
-  overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
+  overflow:hidden;
+  max-height:240px;
+  transition:max-height .58s cubic-bezier(.22,.68,.28,1), opacity .38s ease, border-color .4s ease;
 }
-.marquee::-webkit-scrollbar{display:none}
-.mq-in{
-  max-width:var(--max); margin:0 auto; padding:16px var(--pad) 10px;
-  display:flex; align-items:flex-start; gap:clamp(18px,2.4vw,46px);
-  width:max-content; min-width:100%;
+.marquee{overflow:hidden}
+.mq-view{
+  overflow:hidden;
+  /* the row runs off both edges: the neighbouring titles dissolve there */
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 42px,#000 calc(100% - 42px),rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 42px,#000 calc(100% - 42px),rgba(0,0,0,0) 100%);
 }
-@media (min-width:1000px){
-  .mq-in{width:100%; justify-content:space-between}
+.mq-track{
+  position:relative;
+  display:flex; align-items:flex-start;
+  gap:clamp(20px,3vw,52px);
+  padding:15px 0 9px;
+  width:max-content;
+  will-change:transform;
+  transition:transform .95s cubic-bezier(.22,.72,.24,1);
 }
 .mq{
+  position:relative;
   font-family:var(--serif); font-size:clamp(26px,4.3vw,54px); line-height:1.06;
   letter-spacing:-.012em; white-space:nowrap; color:var(--ink);
-  opacity:.34; transition:opacity .25s ease;
+  font-style:italic; font-weight:400; opacity:.32;
+  transition:opacity .5s ease, color .5s ease;
   display:flex; align-items:flex-start; gap:2px;
 }
-.mq sup{
-  font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:lowercase;
-  opacity:.75; transform:translateY(-.45em); margin-right:5px; font-weight:400;
+/* reserve the upright bold width so a title never reflows while it thickens */
+.mq-t{display:inline-block}
+.mq-t::after{
+  content:attr(data-t); display:block; height:0; overflow:hidden;
+  visibility:hidden; font-style:normal; font-weight:700;
 }
-.mq:hover{opacity:.72}
-.mq[aria-selected="true"]{opacity:1}
-.mq[aria-selected="true"] sup{opacity:.9}
-.mq:last-child{padding-right:8px}
+.mq sup{
+  /* the label rides above the title so the title itself reads clean */
+  position:absolute; left:1px; top:-1.15em; margin:0;
+  font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:lowercase;
+  opacity:.75; font-weight:400; font-style:normal;
+}
+.mq:hover{opacity:.6}
+.mq.on{opacity:1; font-style:normal; font-weight:700}
+.mq.on sup{opacity:.9}
+
+/* ==========================================================================
+   the showcase — three plates, one under the next
+   ========================================================================== */
+.showcase{background:var(--paper); position:relative}
+.stage-stack{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,0fr);
+  gap:0;
+  transition:grid-template-columns .64s cubic-bezier(.22,.68,.28,1);
+}
+.scard{
+  grid-column:1;
+  display:flex; flex-direction:column;
+  height:calc(100svh - var(--stick,92px) - var(--mqh,96px));
+  min-height:440px;
+  background:var(--paper);
+}
+@supports not (height:100svh){
+  .scard{height:calc(100vh - var(--stick,92px) - var(--mqh,96px))}
+}
+.scard .stage{flex:1; height:auto; min-height:0; background:var(--dark)}
+.scard-bar{
+  flex:0 0 auto;
+  display:flex; align-items:center; gap:12px;
+  padding:12px var(--pad);
+  background:var(--paper);
+  border-top:1px solid var(--line);
+  overflow:hidden; max-height:80px;
+  transition:max-height .5s cubic-bezier(.22,.68,.28,1), opacity .3s ease,
+             padding .5s cubic-bezier(.22,.68,.28,1), border-color .4s ease;
+}
+.scard-bar .tri{
+  width:0; height:0; flex:0 0 auto;
+  border-left:6px solid var(--ink); border-top:4px solid transparent; border-bottom:4px solid transparent;
+}
+.scard-idx{color:var(--muted); font-size:10px; letter-spacing:.1em}
+.scard-name{
+  font-family:var(--serif); font-size:clamp(17px,1.5vw,21px); line-height:1.2;
+  letter-spacing:-.01em; white-space:nowrap;
+}
+.scard-kr{color:var(--muted); font-size:10px; letter-spacing:.1em; margin-left:2px}
+.scard-price{margin-left:auto; font-size:11.5px; letter-spacing:.03em; white-space:nowrap}
+.scard-open{
+  font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  border:1px solid var(--line-2); padding:8px 11px; white-space:nowrap;
+  transition:background .18s ease, color .18s ease, border-color .18s ease;
+}
+.scard-open:hover{background:var(--ink); color:var(--paper); border-color:var(--ink)}
 
 /* ==========================================================================
    hero stage
@@ -165,6 +236,7 @@ a{color:inherit; text-decoration:none}
 .stage{
   position:relative; height:clamp(440px,76vh,760px);
   overflow:hidden; isolation:isolate;
+  transition:background-color .6s ease;
 }
 .stage-bg{
   position:absolute; inset:0; background-size:cover; background-position:center 62%;
@@ -181,16 +253,21 @@ a{color:inherit; text-decoration:none}
 }
 .stage-frame{
   position:absolute; inset:0; z-index:2;
-  opacity:0; transition:opacity .45s ease;
+  opacity:0;
+  transition:opacity .45s ease, inset .62s cubic-bezier(.22,.68,.28,1);
 }
 .stage-frame.on{opacity:1}
-.stage-frame iframe{
-  border:0; width:100%; height:100%; display:block; background:transparent;
-  filter:saturate(1.02);
+/* one pre-built viewer per flower, stacked: the active one fades in while the
+   others keep their state, paused, so scrolling back is instant */
+.stage-iframe{
+  position:absolute; inset:0; border:0; width:100%; height:100%; display:block;
+  background:transparent; filter:saturate(1.02);
+  opacity:0; pointer-events:none;
+  transition:opacity .55s ease;
   /* the viewer takes the pointer itself: dragging turns the box 360°,
      a clean tap still opens it. vertical swipes stay with the page */
-  pointer-events:auto;
 }
+.stage-iframe.on{opacity:1; pointer-events:auto}
 /* retired: the viewer used to be a picture with a transparent click layer over it */
 .stage-hit{display:none!important}
 /* purchase page only — see body.shop .stage-art */
@@ -212,12 +289,14 @@ a{color:inherit; text-decoration:none}
   display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
   padding:clamp(14px,2vw,26px) var(--pad);
 }
-.stage-top .mono{color:rgba(246,244,239,.62)}
+.stage-top .mono{color:rgba(246,244,239,.62); transition:opacity .3s ease}
+.stage-meta{transition:opacity .3s ease}
 .stage-top .num{color:var(--cream); font-variant-numeric:tabular-nums}
 .stage-bottom{
   position:absolute; bottom:0; left:0; right:0;
   display:flex; justify-content:space-between; align-items:flex-end; gap:18px;
   padding:clamp(14px,2vw,26px) var(--pad);
+  transition:opacity .3s ease, transform .45s cubic-bezier(.22,.68,.28,1);
 }
 .stage-id{max-width:min(60ch,62vw)}
 .stage-id .kicker{
@@ -247,6 +326,9 @@ a{color:inherit; text-decoration:none}
   display:flex; justify-content:space-between; gap:18px; align-items:center;
   padding:11px var(--pad); background:var(--paper);
   font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+  max-height:90px; overflow:hidden;
+  transition:max-height .5s cubic-bezier(.22,.68,.28,1), opacity .32s ease,
+             padding .5s cubic-bezier(.22,.68,.28,1), border-color .4s ease;
 }
 .stage-note .r{color:var(--ink); opacity:.8}
 
@@ -707,8 +789,12 @@ a{color:inherit; text-decoration:none}
   .brandline{grid-template-columns:1fr; gap:8px}
   .wordmark-row{height:26px}
   .strip{font-size:9px; letter-spacing:.06em; padding:6px 14px}
-  .mq-in{padding:12px var(--pad) 8px; gap:20px}
+  .mq-track{padding:11px 0 7px; gap:22px}
   .mq{font-size:30px}
+  .scard-bar{gap:9px; padding:10px var(--pad)}
+  .scard-kr{display:none}
+  .scard-idx{display:none}
+  .scard-open{padding:7px 9px; font-size:9px; letter-spacing:.08em}
   .card-media{width:40%}
   .card-body .nm{font-size:18px}
   .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -749,7 +835,7 @@ a{color:inherit; text-decoration:none}
 
 /* ---- the closed box prompt ---- */
 .open-prompt{
-  position:absolute; left:50%; bottom:clamp(150px,25%,215px);
+  position:absolute; left:50%; bottom:clamp(24px,6%,54px);
   transform:translate(-50%,0);
   display:flex; flex-direction:column; align-items:center; gap:7px;
   pointer-events:none; z-index:4; color:var(--cream); text-align:center;
@@ -773,45 +859,60 @@ a{color:inherit; text-decoration:none}
 /* ---- back button on the stage ---- */
 .back-boxes{
   display:none;
-  font-family:var(--mono); font-size:10.5px; letter-spacing:.13em; text-transform:uppercase;
-  color:var(--cream); border:1px solid rgba(246,244,239,.34);
-  padding:9px 13px; background:rgba(16,17,21,.34);
+  font-family:var(--mono); font-size:11px; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--cream); border:1px solid rgba(246,244,239,.55);
+  padding:11px 16px; background:rgba(16,17,21,.55);
   -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   transition:background .2s ease, color .2s ease, border-color .2s ease;
   white-space:nowrap;
 }
 .back-boxes:hover{background:var(--cream); color:var(--dark); border-color:var(--cream)}
 
-/* ---- grid: hero (1 column) / shop (stage + panel) ---- */
-.stage-grid{display:grid; grid-template-columns:minmax(0,1fr)}
-
-body.shop .stage-grid{
+/* ---- shop view: the active plate takes the left column, the panel the right ---- */
+body.shop .stage-stack{
   grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  gap:0; background:transparent;
   max-width:var(--max); margin:0 auto;
 }
-body.shop .stage-col{position:sticky; top:var(--head); align-self:start; height:calc(100vh - 88px); display:flex; flex-direction:column}
+body.shop .scard{display:none}
+body.shop .scard.is-active{
+  display:flex; grid-column:1; grid-row:1;
+  position:sticky; top:var(--stick,92px);
+  height:calc(100vh - 88px); min-height:0;
+}
+body.shop .marquee-bar{max-height:0; opacity:0; border-color:transparent; pointer-events:none}
+body.shop .scard-bar{max-height:0; opacity:0; padding-top:0; padding-bottom:0; border-color:transparent}
 /* the purchase page stands the black flower against a softer charcoal, and
    holds the line art back, so the flower and the plate read clearly */
 body.shop .stage{background:#282b32}
 body.shop .stage-bg.on{opacity:.13}
-/* the turntable keeps the upper ~62 %, the square plate the lower ~38 % */
-body.shop .stage-frame{inset:0 0 38% 0}
+/* the turntable keeps the upper half (the flower rides a little higher so the
+   plate below has air around it), the square plate the lower half */
+body.shop .stage-frame{inset:0 0 46% 0}
+body.shop .stage-iframe{transform:translateY(-2.5%)}
 /* the stem runs out of the turntable: let it dissolve into the plate */
 body.shop .stage-frame::after{
   content:""; position:absolute; left:0; right:0; bottom:0; height:42%;
   background:linear-gradient(180deg, rgba(40,43,50,0) 0%, rgba(40,43,50,.85) 68%, #282b32 100%);
   pointer-events:none;
 }
-body.shop .stage-art{
-  display:flex; align-items:center; justify-content:center;
-  position:absolute; left:0; right:0; bottom:0; height:38%; z-index:2;
-  padding:clamp(8px,1.8vh,18px) var(--pad) clamp(14px,2.6vh,24px);
+body.shop .stage-art,
+body.is-closing .stage-art{
+  display:flex; align-items:flex-end; justify-content:center; margin:0;
+  position:absolute; left:0; right:0; bottom:0; height:auto; z-index:3;
+  padding:0 clamp(8px,1.6vw,22px) clamp(10px,1.6vh,16px);
   box-sizing:border-box; pointer-events:none;
 }
+body.shop .stage-art{animation:artIn .68s cubic-bezier(.22,.68,.28,1) .16s both}
+body.is-closing .stage-art{opacity:0; transition:opacity .32s ease}
+@keyframes artIn{from{opacity:0; transform:translateY(22px)}to{opacity:1; transform:none}}
+/* the framed plate: nearly the full width of the stage column, only a slim
+   charcoal margin left and right, with clear air between it and the flower */
 body.shop .stage-art img{
-  height:100%; width:auto; aspect-ratio:1/1; flex:0 0 auto;
+  width:min(calc(100% - 40px), 66vh, 560px); height:auto; aspect-ratio:1/1;
+  flex:0 0 auto;
   background:var(--cream); border:1px solid var(--ink);
-  padding:clamp(7px,1.5vh,15px); box-sizing:border-box; object-fit:contain;
+  padding:clamp(6px,1.2vh,13px); box-sizing:border-box; object-fit:contain;
 }
 /* the stem runs off the bottom of the frame: let it dissolve into the plate */
 body.shop .stage::after{
@@ -820,12 +921,13 @@ body.shop .stage::after{
     linear-gradient(180deg, rgba(40,43,50,.72) 0%, rgba(40,43,50,0) 20%, rgba(40,43,50,0) 52%, rgba(40,43,50,.9) 78%, rgba(40,43,50,.35) 100%);
 }
 body.shop .stage{height:auto; flex:1; min-height:0}
-body.shop .stage-note{display:none}
-body.shop .stage-bottom{display:none}
-body.shop .stage-meta{display:none}
-body.shop .back-boxes{display:inline-flex; align-items:center; gap:9px}
+/* the hero furniture dissolves rather than vanishing */
+body.shop .stage-note{opacity:0; max-height:0; padding-top:0; padding-bottom:0; border-color:transparent}
+body.shop .stage-bottom{opacity:0; transform:translateY(10px); pointer-events:none}
+body.shop .stage-meta{opacity:0}
+body.shop .back-boxes{display:inline-flex; align-items:center; gap:9px; animation:fadeIn .45s ease .12s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 body.shop .open-prompt{display:none}
-body.shop .marquee,
 body.shop #collection,
 body.shop .product,
 body.shop #craft,
@@ -835,13 +937,20 @@ body.shop .nav{display:none}
 body.shop .cart-btn{margin-left:auto}
 
 /* the purchase panel */
-.shop-panel{display:none; background:var(--paper); color:var(--ink)}
-body.shop .shop-panel{
-  display:block; border-left:1px solid rgba(18,19,23,.14);
-  animation:shopIn .55s cubic-bezier(.2,.7,.3,1) both;
+.shop-panel{display:none; background:var(--paper); color:var(--ink); overflow:hidden; min-width:0}
+body.shop .shop-panel,
+body.is-closing .shop-panel{
+  display:block; grid-column:2; grid-row:1;
+  border-left:1px solid rgba(18,19,23,.14);
 }
-@keyframes shopIn{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+body.shop .shop-panel{
+  animation:shopIn .62s cubic-bezier(.22,.68,.28,1) .06s both;
+}
+body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
+@keyframes shopIn{from{opacity:0; transform:translateY(18px)}to{opacity:1; transform:none}}
 .shop-in{padding:clamp(26px,3.2vw,52px) clamp(22px,3vw,52px) clamp(44px,5vw,76px); max-width:720px}
+/* keep the copy from reflowing while the column reveals itself */
+@media (min-width:1081px){ .shop-in{min-width:470px} }
 
 .shop-head{display:flex; justify-content:space-between; gap:14px; padding-bottom:10px; border-bottom:1px solid var(--line)}
 .shop-title{
@@ -900,16 +1009,18 @@ body.shop .shop-panel{
 .back-link:hover{background:var(--ink); color:var(--paper)}
 
 @media (max-width:1080px){
-  body.shop .stage-grid{grid-template-columns:minmax(0,1fr)}
-  body.shop .stage-col{position:relative; top:auto; height:auto}
+  body.shop .stage-stack{grid-template-columns:minmax(0,1fr); gap:0}
+  body.shop .scard.is-active{position:relative; top:auto; height:auto; grid-column:1; grid-row:1}
   body.shop .stage{height:clamp(360px,52vh,540px); flex:none}
-  body.shop .shop-panel{border-left:0; border-top:1px solid rgba(18,19,23,.14)}
+  body.shop .shop-panel{border-left:0; border-top:1px solid rgba(18,19,23,.14); grid-column:1; grid-row:2}
   .shop-in{max-width:none}
 }
 @media (max-width:600px){
-  .open-prompt{bottom:152px}
+  .open-prompt{bottom:20px}
   .open-prompt .t{font-size:9px; padding:9px 13px 8px; letter-spacing:.12em; white-space:nowrap}
   .open-prompt .s{display:none}
   .shop-kv{grid-template-columns:1fr}
-  body.shop .stage{height:54vh; min-height:360px}
+  body.shop .stage{height:62vh; min-height:400px}
+  body.shop .stage-art{padding:0 6px 12px}
+  body.shop .stage-art img{width:min(calc(100% - 24px), 62vh, 420px); padding:6px}
 }

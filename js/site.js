@@ -93,61 +93,208 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const won = (n) => '₩' + n.toLocaleString('ko-KR');
 
-  /* ---------------------------------------------------------------- stage */
-  const frame = $('#viewer');
-  const frameWrap = $('#frameWrap');
-  const loader = $('#loader');
-  const stageBgs = $$('.stage-bg');
-  const mqBtns = $$('.mq');
+  /* ---------------------------------------------------------------- stage
+     Three plates, one under the next. Scrolling walks the collection up into
+     the middle; the sticky title track centres whichever plate is on stage. */
+  const cards = $$('.scard');
+  const cardOf = (id) => cards.find((c) => c.dataset.p === id) || null;
+  const mqTrack = $('#mqTrack');
+  const marqueeBar = $('#marqueeBar');
   const panel = $('#shopPanel');
   const shopIn = $('#shopIn');
-  const prompt = $('#openPrompt');
+  const showcase = $('#showcase');
+
+  const STEPS = ['morning-glory', 'dianthus', 'celosia'];
+  const BUILD = Date.now().toString(36);
 
   let current = 'morning-glory';
   let shopId = null;
   let closing = false;
-  let embedReady = false;
   let shopQty = 1;
-  let readyPromise = Promise.resolve();
-  let readyResolve = null;
+  let booted = false;
+  let programmaticUntil = 0;
+  let mqItems = [];
+  let mqFirst = true;
+  let preloadT = 0;
+  let closingT = 0;
 
-  function paintStage(id) {
-    const p = PRODUCTS[id];
-    $('#stageIdx').textContent = p.idx;
-    $('#stageKind').textContent = p.kind;
-    $('#stageKicker').textContent = '(marin flower)';
-    $('#stageTitle').textContent = p.name;
-    $('#stageDesc').textContent = p.desc;
-    $('#stageHint').textContent = p.hint;
-    $('#stagePrice').textContent = won(p.price);
-    if (!shopId) $('#stageHintTop').textContent = '[ drag · click to open ]';
-    mqBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.p === id)));
-    stageBgs.forEach((b) => b.classList.toggle('on', b.dataset.p === id));
-    $$('.card').forEach((c) => c.classList.toggle('is-current', c.dataset.p === id));
-    $('#stageArtImg').src = 'assets/img/frame-' + id + '.png';
-  }
-
-  function loadEmbed(id) {
-    const p = PRODUCTS[id];
-    embedReady = false;
-    frameWrap.classList.remove('on');
-    loader.classList.remove('done');
-    loader.textContent = 'loading 3d — 패키지를 여는 중';
-    readyPromise = new Promise((res) => { readyResolve = res; });
-    // never let a slow 2 MB package hold the flow hostage
-    setTimeout(() => { if (readyResolve) { readyResolve(); readyResolve = null; } }, 12000);
-    frame.src = p.embed + '?embed=1&v=' + Date.now().toString(36);
-    showPrompt(false);
-  }
-
-  const whenReady = () => readyPromise;
+  const frames = Object.create(null);   /* id → { el, ready, resolve, promise } */
 
   /* the embed's own API (same origin) + its postMessage mirror */
-  function mf() {
+  function mfOf(id) {
     try {
-      const w = frame.contentWindow;
+      const r = frames[id];
+      if (!r) return null;
+      const w = r.el.contentWindow;
       return (w && w.__mf) || null;
     } catch (e) { return null; }
+  }
+  const mf = () => mfOf(current);
+
+  const elOf = (id, sel) => {
+    const c = cardOf(id);
+    return c ? c.querySelector(sel) : null;
+  };
+  const hintOf = (id) => elOf(id, '[data-hint]');
+
+  function paintStage(id) {
+    cards.forEach((c) => c.classList.toggle('is-active', c.dataset.p === id));
+    mqItems.forEach((b) => {
+      const on = b.dataset.p === id;
+      b.classList.toggle('on', on);
+      if (!b.dataset.copy) b.setAttribute('aria-selected', String(on));
+    });
+    layoutMarquee(!mqFirst);
+    mqFirst = false;
+  }
+
+  /* ---- marquee: the flower on stage takes the middle ---- */
+  function buildMarquee() {
+    const base = $$('.mq', mqTrack);
+    for (let s = 1; s < 5; s++) {
+      base.forEach((b) => {
+        const c = b.cloneNode(true);
+        c.removeAttribute('role');
+        c.removeAttribute('aria-selected');
+        c.setAttribute('aria-hidden', 'true');
+        c.tabIndex = -1;
+        c.dataset.copy = '1';
+        mqTrack.appendChild(c);
+      });
+    }
+    mqItems = $$('.mq', mqTrack);
+    mqItems.forEach((b) => b.addEventListener('click', () => {
+      const i = STEPS.indexOf(b.dataset.p);
+      if (i < 0) return;
+      setProduct(b.dataset.p, { scroll: true });
+    }));
+  }
+
+  function layoutMarquee(animate) {
+    if (!mqItems.length || !mqTrack.parentElement) return;
+    const i = Math.max(0, STEPS.indexOf(current));
+    /* a copy with titles on both sides, so neighbours peek at either edge */
+    const el = mqItems[i + 6] || mqItems[i];
+    const view = mqTrack.parentElement.clientWidth;
+    const x = Math.round(el.offsetLeft + el.offsetWidth / 2 - view / 2);
+    if (!animate) mqTrack.style.transition = 'none';
+    mqTrack.style.transform = 'translate3d(' + (-x) + 'px,0,0)';
+    if (!animate) { void mqTrack.offsetWidth; mqTrack.style.transition = ''; }
+  }
+
+  /* the plate height follows the title bar, so every plate is exactly one screen.
+     the demo strip and the header stay put above it, so measure the whole stack. */
+  function stickyTop() {
+    const strip = $('.strip');
+    const head = $('.site-head');
+    return (strip ? strip.offsetHeight : 0) + (head ? head.offsetHeight : 0);
+  }
+  function measureBars() {
+    const strip = $('.strip');
+    const root = document.documentElement.style;
+    root.setProperty('--stripH', (strip ? strip.offsetHeight : 0) + 'px');
+    root.setProperty('--stick', stickyTop() + 'px');
+    root.setProperty('--mqh', marqueeBar.offsetHeight + 'px');
+  }
+
+  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* scroll a plate up to the top of the stage area */
+  function scrollToCard(i, smooth) {
+    const c = cards[Math.min(cards.length - 1, Math.max(0, i))];
+    if (!c) return;
+    const y = Math.round(c.getBoundingClientRect().top + window.scrollY - stickyTop() - marqueeBar.offsetHeight);
+    programmaticUntil = performance.now() + (smooth ? 1200 : 300);
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+  }
+
+  function activeFromScroll() {
+    const mid = window.innerHeight * 0.5;
+    let best = cards[0], bestD = Infinity;
+    cards.forEach((c) => {
+      const r = c.getBoundingClientRect();
+      const d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    return best;
+  }
+
+  let scrollRaf = 0;
+  function onScroll() {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      if (document.body.classList.contains('shop')) return;
+      if (performance.now() < programmaticUntil) return;
+      const c = activeFromScroll();
+      if (c && c.dataset.p !== current) setProduct(c.dataset.p);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---- one viewer per flower, built on demand and kept alive ---- */
+  function ensureFrame(id) {
+    if (frames[id]) return frames[id];
+    const p = PRODUCTS[id];
+    const holder = elOf(id, '[data-frame]');
+    if (!holder) return { el: null, ready: false, promise: Promise.resolve() };
+    const el = document.createElement('iframe');
+    el.className = 'stage-iframe';
+    el.dataset.p = id;
+    el.title = p.name + ' 3D 패키지 뷰어';
+    el.setAttribute('loading', 'eager');
+    el.setAttribute('allow', 'fullscreen');
+    const rec = { el, ready: false, resolve: null };
+    rec.promise = new Promise((res) => { rec.resolve = res; });
+    /* never let a slow package hold the flow hostage */
+    setTimeout(() => { if (rec.resolve) { rec.resolve(); rec.resolve = null; } }, 14000);
+    el.addEventListener('load', () => {
+      setTimeout(() => { if (!rec.ready && mfOf(id)) markReady(id); }, 2600);
+    });
+    el.src = p.embed + '?embed=1&v=' + BUILD;
+    holder.appendChild(el);
+    frames[id] = rec;
+    return rec;
+  }
+
+  function markReady(id) {
+    const rec = frames[id];
+    if (!rec || rec.ready) return;
+    rec.ready = true;
+    if (rec.resolve) { rec.resolve(); rec.resolve = null; }
+    const holder = elOf(id, '[data-frame]');
+    if (holder) holder.classList.add('on');
+    const ld = elOf(id, '[data-loader]');
+    if (ld) ld.classList.add('done');
+    if (id !== current) return;
+    if (!booted) { booted = true; bootRoute(); } else { showPrompt(true); }
+    schedulePreload();
+  }
+
+  /* build the next flower's viewer while the visitor is still looking at this one */
+  function schedulePreload() {
+    clearTimeout(preloadT);
+    preloadT = setTimeout(() => {
+      const i = STEPS.indexOf(current);
+      const next = STEPS[i + 1] || STEPS[i - 1];
+      if (next) ensureFrame(next);
+    }, 1800);
+  }
+
+  function activateFrame(id) {
+    Object.keys(frames).forEach((k) => {
+      const on = k === id;
+      const el = frames[k].el;
+      if (el) el.classList.toggle('on', on);
+      const holder = elOf(k, '[data-frame]');
+      if (holder) holder.classList.toggle('on', on && frames[k].ready);
+      const m = mfOf(k);
+      if (!m) return;
+      if (on) { m.resume && m.resume(); } else { m.pause && m.pause(); }
+    });
+    const ld = elOf(id, '[data-loader]');
+    const rec = frames[id];
+    if (ld) ld.classList.toggle('done', !!(rec && rec.ready));
   }
 
   function setProgress(t) {
@@ -165,35 +312,32 @@
 
   function showPrompt(on) {
     const show = !!on && !shopId;
-    prompt.classList.toggle('hide', !show);
-    prompt.setAttribute('aria-hidden', String(!show));
+    cards.forEach((c) => {
+      const p = c.querySelector('[data-prompt]');
+      if (!p) return;
+      const vis = show && c.dataset.p === current;
+      p.classList.toggle('hide', !vis);
+      p.setAttribute('aria-hidden', String(!vis));
+    });
     document.body.classList.toggle('sealed', show);
   }
 
-  function onEmbedReady() {
-    embedReady = true;
-    frameWrap.classList.add('on');
-    loader.classList.add('done');
-    if (readyResolve) { readyResolve(); readyResolve = null; }
-
+  function bootRoute() {
     const deep = shopFromHash();
-    if (deep) {
-      if (deep === current) {
-        // a shared link straight to the purchase page: show the flower, already open
-        setProgress(1);
-        enterShop(deep, { push: false });
-      } else {
-        // the link points at another flower: switch to it, then open on its own ready
-        openShop(deep, { instant: true });
-      }
-      return;
+    if (!deep) { showPrompt(true); return; }
+    if (deep === current) {
+      // a shared link straight to the purchase page: show the flower, already open
+      setProgress(1);
+      enterShop(deep, { push: false });
+    } else {
+      // the link points at another flower: switch to it, then open on its own ready
+      openShop(deep, { instant: true });
     }
-    showPrompt(true);
   }
 
   function onProgress(t) {
-    const top = $('#stageHintTop');
-    if (!shopId) {
+    const top = hintOf(current);
+    if (!shopId && top) {
       if (t > 0.02) showPrompt(false);
       if (t > 0.004 && t < 0.994) top.textContent = '[ ' + String(Math.round(t * 100)).padStart(2, '0') + '% · ' + (closing ? '되감는 중' : '펼치는 중') + ' ]';
       else if (t >= 0.994) top.textContent = '[ 3d · 360° spin ]';
@@ -207,7 +351,8 @@
       enterShop(current, { push: true });
     } else if (d.t <= 0.001) {
       closing = false;
-      $('#stageHintTop').textContent = '[ drag · click to open ]';
+      const top = hintOf(current);
+      if (top) top.textContent = '[ drag · click to open ]';
       showPrompt(!shopId);
     }
   }
@@ -215,30 +360,26 @@
   window.addEventListener('message', (e) => {
     const d = e.data;
     if (!d || d.source !== 'mf') return;
-    if (d.flower && d.flower !== current) return;
-    if (d.type === 'ready') onEmbedReady();
-    else if (d.type === 'progress') onProgress(d.t);
-    else if (d.type === 'click') { showPrompt(false); openShop(current); }
+    const id = d.flower;
+    if (!PRODUCTS[id]) return;
+    if (d.type === 'ready') { markReady(id); return; }
+    if (id !== current) return;
+    if (d.type === 'progress') onProgress(d.t);
+    else if (d.type === 'click') { showPrompt(false); openShop(id); }
     else if (d.type === 'done') onDone(d);
-  });
-
-  frame.addEventListener('load', () => {
-    // the embed posts 'ready' itself; this is only a fallback
-    setTimeout(() => {
-      if (!embedReady && mf()) onEmbedReady();
-    }, 2600);
   });
 
   function setProduct(id, { scroll = false } = {}) {
     if (!PRODUCTS[id]) return;
-    const changed = id !== current;
     current = id;
     paintStage(id);
-    if (changed || !frame.src) loadEmbed(id);
-    if (scroll) {
-      const top = $('#stage').getBoundingClientRect().top + window.scrollY - 56;
-      window.scrollTo({ top, behavior: 'smooth' });
+    ensureFrame(id);
+    activateFrame(id);
+    if (!shopId) {
+      const rec = frames[id];
+      showPrompt(!!(rec && rec.ready));
     }
+    if (scroll) scrollToCard(STEPS.indexOf(id), true);
   }
 
   /* ------------------------------------------------------- purchase page */
@@ -301,11 +442,13 @@
     if (id !== current) setProduct(id);
     shopId = id;
     renderShop(id);
+    clearTimeout(closingT);
+    document.body.classList.remove('is-closing');
     document.body.classList.add('shop');
     panel.setAttribute('aria-hidden', 'false');
     showPrompt(false);
-    $('#stageHintTop').textContent = '[ 3d · 360° spin ]';
-    mqBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.p === id)));
+    const hint = hintOf(id);
+    if (hint) hint.textContent = '[ 3d · 360° spin ]';
     if (push && !(history.state && history.state.shop === id)) {
       try { history.pushState({ shop: id }, '', '#shop/' + id); } catch (e) { /* file:// */ }
     }
@@ -314,21 +457,27 @@
 
   function exitShop() {
     if (!document.body.classList.contains('shop')) return;
+    /* keep the panel mounted while its column folds away and the box closes */
+    document.body.classList.add('is-closing');
     document.body.classList.remove('shop');
+    clearTimeout(closingT);
+    closingT = setTimeout(() => document.body.classList.remove('is-closing'), 720);
     shopId = null;
     panel.setAttribute('aria-hidden', 'true');
-    $('#stageHintTop').textContent = '[ drag · click to open ]';
+    const hint = hintOf(current);
+    if (hint) hint.textContent = '[ drag · click to open ]';
     paintStage(current);
-    scrollTop();
     closing = true;
     playReverse();
+    /* land on the plate that belongs to the flower we came back with */
+    requestAnimationFrame(() => scrollToCard(STEPS.indexOf(current), false));
   }
 
   async function openShop(id, { instant = false } = {}) {
     if (!PRODUCTS[id]) return;
     if (document.body.classList.contains('shop') && shopId === id) return;
     if (id !== current) setProduct(id);
-    await whenReady();
+    await ensureFrame(id).promise;
     if (shopId === id) return;
     if (instant) {
       setProgress(1);
@@ -371,21 +520,16 @@
   }
 
   /* ------------------------------------------------------------- controls */
-  mqBtns.forEach((b) => b.addEventListener('click', () => setProduct(b.dataset.p)));
-  $$('.card').forEach((c) => {
-    c.addEventListener('click', (e) => {
-      if (e.target.closest('[data-add]') || e.target.closest('[data-open]')) return;
-      setProduct(c.dataset.p, { scroll: true });
-    });
-  });
   $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
     openShop(b.dataset.open);
   }));
-  $('#replay').addEventListener('click', () => openShop(current));
-  $('#toDetail').addEventListener('click', () => openShop(current, { instant: true }));
-  $('#backBoxes').addEventListener('click', backToBoxes);
-  $('#openPrompt').addEventListener('click', () => openShop(current));
+  $$('[data-open-shop]').forEach((b) => b.addEventListener('click', () => openShop(b.dataset.openShop)));
+  $$('[data-back]').forEach((b) => b.addEventListener('click', backToBoxes));
+  cards.forEach((c) => {
+    const p = c.querySelector('[data-prompt]');
+    if (p) p.addEventListener('click', () => openShop(c.dataset.p));
+  });
 
   shopIn.addEventListener('click', (e) => {
     const step = e.target.closest('[data-sq]');
@@ -403,8 +547,18 @@
   window.addEventListener('popstate', route);
   window.addEventListener('hashchange', route);
 
-  paintStage(current);
-  loadEmbed(current);
+  measureBars();
+  buildMarquee();
+  setProduct(current);
+  showPrompt(false);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { measureBars(); layoutMarquee(false); });
+  }
+  let resizeT = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => { measureBars(); layoutMarquee(false); }, 120);
+  });
 
   /* ---------------------------------------------------------------- cart */
   const KEY = 'shellwe.cart.v1';
@@ -554,7 +708,8 @@
   $('#ordClose').addEventListener('click', closeCheckout);
   $('#ordContinue').addEventListener('click', () => {
     closeCheckout();
-    document.getElementById('collection').scrollIntoView({ behavior: 'smooth' });
+    const sc = document.getElementById('showcase');
+    if (sc) sc.scrollIntoView({ behavior: 'smooth' });
   });
 
   function escapeHtml(s) {
@@ -589,18 +744,18 @@
     $$('.rv').forEach((el) => el.classList.add('in'));
   }
 
-  /* ------------------------------------------- pause the turntable offscreen */
+  /* ------------------------------------------- pause the turntables offscreen */
   if ('IntersectionObserver' in window) {
     const sio = new IntersectionObserver((es) => {
       es.forEach((en) => {
-        if (!embedReady) return;
-        const m = mf();
+        const id = en.target.dataset.p;
+        const m = mfOf(id);
         if (!m) return;
-        if (en.isIntersecting) m.resume?.();
+        if (en.isIntersecting && id === current) m.resume?.();
         else m.pause?.();
       });
-    }, { threshold: 0.02 });
-    sio.observe($('#stage'));
+    }, { threshold: 0.04 });
+    cards.forEach((c) => sio.observe(c));
   }
 
   renderCart();

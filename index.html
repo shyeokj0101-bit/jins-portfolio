@@ -29,8 +29,7 @@
       <span class="brand-line mono">marin flower</span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
-      <a href="#collection">[ shop ]</a>
-      <a href="#morning-glory">[ marin flower ]</a>
+      <a href="#showcase">[ shop ]</a>
       <a href="#craft">[ craft ]</a>
       <a href="#care">[ care ]</a>
     </nav>
@@ -40,336 +39,118 @@
   </div>
 </header>
 
-<!-- ── product marquee / switcher ───────────────────────────────── -->
-<div class="marquee" role="tablist" aria-label="컬렉션 선택" id="marquee">
-  <div class="mq-in">
-    <button class="mq" role="tab" aria-selected="true" data-p="morning-glory"><sup>(flat-pack)</sup><span>Morning&nbsp;Glory</span></button>
-    <button class="mq" role="tab" aria-selected="false" data-p="dianthus"><sup>(flat-pack)</sup><span>Dianthus</span></button>
-    <button class="mq" role="tab" aria-selected="false" data-p="celosia"><sup>(flat-pack)</sup><span>Celosia</span></button>
-  </div>
-</div>
-
-<!-- ── hero stage ───────────────────────────────────────────────── -->
 <main id="top">
-<section class="stage-sec" id="stageSec" aria-label="3D 패키지 뷰어">
-  <div class="stage-grid" id="stageGrid">
-    <div class="stage-col">
-      <div class="stage" id="stage">
-        <div class="stage-bg on" data-p="morning-glory" style="background-image:url('assets/img/chochungdo-morning-glory.webp')" aria-hidden="true"></div>
-        <div class="stage-bg" data-p="dianthus" style="background-image:url('assets/img/chochungdo-dianthus.webp')" aria-hidden="true"></div>
-        <div class="stage-bg" data-p="celosia" style="background-image:url('assets/img/chochungdo-celosia.webp')" aria-hidden="true"></div>
 
-        <div class="stage-loader mono" id="loader">loading 3d — 패키지를 펴는 중</div>
+<!-- ── showcase: three plates stacked; scrolling walks down the collection ── -->
+<div class="showcase" id="showcase">
 
-        <div class="stage-frame" id="frameWrap">
-          <iframe id="viewer" title="marin flower 3D 패키지 뷰어" loading="eager" allow="fullscreen"></iframe>
+  <!-- sticky title track: the flower on stage takes the middle, bold & upright -->
+  <div class="marquee-bar" id="marqueeBar">
+    <div class="marquee" role="tablist" aria-label="컬렉션 선택" id="marquee">
+      <div class="mq-view">
+        <div class="mq-track" id="mqTrack">
+          <button class="mq" role="tab" aria-selected="true" data-p="morning-glory"><sup>(flat-pack)</sup><span class="mq-t" data-t="Morning Glory">Morning Glory</span></button>
+          <button class="mq" role="tab" aria-selected="false" data-p="dianthus"><sup>(flat-pack)</sup><span class="mq-t" data-t="Dianthus">Dianthus</span></button>
+          <button class="mq" role="tab" aria-selected="false" data-p="celosia"><sup>(flat-pack)</sup><span class="mq-t" data-t="Celosia">Celosia</span></button>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- purchase page only: the square plate under the turntable -->
-        <figure class="stage-art" id="stageArt" aria-hidden="true">
-          <img id="stageArtImg" src="assets/img/frame-morning-glory.png" alt="" />
-        </figure>
+  <div class="stage-stack" id="stageStack">
 
+    <!-- 01 · 나팔꽃 -->
+    <article class="scard is-active" data-p="morning-glory" aria-label="Morning Glory 3D 패키지">
+      <div class="stage">
+        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-morning-glory.webp')" aria-hidden="true"></div>
+        <div class="stage-frame" data-frame="morning-glory"></div>
+        <div class="stage-loader mono" data-loader>loading 3d — 패키지를 펴는 중</div>
+        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-morning-glory.png" alt="" /></figure>
         <div class="stage-ui">
           <div class="stage-top">
-            <button class="back-boxes" id="backBoxes" type="button">← BACK TO BOXES</button>
-            <div class="mono stage-meta"><span class="num" id="stageIdx">01</span> / 03 · <span id="stageKind">flat-pack 3d</span></div>
-            <div class="mono" id="stageHintTop">[ drag · click to open ]</div>
+            <button class="back-boxes" type="button" data-back>← BACK TO BOXES</button>
+            <div class="mono stage-meta"><span class="num">01</span> / 03 · flat-pack 3d</div>
+            <div class="mono stage-hinttop" data-hint>[ drag · click to open ]</div>
           </div>
-
-          <button class="open-prompt" id="openPrompt" type="button" tabindex="-1" aria-hidden="true">
+          <button class="open-prompt" type="button" data-prompt aria-hidden="true" tabindex="-1">
             <span class="t">drag to turn · click to open</span>
             <span class="s">상자를 돌려 보고, 누르면 꽃이 피어나요</span>
           </button>
-
-          <div class="stage-bottom">
-            <div class="stage-id">
-              <div class="kicker"><span class="tri" aria-hidden="true"></span><span id="stageKicker">(marin flower)</span></div>
-              <h2 id="stageTitle">Morning Glory</h2>
-              <p id="stageDesc">닫힌 패키지의 봉인 스티커가 떨어지고, A3 도안판에서 12피스가 나와 나팔꽃으로 조립됩니다. 완성된 꽃은 화면 가운데에서 계속 회전합니다.</p>
-            </div>
-            <div class="stage-acts">
-              <button class="act" id="replay">[ open &amp; shop + ]</button>
-              <button class="act plain" id="toDetail">[ view details + ]</button>
-            </div>
-          </div>
         </div>
       </div>
-
-      <div class="stage-note" id="stageNote">
-        <span id="stageHint">[ 3d ] 봉인된 패키지를 클릭 → 펼치고 12피스 조립 → 완성된 꽃과 함께 구매 페이지</span>
-        <span class="r mono">[ <span id="stagePrice">₩39,000</span> · vat included ]</span>
+      <div class="scard-bar">
+        <span class="tri" aria-hidden="true"></span>
+        <span class="scard-idx mono">[ 01 ]</span>
+        <span class="scard-name">Morning Glory</span>
+        <span class="scard-kr mono">나팔꽃 · 2pc</span>
+        <span class="scard-price mono">₩39,000</span>
+        <button class="scard-open" type="button" data-open-shop="morning-glory">[ open &amp; shop + ]</button>
       </div>
-    </div>
+    </article>
+
+    <!-- 02 · 패랭이꽃 -->
+    <article class="scard" data-p="dianthus" aria-label="Dianthus 3D 패키지">
+      <div class="stage">
+        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-dianthus.webp')" aria-hidden="true"></div>
+        <div class="stage-frame" data-frame="dianthus"></div>
+        <div class="stage-loader mono" data-loader>loading 3d — 패키지를 펴는 중</div>
+        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-dianthus.png" alt="" /></figure>
+        <div class="stage-ui">
+          <div class="stage-top">
+            <button class="back-boxes" type="button" data-back>← BACK TO BOXES</button>
+            <div class="mono stage-meta"><span class="num">02</span> / 03 · flat-pack 3d</div>
+            <div class="mono stage-hinttop" data-hint>[ drag · click to open ]</div>
+          </div>
+          <button class="open-prompt" type="button" data-prompt aria-hidden="true" tabindex="-1">
+            <span class="t">drag to turn · click to open</span>
+            <span class="s">상자를 돌려 보고, 누르면 꽃이 피어나요</span>
+          </button>
+        </div>
+      </div>
+      <div class="scard-bar">
+        <span class="tri" aria-hidden="true"></span>
+        <span class="scard-idx mono">[ 02 ]</span>
+        <span class="scard-name">Dianthus</span>
+        <span class="scard-kr mono">패랭이꽃 · 3pc</span>
+        <span class="scard-price mono">₩39,000</span>
+        <button class="scard-open" type="button" data-open-shop="dianthus">[ open &amp; shop + ]</button>
+      </div>
+    </article>
+
+    <!-- 03 · 맨드라미 -->
+    <article class="scard" data-p="celosia" aria-label="Celosia 3D 패키지">
+      <div class="stage">
+        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-celosia.webp')" aria-hidden="true"></div>
+        <div class="stage-frame" data-frame="celosia"></div>
+        <div class="stage-loader mono" data-loader>loading 3d — 패키지를 펴는 중</div>
+        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-celosia.png" alt="" /></figure>
+        <div class="stage-ui">
+          <div class="stage-top">
+            <button class="back-boxes" type="button" data-back>← BACK TO BOXES</button>
+            <div class="mono stage-meta"><span class="num">03</span> / 03 · flat-pack 3d</div>
+            <div class="mono stage-hinttop" data-hint>[ drag · click to open ]</div>
+          </div>
+          <button class="open-prompt" type="button" data-prompt aria-hidden="true" tabindex="-1">
+            <span class="t">drag to turn · click to open</span>
+            <span class="s">상자를 돌려 보고, 누르면 꽃이 피어나요</span>
+          </button>
+        </div>
+      </div>
+      <div class="scard-bar">
+        <span class="tri" aria-hidden="true"></span>
+        <span class="scard-idx mono">[ 03 ]</span>
+        <span class="scard-name">Celosia</span>
+        <span class="scard-kr mono">맨드라미 · 2pc</span>
+        <span class="scard-price mono">₩39,000</span>
+        <button class="scard-open" type="button" data-open-shop="celosia">[ open &amp; shop + ]</button>
+      </div>
+    </article>
 
     <aside class="shop-panel" id="shopPanel" aria-label="제품 구매 페이지" aria-hidden="true">
       <div class="shop-in" id="shopIn"></div>
     </aside>
   </div>
-</section>
-
-<!-- ── intro ────────────────────────────────────────────────────── -->
-<section class="sec" id="collection">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="t">[ the collection ]</span>
-      <span class="s">marin flower · 2026</span>
-    </div>
-    <div class="craft-lead" style="margin-bottom:clamp(30px,4vw,54px)">
-      <h1 class="display">종이와 자개로<br />피우는 꽃.</h1>
-      <div>
-        <p class="lede">신사임당의 초충도에서 가져온 세 송이. 1.2mm 검정 하드보드를 평면으로 잘라 내고, 자개 한 조각을 얹고, 접착제 없이 홈과 슬롯만으로 맞춥니다. 한 장의 A3 판이 손 안에서 꽃이 되는 25분.</p>
-        <p class="mono dim" style="margin-top:14px">[ 3 kits ] &nbsp; morning glory · dianthus · celosia &nbsp;—&nbsp; ₩39,000 each</p>
-      </div>
-    </div>
-
-    <!-- product cards -->
-    <div class="grid-3" id="cards">
-      <article class="card" data-p="morning-glory">
-        <div class="card-media">
-          <span class="idx">01</span><span class="pc">2pc</span>
-          <img src="assets/img/art-morning-glory.png" alt="shell we 나팔꽃 2pc 봉인 스티커 아트워크" loading="lazy" />
-        </div>
-        <div class="card-body">
-          <span class="kr">나팔꽃</span>
-          <span class="nm">(marin flower) Morning Glory</span>
-          <span class="sp">12-piece flat hardboard · najeon</span>
-          <div class="card-foot">
-            <span class="price">₩39,000</span>
-            <button class="add" data-add="morning-glory" aria-label="Morning Glory 장바구니 담기">[ 담기 + ]</button>
-          </div>
-          <button class="card-open" data-open="morning-glory">[ open &amp; shop ] <span aria-hidden="true">→</span></button>
-        </div>
-      </article>
-
-      <article class="card" data-p="dianthus">
-        <div class="card-media">
-          <span class="idx">02</span><span class="pc">3pc</span>
-          <img src="assets/img/art-dianthus.png" alt="shell we 패랭이꽃 3pc 봉인 스티커 아트워크" loading="lazy" />
-        </div>
-        <div class="card-body">
-          <span class="kr">패랭이꽃</span>
-          <span class="nm">(marin flower) Dianthus</span>
-          <span class="sp">12-piece flat hardboard · najeon</span>
-          <div class="card-foot">
-            <span class="price">₩39,000</span>
-            <button class="add" data-add="dianthus" aria-label="Dianthus 장바구니 담기">[ 담기 + ]</button>
-          </div>
-          <button class="card-open" data-open="dianthus">[ open &amp; shop ] <span aria-hidden="true">→</span></button>
-        </div>
-      </article>
-
-      <article class="card" data-p="celosia">
-        <div class="card-media">
-          <span class="idx">03</span><span class="pc">2pc</span>
-          <img src="assets/img/art-celosia.png" alt="shell we 맨드라미꽃 2pc 봉인 스티커 아트워크" loading="lazy" />
-        </div>
-        <div class="card-body">
-          <span class="kr">맨드라미</span>
-          <span class="nm">(marin flower) Celosia</span>
-          <span class="sp">12-piece flat hardboard · najeon</span>
-          <div class="card-foot">
-            <span class="price">₩39,000</span>
-            <button class="add" data-add="celosia" aria-label="Celosia 장바구니 담기">[ 담기 + ]</button>
-          </div>
-          <button class="card-open" data-open="celosia">[ open &amp; shop ] <span aria-hidden="true">→</span></button>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ── product 01 ───────────────────────────────────────────────── -->
-<section class="product" id="morning-glory">
-  <div class="wrap">
-    <div class="p-head">
-      <div class="l">
-        <span class="no">[ 01 ]</span>
-        <h3>(marin flower) Morning Glory<sup>(2pc)</sup></h3>
-      </div>
-      <div class="r">
-        <span class="ptag mono dim">나팔꽃 · 12 pieces</span>
-      </div>
-    </div>
-
-    <div class="p-grid">
-      <div class="plate rv">
-        <div class="tex" style="background-image:url('assets/img/chochungdo-morning-glory.webp')" aria-hidden="true"></div>
-        <div class="veil" aria-hidden="true"></div>
-        <div class="cap">
-          <div class="lab">[ chochungdo · 신사임당 ]</div>
-          <p>신사임당의 초충도에서 모티브를 얻은 종이 나팔꽃은 이른 아침의 맑은 기운과 함께 피어나는 신선한 생명력과 참나의 아름다움을 담았습니다. 짧게 머물다 지기에 더욱 귀하게 여기는 다정한 정취와 하루의 시작이 품은 기쁨을 건넵니다.</p>
-          <div class="sig">shell we · paper flower no.01</div>
-        </div>
-      </div>
-
-      <div>
-        <div class="spec-block">
-          <div class="hd"><span>[ description ]</span><span class="k" style="margin-left:auto">나팔꽃 · morning glory</span></div>
-          <p>해가 뜨면 오므라들고, 이른 아침에만 활짝 피는 나팔꽃. 초충도의 여린 선을 그대로 옮겨 1.2mm 검정 하드보드의 평면 12피스로 다시 피워 냈습니다. 꽃잎 여덟 장에는 자개를 한 조각씩 얹어, 각도에 따라 빛이 다르게 흐릅니다.</p>
-          <p>접착제는 쓰지 않습니다. 세 장의 Y-리브가 45°씩 어긋나 꽃받침을 만들고, 그 홈에 꽃잎이 차례로 앉습니다. 완성까지 25~35분, 손끝으로만 맞추는 조립입니다.</p>
-        </div>
-
-        <div class="spec-block">
-          <div class="hd"><span>[ contents ]</span></div>
-          <ul class="list">
-            <li><span class="n">01</span><span>A3 하드보드 도안판 — 12피스 (꽃잎 8 · 교차 Y-리브 3 · 줄기·꽃받침 1)</span><span class="q">1</span></li>
-            <li><span class="n">02</span><span>자개 인레이 — 꽃잎 여덟 장 분</span><span class="q">8</span></li>
-            <li><span class="n">03</span><span>A3 조립 설명서 · 전개 순서와 사양</span><span class="q">1</span></li>
-            <li><span class="n">04</span><span>shell we 봉인 스티커 · 60 × 65 mm</span><span class="q">1</span></li>
-            <li><span class="n">05</span><span>보호용 2mm 폼</span><span class="q">1</span></li>
-          </ul>
-        </div>
-
-        <div class="spec-block">
-          <div class="hd"><span>[ colophon ]</span></div>
-          <dl class="kv">
-            <div><dt>패키지</dt><dd>301 × 424 × 5 mm</dd></div>
-            <div><dt>도안판</dt><dd>A3 · 297 × 420 mm</dd></div>
-            <div><dt>하드보드</dt><dd>1.2 mm</dd></div>
-            <div><dt>조립</dt><dd>25–35 min · no glue</dd></div>
-            <div><dt>키트</dt><dd>2pc</dd></div>
-          </dl>
-        </div>
-
-        <div class="buy">
-          <span class="p">₩39,000</span>
-          <button class="btn" data-add="morning-glory">장바구니 담기</button>
-          <button class="btn ghost" data-open="morning-glory">3D로 보기</button>
-          <span class="note">vat included · 배송비 포함</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── product 02 ───────────────────────────────────────────────── -->
-<section class="product" id="dianthus">
-  <div class="wrap">
-    <div class="p-head">
-      <div class="l">
-        <span class="no">[ 02 ]</span>
-        <h3>(marin flower) Dianthus<sup>(3pc)</sup></h3>
-      </div>
-      <div class="r">
-        <span class="ptag mono dim">패랭이꽃 · 12 pieces</span>
-      </div>
-    </div>
-
-    <div class="p-grid">
-      <div class="plate rv">
-        <div class="tex" style="background-image:url('assets/img/chochungdo-dianthus.webp')" aria-hidden="true"></div>
-        <div class="veil" aria-hidden="true"></div>
-        <div class="cap">
-          <div class="lab">[ chochungdo · 신사임당 ]</div>
-          <p>신사임당의 초충도에서 모티브를 가져온 종이 패랭이꽃은 돌판과 바위 틈에서 굳더디기 없이 피어나는 단정한 절개와 싱그러운 청춘의 생기를 담고 있습니다. 화려함보다 맑고 정갈한 인상을 지녀 오래 이어지는 장수와 단단한 마음가짐의 염원을 전합니다.</p>
-          <div class="sig">shell we · paper flower no.02</div>
-        </div>
-      </div>
-
-      <div>
-        <div class="spec-block">
-          <div class="hd"><span>[ description ]</span><span class="k" style="margin-left:auto">패랭이꽃 · dianthus</span></div>
-          <p>톱니처럼 오려 낸 꽃잎 가장자리가 패랭이꽃의 표정을 만듭니다. 바위틈에서도 굳세게 피는 꽃답게, 판에서 떼어 낸 조각들이 서로를 잡아 주며 스스로 서는 구조입니다.</p>
-          <p>꽃잎 여덟 장의 둥근 아치 안쪽에 자개를 앉히고, 세 장의 교차 Y-리브가 꽃받침을 이룹니다. 각도만 맞추면 힘을 들이지 않고도 단단하게 물립니다.</p>
-        </div>
-
-        <div class="spec-block">
-          <div class="hd"><span>[ contents ]</span></div>
-          <ul class="list">
-            <li><span class="n">01</span><span>A3 하드보드 도안판 — 12피스 (톱니 꽃잎 8 · 교차 Y-리브 3 · 줄기·꽃받침 1)</span><span class="q">1</span></li>
-            <li><span class="n">02</span><span>자개 인레이 — 꽃잎 여덟 장 분</span><span class="q">8</span></li>
-            <li><span class="n">03</span><span>A3 조립 설명서 · 전개 순서와 사양</span><span class="q">1</span></li>
-            <li><span class="n">04</span><span>shell we 봉인 스티커 · 60 × 65 mm</span><span class="q">1</span></li>
-            <li><span class="n">05</span><span>보호용 2mm 폼</span><span class="q">1</span></li>
-          </ul>
-        </div>
-
-        <div class="spec-block">
-          <div class="hd"><span>[ colophon ]</span></div>
-          <dl class="kv">
-            <div><dt>패키지</dt><dd>301 × 424 × 5 mm</dd></div>
-            <div><dt>도안판</dt><dd>A3 · 297 × 420 mm</dd></div>
-            <div><dt>하드보드</dt><dd>1.2 mm</dd></div>
-            <div><dt>조립</dt><dd>25–35 min · no glue</dd></div>
-            <div><dt>키트</dt><dd>3pc</dd></div>
-          </dl>
-        </div>
-
-        <div class="buy">
-          <span class="p">₩39,000</span>
-          <button class="btn" data-add="dianthus">장바구니 담기</button>
-          <button class="btn ghost" data-open="dianthus">3D로 보기</button>
-          <span class="note">vat included · 배송비 포함</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── product 03 ───────────────────────────────────────────────── -->
-<section class="product" id="celosia">
-  <div class="wrap">
-    <div class="p-head">
-      <div class="l">
-        <span class="no">[ 03 ]</span>
-        <h3>(marin flower) Celosia<sup>(2pc)</sup></h3>
-      </div>
-      <div class="r">
-        <span class="ptag mono dim">맨드라미 · 12 pieces</span>
-      </div>
-    </div>
-
-    <div class="p-grid">
-      <div class="plate rv">
-        <div class="tex" style="background-image:url('assets/img/chochungdo-celosia.webp')" aria-hidden="true"></div>
-        <div class="veil" aria-hidden="true"></div>
-        <div class="cap">
-          <div class="lab">[ chochungdo · 신사임당 ]</div>
-          <p>신사임당의 초충도에서 모티브를 가져온 종이 맨드라미는 붉고 선명한 닭벼슬을 닮은 형태에서 비롯된 입신양명과 관운의 길상을 상징합니다. 꽃송이 가득 뾰족한 수많은 씨앗처럼 집안의 번성과 풍요, 시들지 않는 성취의 에너지를 함께 전합니다.</p>
-          <div class="sig">shell we · paper flower no.03</div>
-        </div>
-      </div>
-
-      <div>
-        <div class="spec-block">
-          <div class="hd"><span>[ description ]</span><span class="k" style="margin-left:auto">맨드라미 · celosia</span></div>
-          <p>구름처럼 가장자리가 흐르는 꽃잎 여덟 장이 모여 닭벼슬 모양의 꽃송이를 만듭니다. 판을 세우고 여덟 장을 45°씩 돌려 꽂으면, 평면이 순식간에 입체가 됩니다.</p>
-          <p>꽃잎마다 얹힌 자개가 안쪽을 향해 겹치며 은은하게 빛납니다. 줄기와 꽃받침은 한 장으로 이어져 있어, 조립이 끝나면 꽃이 스스로 서 있습니다.</p>
-        </div>
-
-        <div class="spec-block">
-          <div class="hd"><span>[ contents ]</span></div>
-          <ul class="list">
-            <li><span class="n">01</span><span>A3 하드보드 도안판 — 12피스 (구름 꽃잎 8 · 교차 Y-리브 3 · 줄기·꽃받침 1)</span><span class="q">1</span></li>
-            <li><span class="n">02</span><span>자개 인레이 — 꽃잎 여덟 장 분</span><span class="q">8</span></li>
-            <li><span class="n">03</span><span>A3 조립 설명서 · 전개 순서와 사양</span><span class="q">1</span></li>
-            <li><span class="n">04</span><span>shell we 봉인 스티커 · 60 × 65 mm</span><span class="q">1</span></li>
-            <li><span class="n">05</span><span>보호용 2mm 폼</span><span class="q">1</span></li>
-          </ul>
-        </div>
-
-        <div class="spec-block">
-          <div class="hd"><span>[ colophon ]</span></div>
-          <dl class="kv">
-            <div><dt>패키지</dt><dd>301 × 424 × 5 mm</dd></div>
-            <div><dt>도안판</dt><dd>A3 · 297 × 420 mm</dd></div>
-            <div><dt>하드보드</dt><dd>1.2 mm</dd></div>
-            <div><dt>조립</dt><dd>25–35 min · no glue</dd></div>
-            <div><dt>키트</dt><dd>2pc</dd></div>
-          </dl>
-        </div>
-
-        <div class="buy">
-          <span class="p">₩39,000</span>
-          <button class="btn" data-add="celosia">장바구니 담기</button>
-          <button class="btn ghost" data-open="celosia">3D로 보기</button>
-          <span class="note">vat included · 배송비 포함</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+</div>
 
 <!-- ── craft ────────────────────────────────────────────────────── -->
 <section class="sec craft" id="craft">
@@ -480,9 +261,9 @@
         <div>
           <h5>[ shop ]</h5>
           <ul>
-            <li><a href="#morning-glory">Morning Glory</a></li>
-            <li><a href="#dianthus">Dianthus</a></li>
-            <li><a href="#celosia">Celosia</a></li>
+            <li><a href="#shop/morning-glory">Morning Glory</a></li>
+            <li><a href="#shop/dianthus">Dianthus</a></li>
+            <li><a href="#shop/celosia">Celosia</a></li>
           </ul>
         </div>
         <div>
