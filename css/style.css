@@ -909,19 +909,15 @@ body.shop .stage{background:#282b32}
 body.shop .stage-bg.on{opacity:.44}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
-body.shop .stage-frame{inset:0 0 46% 0}
-body.shop .stage-iframe{transform:translateY(-2.5%)}
+body.shop .stage-frame{inset:42% 0 0 0}
+body.shop .stage-iframe{transform:translateY(2%)}
 /* the stem runs out of the turntable: let it dissolve into the plate */
-body.shop .stage-frame::after{
-  content:""; position:absolute; left:0; right:0; bottom:0; height:42%;
-  background:linear-gradient(180deg, rgba(40,43,50,0) 0%, rgba(40,43,50,.85) 68%, #282b32 100%);
-  pointer-events:none;
-}
+body.shop .stage-frame::after{display:none}
 body.shop .stage-art,
 body.is-closing .stage-art{
-  display:flex; align-items:flex-end; justify-content:center; margin:0;
-  position:absolute; left:0; right:0; bottom:0; height:auto; z-index:3;
-  padding:0 clamp(8px,1.6vw,22px) clamp(10px,1.6vh,16px);
+  display:flex; align-items:flex-start; justify-content:center; margin:0;
+  position:absolute; left:0; right:0; top:0; bottom:auto; height:auto; z-index:3;
+  padding:clamp(56px,7.5vh,72px) clamp(8px,1.6vw,22px) 8px;
   box-sizing:border-box; pointer-events:none;
 }
 body.shop .stage-art{animation:artIn .68s cubic-bezier(.22,.68,.28,1) .16s both}
@@ -930,7 +926,7 @@ body.is-closing .stage-art{opacity:0; transition:opacity .32s ease}
 /* the framed plate: nearly the full width of the stage column, only a slim
    charcoal margin left and right, with clear air between it and the flower */
 body.shop .stage-art img{
-  width:min(calc(100% - 40px), 62vh, 560px); height:auto; aspect-ratio:1/1;
+  width:min(calc(100% - 40px), 36vh, 360px); height:auto; aspect-ratio:1/1;
   flex:0 0 auto;
   background:var(--cream); border:1px solid var(--ink);
   padding:clamp(6px,1.2vh,13px); box-sizing:border-box; object-fit:contain;
@@ -1043,9 +1039,9 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
   .open-prompt .s{display:none}
   .shop-kv{grid-template-columns:1fr}
   body.shop .stage{height:62vh; min-height:400px}
-  body.shop .stage-art{padding:0 6px 12px}
-  body.shop .stage-art img{width:min(calc(100% - 36px), 34vh, 280px); padding:6px}
-  body.shop .stage-frame{inset:0 0 42% 0}
+  body.shop .stage-art{padding:58px 6px 6px}
+  body.shop .stage-art img{width:min(calc(100% - 48px), 25vh, 210px); padding:5px}
+  body.shop .stage-frame{inset:43% 0 0 0}
 }
 
 @keyframes scard-rebound{0%{transform:translateY(14px) scale(.968)}62%{transform:translateY(-4px) scale(1.012)}100%{transform:translateY(0) scale(1)}}
