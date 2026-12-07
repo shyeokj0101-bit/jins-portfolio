@@ -2207,10 +2207,55 @@ function polyPath(scr) {
 
 function drawFace(it, view) {
   const f = faces[it.face];
-  if (!f) return;
-  const M = mulM(it.M, [f.bw / f.w, 0, 0, f.bh / f.h, f.bx0, f.by0]);
-  ctx.setTransform(...mulM(view, M));
-  ctx.drawImage(f.c, 0, 0);
+  if (!f || !it.pj) return;
+  const NX = 4, NY = 5;
+  const bw = f.bw, bh = f.bh, bx0 = f.bx0, by0 = f.by0;
+  const sw = f.w / NX, sh = f.h / NY;
+  const cw = bw / NX, ch = bh / NY;
+  const bleed = 0.85;
+  function tri(x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+    const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0;
+    const det = du1 * dv2 - du2 * dv1;
+    if (Math.abs(det) < 1e-6) return;
+    const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x0, dy2 = y2 - y0;
+    const a = (dx1 * dv2 - dx2 * dv1) / det;
+    const b = (dy1 * dv2 - dy2 * dv1) / det;
+    const c = (dx2 * du1 - dx1 * du2) / det;
+    const d = (dy2 * du1 - dy1 * du2) / det;
+    const e = x0 - a * u0 - c * v0;
+    const g = y0 - b * u0 - d * v0;
+    const cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3;
+    function ex(px, py) {
+      const vx = px - cx, vy = py - cy, len = Math.hypot(vx, vy) || 1;
+      return [px + vx / len * bleed, py + vy / len * bleed];
+    }
+    const q0 = ex(x0, y0), q1 = ex(x1, y1), q2 = ex(x2, y2);
+    ctx.save();
+    ctx.setTransform(...view);
+    ctx.beginPath();
+    ctx.moveTo(q0[0], q0[1]);
+    ctx.lineTo(q1[0], q1[1]);
+    ctx.lineTo(q2[0], q2[1]);
+    ctx.closePath();
+    ctx.clip();
+    ctx.setTransform(...mulM(view, [a, b, c, d, e, g]));
+    const minU = Math.floor(Math.max(0, Math.min(u0, u1, u2) - 2));
+    const minV = Math.floor(Math.max(0, Math.min(v0, v1, v2) - 2));
+    const maxU = Math.ceil(Math.min(f.w, Math.max(u0, u1, u2) + 2));
+    const maxV = Math.ceil(Math.min(f.h, Math.max(v0, v1, v2) + 2));
+    ctx.drawImage(f.c, minU, minV, maxU - minU, maxV - minV, minU, minV, maxU - minU, maxV - minV);
+    ctx.restore();
+  }
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      const u0 = bx0 + i * cw, v0 = by0 + j * ch;
+      const P00 = it.pj(u0, v0), P10 = it.pj(u0 + cw, v0);
+      const P01 = it.pj(u0, v0 + ch), P11 = it.pj(u0 + cw, v0 + ch);
+      const sx0 = i * sw, sy0 = j * sh, sx1 = (i + 1) * sw, sy1 = (j + 1) * sh;
+      tri(P00[0], P00[1], P10[0], P10[1], P11[0], P11[1], sx0, sy0, sx1, sy0, sx1, sy1);
+      tri(P00[0], P00[1], P11[0], P11[1], P01[0], P01[1], sx0, sy0, sx1, sy1, sx0, sy1);
+    }
+  }
   ctx.setTransform(...view);
 }
 
