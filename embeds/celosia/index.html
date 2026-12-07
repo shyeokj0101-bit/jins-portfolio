@@ -3088,23 +3088,6 @@ html.mf-embed #mfBoxHit{
     post({ type: 'ready', t: core.get() });
     window.addEventListener('resize', function () { sealedMark(core.get()); });
   }
-  var swY0 = 0, swY1 = 0, swActive = false;
-  document.addEventListener('touchstart', function (e) {
-    if (!e.touches || !e.touches.length) { swActive = false; return; }
-    if (ready && e.target && e.target.id === 'mfBoxHit') { swActive = false; return; }
-    swActive = true;
-    swY0 = swY1 = e.touches[0].clientY;
-  }, { passive: true });
-  document.addEventListener('touchmove', function (e) {
-    if (!swActive || !e.touches || !e.touches.length) return;
-    swY1 = e.touches[0].clientY;
-  }, { passive: true });
-  document.addEventListener('touchend', function () {
-    if (!swActive) return;
-    swActive = false;
-    var dy = swY1 - swY0;
-    if (Math.abs(dy) >= 20) post({ type: 'swipe', dir: dy > 0 ? -1 : 1 });
-  }, { passive: true });
   if (document.readyState !== 'loading') boot();
   else document.addEventListener('DOMContentLoaded', boot);
 })();
