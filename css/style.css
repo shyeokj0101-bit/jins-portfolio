@@ -906,7 +906,7 @@ body.shop .stage-bg.on{opacity:.44}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
 body.shop .stage-frame{inset:0}
-body.shop .stage-iframe{transform:none}
+body.shop .stage-iframe{height:112%; transform:translateY(-11%)}
 /* the stem runs out of the turntable: let it dissolve into the plate */
 body.shop .stage-frame::after{display:none}
 body.shop .stage-art,
