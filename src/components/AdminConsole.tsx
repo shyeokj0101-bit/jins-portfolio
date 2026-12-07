@@ -3,6 +3,24 @@ import { PortfolioItem } from "../types";
 import { X, Lock, Check, Sparkles, RefreshCw, Image, Upload, Trash2, GripVertical, Move, Zap } from "lucide-react";
 import { compressFile, optimizeAllPortfolioItems } from "../utils/imageOptimizer";
 
+// Admin key gate: the key itself is not stored here, only its SHA-256 digest,
+// so the public repository carries no plain-text key.
+const ADMIN_KEY_SHA256 = "1098335e95d32f09abf3519a886cb9774d4f668e694eb2835c473643618efc0e";
+
+const sha256Hex = async (value: string): Promise<string> => {
+  if (!globalThis.crypto || !globalThis.crypto.subtle) return "";
+  const bytes = new TextEncoder().encode(value.trim());
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+};
+
+const matchesAdminKey = async (value: string): Promise<boolean> => {
+  if (!value.trim()) return false;
+  return (await sha256Hex(value)) === ADMIN_KEY_SHA256;
+};
+
 interface AdminConsoleProps {
   isPasswordModalOpen: boolean;
   onClosePasswordModal: () => void;
@@ -309,9 +327,11 @@ export default function AdminConsole({
   };
 
   // Handle password check
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  // The key is never written in the source: only its SHA-256 digest is compared.
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === "2576") {
+    const accepted = await matchesAdminKey(passwordInput);
+    if (accepted) {
       onLoginSuccess();
       setPasswordInput("");
       setPasswordError(false);
