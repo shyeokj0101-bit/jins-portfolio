@@ -497,7 +497,7 @@
     if (wrap) wrap.style.transition = 'none';
     const actCard = cardOf(returnId);
     const sEls = actCard ? [actCard.querySelector('.stage'), actCard.querySelector('.stage-frame'), actCard.querySelector('.stage-iframe')].filter(Boolean) : [];
-    sEls.forEach((el) => { el.style.transition = 'none'; });
+    sEls.forEach((el) => { el.style.transition = 'none'; el.style.animation = 'none'; });
 
     clearTimeout(closingT);
     document.body.classList.remove('is-closing', 'is-unboxing', 'shop', 'is-back-blur');
@@ -526,7 +526,7 @@
       if (marqueeBar) marqueeBar.style.transition = '';
       bars.forEach((b) => { b.style.transition = ''; });
       if (wrap) wrap.style.transition = '';
-      sEls.forEach((el) => { el.style.transition = ''; });
+      sEls.forEach((el) => { el.style.transition = ''; el.style.animation = ''; });
       rootEl.style.scrollSnapType = prevSnap;
       rootEl.style.scrollBehavior = prevBehavior;
     }, 120);
