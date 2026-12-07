@@ -257,7 +257,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   pointer-events:none;
 }
 .stage-bg.on{opacity:.44}
-body.is-unboxing .stage-bg.on{opacity:.12}
+body.is-unboxing .stage-bg.on{opacity:.04; transition:opacity .35s ease}
 @media (min-width:920px){
   .stage-bg{background-size:0 0; background-repeat:no-repeat; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1, 1.04)}
   .stage-bg::before,.stage-bg::after{content:""; position:absolute; top:0; bottom:0; width:54%; background-image:inherit; background-size:100% 100%; background-repeat:no-repeat; background-position:center center; pointer-events:none}
@@ -917,7 +917,7 @@ body.shop .scard-bar{max-height:0; opacity:0; padding-top:0; padding-bottom:0; b
    holds the line art back, so the flower and the plate read clearly */
 body.shop .stage{background:#282b32}
 body.shop .stage-bg.on{opacity:.44}
-body.is-unboxing .stage-bg.on{opacity:.12}
+body.is-unboxing .stage-bg.on{opacity:.04; transition:opacity .35s ease}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
 body.shop .stage-frame{inset:0}
