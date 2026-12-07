@@ -1401,7 +1401,7 @@ const FLOWER_PIECES = (() => {
     const t3 = (a3 / NF) * Math.PI * 2;
     rim.push([Math.cos(t3) * RF * MM, YF * MM, Math.sin(t3) * RF * MM]);
   }
-  rawPlate(stem, rim, [0, 1, 0], [30, 31, 37], [18, 19, 24], null, null, false, true);
+  rawPlate(stem, rim, [0, 1, 0], [64, 66, 76], [42, 44, 52], null, null, false, true);
   for (let a3 = 0; a3 < NF; a3++) {
     const p1 = rim[a3], p2 = rim[(a3 + 1) % NF];
     rawPlate(stem, [p1, p2, [0, YA * MM, 0]], [0, -1, 0], [26, 27, 33], [26, 27, 33], null, null, false, true);
@@ -1411,7 +1411,7 @@ const FLOWER_PIECES = (() => {
     const ar = a2 * Math.PI / 180, e2 = [Math.cos(ar), 0, Math.sin(ar)], n2 = [-Math.sin(ar), 0, Math.cos(ar)];
     const core = [[-5.4,5.0],[5.4,5.0],[5.0,-18],[4.0,-30],[2.4,-58],[-2.4,-58],[-4.0,-30],[-5.0,-18]]
       .map(([w, y]) => [e2[0] * w * MM, (y + STEM_DROP) * MM, e2[2] * w * MM]);
-    rawPlate(stem, core, n2, [28, 29, 35], [17, 18, 22], null, null, false, true);
+    rawPlate(stem, core, n2, [72, 74, 86], [42, 44, 52], null, null, false, true);
   }
   const RIB_ANG = [Math.PI / 2, Math.PI / 4, 3 * Math.PI / 4];
   const RIB_EX = [
@@ -1447,7 +1447,7 @@ const FLOWER_PIECES = (() => {
     });
     /* one atomic plate per petal (rim → face → 자개): the white arch is never
        sliced by a Y-rib, whichever way the turntable stands */
-    rawPlate(piece, poly, n, [70, 72, 82], C_EDGE, inlay, [246, 244, 239], true);
+    rawPlate(piece, poly, n, [92, 95, 108], C_EDGE, inlay, [246, 244, 239], true);
   }
   return pieces;
 })();
