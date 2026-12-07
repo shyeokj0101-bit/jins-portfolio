@@ -279,8 +279,10 @@
     schedulePreload();
   }
 
-  /* build the remaining viewers right away once the first box is up */
+  /* build the remaining viewers right away once the first box is up (desktop only;
+     on mobile WKWebView like KakaoTalk, keeping only 1 active 3D iframe prevents lag) */
   function schedulePreload() {
+    if (window.innerWidth < 920) return;
     clearTimeout(preloadT);
     preloadT = setTimeout(() => {
       STEPS.forEach((id, idx) => {
@@ -295,6 +297,15 @@
     Object.keys(frames).forEach((k) => {
       const on = k === id;
       const el = frames[k].el;
+      if (!on && window.innerWidth < 920 && !shopId) {
+        if (el) el.remove();
+        const holder = elOf(k, '[data-frame]');
+        if (holder) holder.classList.remove('on');
+        const ld = elOf(k, '[data-loader]');
+        if (ld) ld.classList.remove('done');
+        delete frames[k];
+        return;
+      }
       if (el) el.classList.toggle('on', on);
       const holder = elOf(k, '[data-frame]');
       if (holder) holder.classList.toggle('on', on && frames[k].ready);
@@ -455,8 +466,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643860" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796643860" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643919" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796643919" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
