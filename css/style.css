@@ -1349,7 +1349,9 @@ body.is-wing #wingModal{display:block}
 .wm-body{
   display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
   gap:clamp(24px,4vw,56px); align-items:center; padding-top:clamp(28px,5vw,52px);
+  transition:opacity .18s ease;
 }
+.wm-body.is-switching{opacity:0}
 .wm-art{
   position:relative;
   background:#121317; border:1px solid rgba(255,255,255,.08);
