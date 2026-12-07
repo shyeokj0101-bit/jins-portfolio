@@ -798,7 +798,9 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .co-grid{grid-template-columns:1fr}
   .co-form{border-right:0; border-bottom:1px solid var(--line)}
 }
+.mob-br{display:none}
 @media (max-width:860px){
+  .mob-br{display:inline}
   .strip{padding:3px 12px}
   .strip > span{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; width:100%}
   .strip-demo{text-align:left; line-height:1.25; flex:0 0 auto}
