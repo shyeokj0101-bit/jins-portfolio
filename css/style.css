@@ -250,8 +250,8 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 }
 .stage-bg{
   position:absolute; inset:0; z-index:0; background-size:cover; background-position:center 62%;
-  opacity:0; transition:opacity .7s ease, transform 1.2s ease;
-  transform:scale(1.06, .90); filter:grayscale(1) contrast(1.12);
+  opacity:0; transition:opacity .7s ease;
+  transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94); will-change:transform; filter:grayscale(1) contrast(1.12);
   pointer-events:none;
 }
 .stage-bg.on{opacity:.44}
