@@ -483,14 +483,19 @@
   function exitShop() {
     if (!document.body.classList.contains('shop')) return;
     const returnId = shopId || current;
-    programmaticUntil = performance.now() + 900;
+    programmaticUntil = performance.now() + 1000;
     current = returnId;
-    /* keep the panel mounted while its column folds away */
-    document.body.classList.add('is-closing');
-    document.body.classList.remove('is-unboxing');
-    document.body.classList.remove('shop');
+    const rootEl = document.documentElement;
+    const prevSnap = rootEl.style.scrollSnapType;
+    const prevBehavior = rootEl.style.scrollBehavior;
+    rootEl.style.scrollSnapType = 'none';
+    rootEl.style.scrollBehavior = 'auto';
+    if (marqueeBar) marqueeBar.style.transition = 'none';
+    const bars = $$('.scard-bar');
+    bars.forEach((b) => { b.style.transition = 'none'; });
+
     clearTimeout(closingT);
-    closingT = setTimeout(() => document.body.classList.remove('is-closing'), 720);
+    document.body.classList.remove('is-closing', 'is-unboxing', 'shop');
     shopId = null;
     panel.setAttribute('aria-hidden', 'true');
     const hint = hintOf(returnId);
@@ -500,16 +505,25 @@
     const m = mf();
     if (m && m.resetHome) m.resetHome();
     else setProgress(0);
-    /* land squarely on the exact flower card we came back from */
+
+    measureBars();
+    layoutMarquee(false);
     const idx = STEPS.indexOf(returnId);
     const snap = () => {
-      programmaticUntil = performance.now() + 450;
+      programmaticUntil = performance.now() + 600;
+      measureBars();
       scrollToCard(idx, false);
-      if (current !== returnId) { current = returnId; paintStage(returnId); }
+      if (current !== returnId) { current = returnId; paintStage(returnId); layoutMarquee(false); }
     };
     snap();
     requestAnimationFrame(snap);
-    setTimeout(snap, 120);
+    setTimeout(() => {
+      snap();
+      if (marqueeBar) marqueeBar.style.transition = '';
+      bars.forEach((b) => { b.style.transition = ''; });
+      rootEl.style.scrollSnapType = prevSnap;
+      rootEl.style.scrollBehavior = prevBehavior;
+    }, 120);
   }
 
   async function openShop(id, { instant = false } = {}) {
