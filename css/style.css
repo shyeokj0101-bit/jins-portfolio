@@ -906,7 +906,7 @@ body.shop .stage-bg.on{opacity:.44}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
 body.shop .stage-frame{inset:0}
-body.shop .stage-iframe{height:108%; transform:translateY(-7%) scale(.94)}
+body.shop .stage-iframe{height:108%; transform:translateY(-7%) scale(.94); transition:opacity .45s ease, transform .68s cubic-bezier(.22,.68,.28,1)}
 /* the stem runs out of the turntable: let it dissolve into the plate */
 body.shop .stage-frame::after{display:none}
 body.shop .stage-art,
@@ -959,8 +959,8 @@ body.is-closing .shop-panel{
 body.shop .shop-panel{
   animation:shopIn .62s cubic-bezier(.22,.68,.28,1) .06s both;
 }
-body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
-@keyframes shopIn{from{opacity:0; transform:translateY(18px)}to{opacity:1; transform:none}}
+body.is-closing .shop-panel{opacity:0; transform:translateY(10px); transition:opacity .38s ease, transform .38s ease}
+@keyframes shopIn{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
 .shop-in{padding:clamp(26px,3.2vw,52px) clamp(22px,3vw,52px) clamp(44px,5vw,76px); max-width:720px}
 /* keep the copy from reflowing while the column reveals itself */
 @media (min-width:1081px){ .shop-in{min-width:470px} }
