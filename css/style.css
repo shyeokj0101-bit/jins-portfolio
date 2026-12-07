@@ -255,7 +255,12 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   pointer-events:none;
 }
 .stage-bg.on{opacity:.44}
-@media (min-width:920px){.stage-bg{background-size:33.333% 100%; background-repeat:repeat-x; background-position:center center; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1, 1.04)}}
+@media (min-width:920px){
+  .stage-bg{background-size:44% 100%; background-repeat:no-repeat; background-position:50% center; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1, 1.04)}
+  .stage-bg::before,.stage-bg::after{content:""; position:absolute; inset:0; background-image:inherit; background-size:44% 100%; background-repeat:no-repeat; pointer-events:none}
+  .stage-bg::before{background-position:0% center}
+  .stage-bg::after{background-position:100% center}
+}
 @media (max-width:919px){.stage-bg{background-size:cover; background-repeat:no-repeat; background-position:center 62%; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94)}}
 .stage::after{display:none}
 .stage-frame{
