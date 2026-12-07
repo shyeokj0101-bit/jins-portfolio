@@ -1249,6 +1249,11 @@ body.is-brand #brandPage{display:block}
   0%,100%{border-color:rgba(95,244,179,.42); box-shadow:0 6px 18px rgba(0,0,0,.16)}
   50%{border-color:rgba(95,244,179,.85); box-shadow:0 6px 20px rgba(95,244,179,.16)}
 }
+.bp-slot{display:flex; flex-direction:column; align-items:center; gap:5px}
+.pin-out{
+  font-size:9px; font-weight:700; letter-spacing:.16em;
+  color:var(--ink); opacity:.78; line-height:1;
+}
 .bp-pin{animation:bpPulse 2.8s ease-in-out infinite}
 .bp-dieline-stage{
   background:#e9e6dc; border:1px solid var(--line);
