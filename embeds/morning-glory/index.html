@@ -2751,8 +2751,8 @@ html.mf-embed #foldCanvas{
 }
 html.mf-embed #mfBoxHit{
   /* center box/flower hit zone: full 360° + top-view tilt on touch */
-  position:absolute;left:22%;right:22%;top:15%;bottom:15%;
-  z-index:2;touch-action:none;background:transparent;
+  position:absolute;left:15%;right:15%;top:10%;bottom:10%;
+  z-index:2;touch-action:none;-webkit-user-select:none;user-select:none;background:transparent;
 }
 
 </style>
@@ -3016,6 +3016,7 @@ html.mf-embed #mfBoxHit{
   var stage = document.getElementById('stageFold');
   var boxHit = document.createElement('div');
   boxHit.id = 'mfBoxHit';
+  boxHit.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
   stage.appendChild(boxHit);
 
   stage.addEventListener('pointerdown', function (e) {
