@@ -1345,11 +1345,11 @@ const FLOWER_PIECES = (() => {
     ];
     const leftArm = rightArm.map(([x, y]) => [-x, y]);
     const leftTip = rightTip.map(([x, y]) => [-x, y]);
-    addPlate(piece, rightArm, halfT, [46, 47, 54], [34, 35, 40], rot);
-    addPlate(piece, leftArm.slice().reverse(), halfT, [46, 47, 54], [34, 35, 40], rot);
-    addPlate(piece, rightTip, halfT, [46, 47, 54], [34, 35, 40], rot, null, null, true);
-    addPlate(piece, leftTip.slice().reverse(), halfT, [46, 47, 54], [34, 35, 40], rot, null, null, true);
-    addPlate(piece, [[-.02, -.18], [.02, -.18], [.02, .08], [-.02, .08]], halfT, [42, 43, 50], [34, 35, 40], rot);
+    addPlate(piece, rightArm, halfT, [84, 87, 100], [34, 35, 40], rot);
+    addPlate(piece, leftArm.slice().reverse(), halfT, [84, 87, 100], [34, 35, 40], rot);
+    addPlate(piece, rightTip, halfT, [84, 87, 100], [34, 35, 40], rot, null, null, true);
+    addPlate(piece, leftTip.slice().reverse(), halfT, [84, 87, 100], [34, 35, 40], rot, null, null, true);
+    addPlate(piece, [[-.02, -.18], [.02, -.18], [.02, .08], [-.02, .08]], halfT, [86, 89, 102], [34, 35, 40], rot);
     if (hasLongStem) {
       /* one straight board outline down the centreline x = 0 */
       const steps = 14, leftPts = [], rightPts = [];
@@ -1358,7 +1358,7 @@ const FLOWER_PIECES = (() => {
         const halfW = s === steps ? .028 : .080 - .012 * Math.sin(Math.min(1, t * 1.6) * (Math.PI / 2));
         leftPts.push([-halfW, y]); rightPts.push([halfW, y]);
       }
-      addPlate(piece, leftPts.concat(rightPts.slice().reverse()), halfT, [42, 43, 50], [32, 33, 38], rot);
+      addPlate(piece, leftPts.concat(rightPts.slice().reverse()), halfT, [86, 89, 102], [32, 33, 38], rot);
     }
   }
   buildYRibPiece("stem", 0, true, e => [0, -.35 * e, 0]);
@@ -1409,7 +1409,7 @@ const FLOWER_PIECES = (() => {
       tipPts.push([len * Math.cos(t), len * Math.sin(t) * wScale]);
     }
     const petalPoly = [[.02, .06458], ...tipPts.slice().reverse(), [.02, -.06458], [-.16, 0]];
-    addPlate(piece, petalPoly, halfT, [50, 51, 59], [32, 33, 38], toWorld, PEARL, [250, 248, 242]);
+    addPlate(piece, petalPoly, halfT, [90, 93, 106], [32, 33, 38], toWorld, PEARL, [250, 248, 242]);
   }
   return pieces;
 })();
