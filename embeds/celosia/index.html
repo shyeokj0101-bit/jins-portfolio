@@ -1806,27 +1806,63 @@ function drawFlower(view, s, dpr, p) {
   const w2 = 1.2 * dpr / s;
   /* the half-space {p : n·p >= d} as a big projected quad, pulled back by SEAM
      so the fragment in front laps over its neighbour and no seam shows */
-  const clipHalf = (n, d) => {
-    const c = [n[0] * (d - SEAM), n[1] * (d - SEAM), n[2] * (d - SEAM)];
-    const aux = Math.abs(n[0]) < .9 ? [1, 0, 0] : [0, 1, 0];
-    let e1 = [n[1] * aux[2] - n[2] * aux[1], n[2] * aux[0] - n[0] * aux[2], n[0] * aux[1] - n[1] * aux[0]];
-    const l1 = Math.hypot(e1[0], e1[1], e1[2]) || 1;
-    e1 = [e1[0] / l1, e1[1] / l1, e1[2] / l1];
-    const e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
-    const R = 320;   /* mm: wide enough for the whole flower, and every corner
-                        stays far from the eye so no depth clamp bends the quad */
-    const q = [
-      [c[0] + (e1[0] + e2[0]) * R, c[1] + (e1[1] + e2[1]) * R, c[2] + (e1[2] + e2[2]) * R],
-      [c[0] + (e1[0] - e2[0]) * R, c[1] + (e1[1] - e2[1]) * R, c[2] + (e1[2] - e2[2]) * R],
-      [c[0] - (e1[0] + e2[0]) * R, c[1] - (e1[1] + e2[1]) * R, c[2] - (e1[2] + e2[2]) * R],
-      [c[0] - (e1[0] - e2[0]) * R, c[1] - (e1[1] - e2[1]) * R, c[2] - (e1[2] - e2[2]) * R]
-    ].map(prjW);
+  const clipHalf = (it, n, d) => {
+    /* the half-space {n·p >= d} cut against THIS fragment's plate: the two
+       planes always meet in a straight line, and the image of a straight line
+       is a straight line on the screen, at every yaw and pitch.  (A fixed-size
+       square drawn inside the cut plane instead collapsed to a hairline
+       whenever the view ran nearly along that plane — the turntable turned the
+       flower into a sliver and every petal seemed to vanish.) */
+    const nP = it.plane.n;
+    const dot = n[0] * nP[0] + n[1] * nP[1] + n[2] * nP[2];
+    const den = 1 - dot * dot;
+    if (den < 1e-6) return;            /* parallel planes: nothing to cut */
+    const poly = it.poly, m0 = poly.length;
+    let cx0 = 0, cy0 = 0, cz0 = 0;
+    for (let k = 0; k < m0; k++) { cx0 += poly[k][0]; cy0 += poly[k][1]; cz0 += poly[k][2]; }
+    cx0 /= m0; cy0 /= m0; cz0 /= m0;
+    /* the plate's centre dropped onto the line where the two planes meet */
+    const vC = n[0] * cx0 + n[1] * cy0 + n[2] * cz0 - d;
+    const pC = nP[0] * cx0 + nP[1] * cy0 + nP[2] * cz0 - it.plane.d;
+    const a = (vC - pC * dot) / den, b = (pC - vC * dot) / den;
+    const px0 = cx0 - a * n[0] - b * nP[0];
+    const py0 = cy0 - a * n[1] - b * nP[1];
+    const pz0 = cz0 - a * n[2] - b * nP[2];
+    let e0 = n[1] * nP[2] - n[2] * nP[1], e1 = n[2] * nP[0] - n[0] * nP[2], e2 = n[0] * nP[1] - n[1] * nP[0];
+    const el = Math.hypot(e0, e1, e2) || 1;
+    e0 /= el; e1 /= el; e2 /= el;
+    const RR = 300;                    /* mm either way along that line */
+    const A = prjW([px0 - e0 * RR, py0 - e1 * RR, pz0 - e2 * RR]);
+    const B = prjW([px0 + e0 * RR, py0 + e1 * RR, pz0 + e2 * RR]);
+    let dx = B[0] - A[0], dy = B[1] - A[1];
+    const dl = Math.hypot(dx, dy);
+    if (dl < 1e-3) return;
+    dx /= dl; dy /= dl;
+    /* a point of the plate on the kept side tells which side of the line that is */
+    let best = poly[0], bv = -1e9;
+    for (let k = 0; k < m0; k++) {
+      const q = poly[k], v = n[0] * q[0] + n[1] * q[1] + n[2] * q[2] - d;
+      if (v > bv) { bv = v; best = q; }
+    }
+    if (bv <= 0) return;               /* the whole plate is already kept */
+    const S = prjW(best);
+    const side = dx * (S[1] - A[1]) - dy * (S[0] - A[0]);
+    if (Math.abs(side) < 1e-6) return;
+    const sg = side > 0 ? 1 : -1;
+    const nx = -dy * sg, ny = dx * sg;  /* unit normal pointing into the kept side */
+    const o = SEAM * s;                 /* the hair of overlap, in device px */
+    const ax = A[0] - nx * o, ay = A[1] - ny * o;
+    const bx = B[0] - nx * o, by = B[1] - ny * o;
+    const L = 4000;                     /* px: far past any canvas */
     ctx.beginPath();
-    ctx.moveTo(q[0][0], q[0][1]);
-    for (let k = 1; k < 4; k++) ctx.lineTo(q[k][0], q[k][1]);
+    ctx.moveTo(ax - dx * L, ay - dy * L);
+    ctx.lineTo(bx + dx * L, by + dy * L);
+    ctx.lineTo(bx + dx * L + nx * 2 * L, by + dy * L + ny * 2 * L);
+    ctx.lineTo(ax - dx * L + nx * 2 * L, ay - dy * L + ny * 2 * L);
     ctx.closePath();
     ctx.clip();
   };
+
   for (const it of order) {
     const n = it.dv, m = it.poly.length;
     const face = [], back = [];
@@ -1856,7 +1892,7 @@ function drawFlower(view, s, dpr, p) {
        sorted by: the petal's cloud keeps its true outline with the slit, so a
        wing is seen through the slit it was threaded through — never a cut-up
        polygon with the slit painted shut */
-    for (let i = 0; i < it.cuts.length; i++) clipHalf(it.cuts[i].n, it.cuts[i].d);
+    for (let i = 0; i < it.cuts.length; i++) clipHalf(it, it.cuts[i].n, it.cuts[i].d);
     /* 1) board thickness — the rim band, only along edges the board has (a
           BSP cut runs through the middle of the plate and is never inked) and
           only where that band actually faces the camera */
