@@ -1238,6 +1238,7 @@ body.is-brand #brandPage{display:block}
 .bp-sw b{font-size:10px; letter-spacing:.08em}
 .bp-sw small{font-size:11px; color:var(--muted)}
 .bp-sec-hd{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:20px}
+.bp-poetic{margin:4px 0 0; max-width:600px; font-size:14.5px; line-height:1.78; color:rgba(18,19,23,.84); font-weight:400}
 .bp-spec{font-size:10px; letter-spacing:.12em; color:var(--muted)}
 .bp-dieline-stage{
   background:#e9e6dc; border:1px solid var(--line);
