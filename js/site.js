@@ -507,10 +507,6 @@
     if (hint) hint.textContent = '[ drag · click to open ]';
     paintStage(returnId);
     closing = false;
-    const m = mf();
-    if (m && m.resetHome) m.resetHome();
-    else setProgress(0);
-
     measureBars();
     layoutMarquee(false);
     const idx = STEPS.indexOf(returnId);
@@ -521,6 +517,9 @@
       if (current !== returnId) { current = returnId; paintStage(returnId); layoutMarquee(false); }
     };
     snap();
+    const m = mfOf(returnId);
+    if (m && m.resetHome) m.resetHome();
+    else setProgress(0);
     requestAnimationFrame(snap);
     setTimeout(() => {
       snap();

@@ -1581,10 +1581,10 @@ function nacreAt(t, iri, lum) {
     return d < w ? 1 - d / w : 0;
   };
   const tint = (c, a) => { r += (c[0] - r) * a; g += (c[1] - g) * a; b += (c[2] - b) * a; };
-  const a = .09 + .05 * (iri > 1 ? 1 : iri);      /* 9–14 % — delicate, never neon */
-  tint([186, 255, 226], a * band(.06, .22));      /* pale mint */
-  tint([216, 208, 252], a * band(.38, .20));      /* pearl lavender */
-  tint([196, 222, 255], a * band(.66, .20));      /* ice blue */
+  const a = .12 + .04 * (iri > 1 ? 1 : iri);      /* 12–16 % — delicate, never neon */
+  tint([162, 240, 208], a * band(.06, .22));      /* pale mint */
+  tint([206, 190, 249], a * band(.38, .20));      /* pearl lavender */
+  tint([178, 212, 252], a * band(.66, .20));      /* ice blue */
   tint([255, 255, 255], .5 * band(.86, .13));     /* white luster crest */
   const k = lum || 1;                             /* the pearl still answers the key light */
   return [Math.min(255, (r * k) | 0), Math.min(255, (g * k) | 0), Math.min(255, (b * k) | 0)];
@@ -2705,7 +2705,7 @@ html.mf-embed #foldCanvas{
       core.set(0);
       sealedMark(0);
       orbZero();
-      try { if (typeof drawFold === 'function') drawFold(); } catch (_) {}
+      try { if (typeof drawFold === 'function') { needSize = true; drawFold(); } } catch (_) {}
       post({ type: 'progress', t: 0, instant: true });
     },
 
