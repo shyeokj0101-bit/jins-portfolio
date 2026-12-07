@@ -1260,8 +1260,18 @@ body.is-brand #brandPage{display:block}
 .bp-slot.is-left{grid-area:left}
 .bp-slot.is-right{grid-area:right}
 .bp-slot.is-bottom{grid-area:bottom}
-.bp-dieline-map{grid-area:art; display:flex; justify-content:center; max-width:100%}
+.bp-dieline-map{grid-area:art; position:relative; display:flex; justify-content:center; max-width:100%}
 .bp-dieline-map img{display:block; max-height:760px; width:auto; max-width:100%; height:auto}
+.bp-mid-tag{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  background:rgba(18,19,23,.92); color:#f6f4ef;
+  border:1px solid rgba(255,255,255,.28);
+  padding:8px 13px; text-align:left;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+  pointer-events:none;
+}
+.bp-mid-tag .pin-idx{display:block; font-size:9px; letter-spacing:.14em; color:#5ff4b3; margin-bottom:2px}
+.bp-mid-tag strong{display:block; font-family:var(--sans); font-size:12px; font-weight:700; white-space:nowrap}
 .bp-pin{
   appearance:none; cursor:pointer;
   background:rgba(18,19,23,.92); color:#f6f4ef;
