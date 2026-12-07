@@ -17,7 +17,7 @@
       hint: '[ 3d ] 봉인된 패키지를 드래그해 돌려 보고, 클릭하면 펼쳐지며 12피스가 조립됩니다 → 완성된 꽃과 구매 페이지',
       story: '신사임당의 초충도에서 모티브를 얻은 종이 나팔꽃은 이른 아침의 맑은 기운과 함께 피어나는 신선한 생명력과 참나의 아름다움을 담았습니다. 짧게 머물다 지기에 더욱 귀하게 여기는 다정한 정취와 하루의 시작이 품은 기쁨을 건넵니다.',
       detail: [
-        '해가 뜨면 오므라들고, 이른 아침에만 활짝 피는 나팔꽃. 초충도의 여린 선을 그대로 옮겨 1.2mm 검정 하드보드의 평면 12피스로 다시 피워 냈습니다. 꽃잎 여덟 장에는 자개를 한 조각씩 얹어, 각도에 따라 빛이 다르게 흐릅니다.',
+        '해가 뜨면 오므라들고, 이른 아침에만 활짝 피는 나팔꽃. 초충도의 여린 선을 그대로 옮겨 1.5mm 검정 하드보드의 평면 12피스로 다시 피워 냈습니다. 꽃잎 여덟 장에는 자개를 한 조각씩 얹어, 각도에 따라 빛이 다르게 흐릅니다.',
         '접착제는 쓰지 않습니다. 세 장의 Y-리브가 45°씩 어긋나 꽃받침을 만들고, 그 홈에 꽃잎이 차례로 앉습니다. 완성까지 25~35분, 손끝으로만 맞추는 조립입니다.'
       ],
       contents: [
@@ -30,7 +30,7 @@
       colophon: [
         ['패키지', '301 × 424 × 5 mm'],
         ['도안판', 'A3 · 297 × 420 mm'],
-        ['하드보드', '1.2 mm'],
+        ['하드보드', '1.5 mm'],
         ['조립', '25–35 min · no glue'],
         ['키트', '2pc']
       ]
@@ -56,7 +56,7 @@
       colophon: [
         ['패키지', '301 × 424 × 5 mm'],
         ['도안판', 'A3 · 297 × 420 mm'],
-        ['하드보드', '1.2 mm'],
+        ['하드보드', '1.5 mm'],
         ['조립', '25–35 min · no glue'],
         ['키트', '3pc']
       ]
@@ -82,7 +82,7 @@
       colophon: [
         ['패키지', '301 × 424 × 5 mm'],
         ['도안판', 'A3 · 297 × 420 mm'],
-        ['하드보드', '1.2 mm'],
+        ['하드보드', '1.5 mm'],
         ['조립', '25–35 min · no glue'],
         ['키트', '2pc']
       ]
@@ -493,6 +493,8 @@
     if (marqueeBar) marqueeBar.style.transition = 'none';
     const bars = $$('.scard-bar');
     bars.forEach((b) => { b.style.transition = 'none'; });
+    const wrap = $('.shop-wrap');
+    if (wrap) wrap.style.transition = 'none';
 
     clearTimeout(closingT);
     document.body.classList.remove('is-closing', 'is-unboxing', 'shop');
@@ -521,6 +523,7 @@
       snap();
       if (marqueeBar) marqueeBar.style.transition = '';
       bars.forEach((b) => { b.style.transition = ''; });
+      if (wrap) wrap.style.transition = '';
       rootEl.style.scrollSnapType = prevSnap;
       rootEl.style.scrollBehavior = prevBehavior;
     }, 120);
@@ -577,7 +580,7 @@
     e.stopPropagation();
     openShop(b.dataset.open, { instant: true });
   }));
-  $$('[data-open-shop]').forEach((b) => b.addEventListener('click', () => openShop(b.dataset.openShop)));
+  $$('[data-open-shop]').forEach((b) => b.addEventListener('click', () => openShop(b.dataset.openShop, { instant: true })));
   $$('[data-back]').forEach((b) => b.addEventListener('click', backToBoxes));
   cards.forEach((c) => {
     const p = c.querySelector('[data-prompt]');

@@ -1522,6 +1522,116 @@ function pieceXform(ix, p, e) {
   return { M, T, R, u };
 }
 
+/* ============================================================
+   복채자개 — the white-backed mother-of-pearl inlay (website only)
+   The inlay has to read unmistakably as WHITE shell: a luminous
+   #f6f8fb–#ffffff base, a whisper (10–16 %) of pale mint / pearl
+   lavender / ice blue that drifts with the plate's own camera normal,
+   a soft white pearl luster, a faint nacre grain and a hairline rim.
+   Every texture is baked ONCE; a frame only fills a cached pattern.
+   ============================================================ */
+const NACRE_TILE = (function () {
+  const N = 96, c = document.createElement("canvas");
+  c.width = c.height = N;
+  const g = c.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, N, N);
+  let seed = 20261207;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  /* nacre lines: long, gently bowed shell striae. Each wave is periodic in x
+     and stamped at y−96, y, y+96, so the tile repeats with no seam. */
+  g.lineCap = "round";
+  for (let i = 0; i < 22; i++) {
+    const y0 = rnd() * N, k = 1 + ((rnd() * 3) | 0), amp = .6 + rnd() * 2.1;
+    const ph = rnd() * 6.2831853, lw = .5 + rnd() * .7;
+    g.strokeStyle = rnd() < .62
+      ? "rgba(126,134,156," + (.035 + rnd() * .05).toFixed(3) + ")"
+      : "rgba(255,255,255," + (.18 + rnd() * .22).toFixed(3) + ")";
+    g.lineWidth = lw;
+    for (let oy = -N; oy <= N; oy += N) {
+      g.beginPath();
+      for (let x = 0; x <= N; x += 2) {
+        const y = y0 + oy + Math.sin(x / N * 6.2831853 * k + ph) * amp;
+        if (x) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+  /* fine shell tooth */
+  for (let i = 0; i < 520; i++) {
+    g.fillStyle = rnd() < .5 ? "rgba(255,255,255,.22)" : "rgba(120,130,152,.05)";
+    g.beginPath(); g.arc(rnd() * N, rnd() * N, .3 + rnd() * .7, 0, 6.2831853); g.fill();
+  }
+  return c;
+})();
+let __nacrePat = null, __nacreK = 0;
+function nacrePattern(g, s, dpr) {
+  /* one tile ≈ 20 CSS px on screen at any zoom: shell-fine, never moiré */
+  const k = (20 * dpr / s) / 96;
+  if (!__nacrePat) __nacrePat = g.createPattern(NACRE_TILE, "repeat");
+  if (__nacrePat && __nacrePat.setTransform && Math.abs(k - __nacreK) > 1e-5) {
+    try { __nacrePat.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0])); __nacreK = k; } catch (e) {}
+  }
+  return __nacrePat;
+}
+/* the pearl: white first, colour only as a whisper of interference */
+function nacreAt(t, iri, lum) {
+  let r = 249, g = 251, b = 254;                 /* #f9fbfe — 복채자개 white */
+  const band = (u, w) => {
+    const d = Math.abs(((t - u + 1.5) % 1) - .5);
+    return d < w ? 1 - d / w : 0;
+  };
+  const tint = (c, a) => { r += (c[0] - r) * a; g += (c[1] - g) * a; b += (c[2] - b) * a; };
+  const a = .09 + .05 * (iri > 1 ? 1 : iri);      /* 9–14 % — delicate, never neon */
+  tint([186, 255, 226], a * band(.06, .22));      /* pale mint */
+  tint([216, 208, 252], a * band(.38, .20));      /* pearl lavender */
+  tint([196, 222, 255], a * band(.66, .20));      /* ice blue */
+  tint([255, 255, 255], .5 * band(.86, .13));     /* white luster crest */
+  const k = lum || 1;                             /* the pearl still answers the key light */
+  return [Math.min(255, (r * k) | 0), Math.min(255, (g * k) | 0), Math.min(255, (b * k) | 0)];
+}
+
+/* ============================================================
+   `shell we` hologram laminate (website only)
+   The seal is silver-pearl foil printed with prism bands of the
+   brand trio (mint #5ff4b3 · violet #8e60db · cobalt #2c75fa).
+   The bands are multiplied INTO the white plate, so the `shell we`
+   artwork stays black and crisp; only a soft flash is screened on
+   top, and the whole sheen rides the cover's own angle (camV).
+   ============================================================ */
+const HOLO_TILE = (function () {
+  const N = 192, c = document.createElement("canvas");
+  c.width = c.height = N;
+  const g = c.getContext("2d");
+  const lg = g.createLinearGradient(0, 0, N, 0);
+  /* four soft prism bands on white, white at both ends of the tile so the
+     repeat is seamless; only the tint is laid down, never a hard stripe */
+  const stops = [
+    [0, "#ffffff"], [.055, "#ffffff"], [.075, "#c9ffe9"], [.125, "#b6ffe0"],
+    [.155, "#ffffff"], [.20, "#ffffff"], [.245, "#cfe0ff"], [.30, "#c2d8ff"],
+    [.335, "#ffffff"], [.40, "#ffffff"], [.45, "#e8dcff"], [.505, "#ddccff"],
+    [.54, "#ffffff"], [.62, "#ffffff"], [.66, "#cdeaff"], [.71, "#c2e4ff"],
+    [.745, "#ffffff"], [1, "#ffffff"]
+  ];
+  for (const s of stops) lg.addColorStop(s[0], s[1]);
+  g.fillStyle = lg; g.fillRect(0, 0, N, N);
+  return c;
+})();
+let __holoPat = null;
+/* the foil itself: silver-pearl with the three brand bands */
+function holoAt(t) {
+  let r = 236, g = 242, b = 252;
+  const band = (u, w) => {
+    const d = Math.abs(((t - u + 1.5) % 1) - .5);
+    return d < w ? 1 - d / w : 0;
+  };
+  const tint = (c, a) => { r += (c[0] - r) * a; g += (c[1] - g) * a; b += (c[2] - b) * a; };
+  tint([95, 244, 179], .58 * band(.10, .26));     /* mint   #5ff4b3 */
+  tint([44, 117, 250], .52 * band(.38, .22));     /* cobalt #2c75fa */
+  tint([142, 96, 219], .46 * band(.64, .22));     /* violet #8e60db */
+  tint([255, 255, 255], .55 * band(.86, .16));    /* silver-pearl flash */
+  return [r | 0, g | 0, b | 0];
+}
+
 function drawFlower(view, s, dpr, p) {
   const alpha = flowerFade(p);
   if (alpha <= .004) return;
@@ -1678,7 +1788,7 @@ function drawFlower(view, s, dpr, p) {
         gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
-        inlayColor: pl.inlayColor, alpha: a
+        inlayColor: pl.inlayColor, alpha: a, nC: nv
       };
       /* the dark floor of the pod is the floor of the cup: painted before
          everything, it never takes part in the BSP */
@@ -1795,14 +1905,49 @@ function drawFlower(view, s, dpr, p) {
           x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]);
           y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
         }
-        const g = ctx.createLinearGradient(x0, y0, x1, y1), c = it.inlayColor;
-        const ia = it.alpha;
-        g.addColorStop(0, rgba(c, 1.02, ia));
-        g.addColorStop(.45, rgba(c, .97, ia));
-        g.addColorStop(1, rgba(c, .84, ia));
+        const ia = it.alpha, cn = it.nC || [0, 0, 1];
+        /* the pearl answers the studio key a little, so a petal turning away
+           loses a breath of lustre — never its whiteness */
+        const lum = .90 + .10 * Math.max(0, cn[0] * LX + cn[1] * LY + cn[2] * LZ);
+        /* the sheen axis rides the plate's own normal, so the interference
+           drifts across the petal as the flower turns — and only drifts */
+        const ang = .58 + cn[0] * .85 - cn[1] * .45;
+        const dx = Math.cos(ang), dy = Math.sin(ang);
+        const mx = (x0 + x1) * .5, my = (y0 + y1) * .5;
+        const rr = Math.max(x1 - x0, y1 - y0) * .62 + .3;
+        const ax0 = mx - dx * rr, ay0 = my - dy * rr, ax1 = mx + dx * rr, ay1 = my + dy * rr;
+        const gz = Math.min(1, 1 - Math.abs(cn[2]) + Math.abs(cn[0]) * .35);
+        const sh = ((cn[0] * .55 + cn[1] * .35 + .19) % 1 + 1) % 1;
+        /* 1) the shell: luminous white, never grey, never tinted flat */
+        const g = ctx.createLinearGradient(ax0, ay0, ax1, ay1);
+        for (let k = 0; k <= 12; k++) {
+          const u = k / 12, p = nacreAt((u - sh + 1) % 1, gz, lum);
+          g.addColorStop(u, "rgba(" + p[0] + "," + p[1] + "," + p[2] + "," + ia + ")");
+        }
         ctx.fillStyle = g; ctx.fill();
-        ctx.strokeStyle = rgba([255, 255, 255], 1, ia * .45);
-        ctx.lineWidth = .7 * dpr / s; ctx.stroke();
+        /* 2) nacre grain: one baked shell tile, multiplied in, inside the piece */
+        const gp = nacrePattern(ctx, s, dpr);
+        if (gp) {
+          ctx.save();
+          ctx.globalAlpha = ia * .42;
+          ctx.globalCompositeOperation = "multiply";
+          ctx.fillStyle = gp; ctx.fill();
+          ctx.restore();
+        }
+        /* 3) pearl luster: the soft white band a polished shell throws back */
+        const sp = Math.min(.86, Math.max(.14, .5 + .30 * Math.sin(sh * 6.2831853 + .8)));
+        const wb = .07 + .05 * gz;
+        const lg = ctx.createLinearGradient(ax0, ay0, ax1, ay1);
+        lg.addColorStop(0, "rgba(255,255,255,0)");
+        lg.addColorStop(Math.max(0, sp - wb), "rgba(255,255,255,0)");
+        lg.addColorStop(sp, "rgba(255,255,255," + (ia * (.30 + .30 * gz)).toFixed(3) + ")");
+        lg.addColorStop(Math.min(1, sp + wb), "rgba(255,255,255,0)");
+        lg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = lg; ctx.fill();
+        /* 4) hairline rim: inlaid shell has an edge, flat paint does not */
+        ctx.strokeStyle = "rgba(255,255,255," + (ia * .45).toFixed(3) + ")";
+        ctx.lineWidth = .45 * dpr / s;
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -2076,10 +2221,66 @@ function drawAmbient(it, view) {
 }
 
 function drawSeal(seal, view) {
-  ctx.setTransform(...mulM(view, seal.M));
+  const M = mulM(view, seal.M);
+  ctx.setTransform(...M);
   ctx.globalAlpha = seal.op;
   ctx.drawImage(stickerImg, STK_VIEW.x, STK_VIEW.y, STK_VIEW.w, STK_VIEW.h);
   ctx.globalAlpha = 1;
+  /* ---- hologram foil -----------------------------------------------------
+     A silver-pearl laminate whose prism bands sweep with the cover's own
+     angle (camV): turning the box drags the sheen diagonally across the die.
+     The foil is MULTIPLIED into the white plate, so the `shell we` print stays
+     black and crisp; one soft flash is screened over it, nothing more. */
+  const c = camV;
+  const tilt = Math.min(1, Math.hypot(c[0], c[1]) * 1.15);
+  const phase = ((c[0] * 1.35 + c[1] * .95) % 1 + 1) % 1;
+  const ang = .38 - c[0] * .5;
+  const dx = Math.cos(ang), dy = Math.sin(ang), rr = 52;
+  const ax0 = 30 - dx * rr, ay0 = 32.5 - dy * rr, ax1 = 30 + dx * rr, ay1 = 32.5 + dy * rr;
+  ctx.save();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(0, 0, 60, 65, 6); else ctx.rect(0, 0, 60, 65);
+  ctx.clip();
+  /* 1) foil tint: brand prism bands, a touch stronger as the cover turns */
+  const g = ctx.createLinearGradient(ax0, ay0, ax1, ay1);
+  for (let k = 0; k <= 10; k++) {
+    const u = k / 10, p = holoAt((u - phase + 1) % 1);
+    g.addColorStop(u, "rgba(" + p[0] + "," + p[1] + "," + p[2] + "," +
+      (seal.op * (.72 + .28 * tilt)).toFixed(3) + ")");
+  }
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = g; ctx.fill();
+  /* 2) prism banding: fine diagonal foil stripes riding the same angle */
+  if (!__holoPat) __holoPat = ctx.createPattern(HOLO_TILE, "repeat");
+  if (__holoPat && __holoPat.setTransform) {
+    try {
+      const k = .156, ca = Math.cos(ang) * k, sa = Math.sin(ang) * k;
+      __holoPat.setTransform(new DOMMatrix([ca, sa, -sa, ca, dx * phase * 30, dy * phase * 30]));
+      ctx.globalAlpha = seal.op * .62;
+      ctx.fillStyle = __holoPat; ctx.fill();
+      ctx.globalAlpha = 1;
+    } catch (err) {}
+  }
+  /* 3) the flash: one crisp silver band where the laminate catches the light */
+  ctx.globalCompositeOperation = "screen";
+  const sp = Math.min(.88, Math.max(.12, .5 + c[0] * 1.0 - c[1] * .75));
+  const wb = .05 + .05 * tilt;
+  const sg = ctx.createLinearGradient(ax0, ay0, ax1, ay1);
+  sg.addColorStop(0, "rgba(238,243,255,0)");
+  sg.addColorStop(Math.max(0, sp - wb), "rgba(238,243,255,0)");
+  sg.addColorStop(sp, "rgba(255,255,255," + (seal.op * (.16 + .34 * tilt)).toFixed(3) + ")");
+  sg.addColorStop(Math.min(1, sp + wb), "rgba(238,243,255,0)");
+  sg.addColorStop(1, "rgba(238,243,255,0)");
+  ctx.fillStyle = sg; ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  /* 4) the laminate edge: one crisp hairline inset from the die */
+  const ux = Math.max(.001, Math.hypot(M[0], M[1]));
+  ctx.strokeStyle = "rgba(255,255,255," + (seal.op * .55).toFixed(3) + ")";
+  ctx.lineWidth = 1.1 / ux;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(.45, .45, 59.1, 64.1, 5.7); else ctx.rect(.45, .45, 59.1, 64.1);
+  ctx.stroke();
+  ctx.restore();
   ctx.setTransform(...view);
 }
 
