@@ -1314,6 +1314,8 @@ body.is-brand #brandPage{display:block}
   padding:clamp(10px,2vw,22px); display:flex; justify-content:center;
 }
 .bp-dieline-compass{
+  --ot:1; --olr:1; --ob:1;
+  width:100%;
   display:grid;
   grid-template-columns:auto minmax(0,1fr) auto;
   grid-template-rows:auto auto auto;
