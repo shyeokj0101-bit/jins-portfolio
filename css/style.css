@@ -905,27 +905,27 @@ body.shop .stage{background:#282b32}
 body.shop .stage-bg.on{opacity:.44}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
-body.shop .stage-frame{inset:47% 0 0 0}
-body.shop .stage-iframe{transform:translateY(4%)}
+body.shop .stage-frame{inset:0}
+body.shop .stage-iframe{transform:none}
 /* the stem runs out of the turntable: let it dissolve into the plate */
 body.shop .stage-frame::after{display:none}
 body.shop .stage-art,
 body.is-closing .stage-art{
-  display:flex; align-items:flex-start; justify-content:center; margin:0;
-  position:absolute; left:0; right:0; top:0; bottom:auto; height:auto; z-index:3;
-  padding:clamp(52px,6.8vh,66px) clamp(8px,1.6vw,22px) 8px;
-  box-sizing:border-box; pointer-events:none;
+  display:flex; align-items:flex-end; justify-content:flex-end; margin:0;
+  position:absolute; left:auto; right:clamp(14px,2.4vw,26px); top:auto; bottom:clamp(14px,2.4vh,26px);
+  width:auto; height:auto; z-index:4;
+  padding:0; box-sizing:border-box; pointer-events:none;
 }
 body.shop .stage-art{animation:artIn .68s cubic-bezier(.22,.68,.28,1) .16s both}
 body.is-closing .stage-art{opacity:0; transition:opacity .32s ease}
-@keyframes artIn{from{opacity:0; transform:translateY(22px)}to{opacity:1; transform:none}}
-/* the framed plate: nearly the full width of the stage column, only a slim
-   charcoal margin left and right, with clear air between it and the flower */
+@keyframes artIn{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+/* the framed plate: compact, inset from the bottom-right corner of the chochungdo */
 body.shop .stage-art img{
-  width:min(calc(100% - 48px), 31vh, 300px); height:auto; aspect-ratio:1/1;
+  width:clamp(94px, 24vw, 152px); height:auto; aspect-ratio:1/1;
   flex:0 0 auto;
   background:var(--cream); border:1px solid var(--ink);
-  padding:clamp(6px,1.2vh,13px); box-sizing:border-box; object-fit:contain;
+  padding:clamp(5px,0.9vh,10px); box-sizing:border-box; object-fit:contain;
+  box-shadow:0 12px 30px rgba(0,0,0,.32);
 }
 /* the stem runs off the bottom of the frame: let it dissolve into the plate */
 body.shop .stage::after{
