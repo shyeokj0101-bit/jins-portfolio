@@ -493,7 +493,7 @@
     if (marqueeBar) marqueeBar.style.transition = 'none';
     const bars = $$('.scard-bar');
     bars.forEach((b) => { b.style.transition = 'none'; });
-    const wraps = $$('.shop-wrap');
+    const wraps = $$('.stage-stack');
     wraps.forEach((w) => { w.style.transition = 'none'; });
     const actCard = cardOf(returnId);
     const sEls = actCard ? [actCard.querySelector('.stage'), actCard.querySelector('.stage-frame'), actCard.querySelector('.stage-iframe')].filter(Boolean) : [];
