@@ -482,7 +482,10 @@
 
   function exitShop() {
     if (!document.body.classList.contains('shop')) return;
-    /* keep the panel mounted while its column folds away and the box closes */
+    const returnId = shopId || current;
+    programmaticUntil = performance.now() + 900;
+    current = returnId;
+    /* keep the panel mounted while its column folds away */
     document.body.classList.add('is-closing');
     document.body.classList.remove('is-unboxing');
     document.body.classList.remove('shop');
@@ -490,15 +493,23 @@
     closingT = setTimeout(() => document.body.classList.remove('is-closing'), 720);
     shopId = null;
     panel.setAttribute('aria-hidden', 'true');
-    const hint = hintOf(current);
+    const hint = hintOf(returnId);
     if (hint) hint.textContent = '[ drag · click to open ]';
-    paintStage(current);
+    paintStage(returnId);
     closing = false;
     const m = mf();
     if (m && m.resetHome) m.resetHome();
     else setProgress(0);
-    /* land on the plate that belongs to the flower we came back with */
-    requestAnimationFrame(() => scrollToCard(STEPS.indexOf(current), false));
+    /* land squarely on the exact flower card we came back from */
+    const idx = STEPS.indexOf(returnId);
+    const snap = () => {
+      programmaticUntil = performance.now() + 450;
+      scrollToCard(idx, false);
+      if (current !== returnId) { current = returnId; paintStage(returnId); }
+    };
+    snap();
+    requestAnimationFrame(snap);
+    setTimeout(snap, 120);
   }
 
   async function openShop(id, { instant = false } = {}) {
