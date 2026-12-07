@@ -804,9 +804,9 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   .brandline{grid-template-columns:1fr; gap:8px}
   .wordmark-row{height:26px}
   .strip{font-size:9px; letter-spacing:.06em; padding:6px 14px}
-  .mq-track{padding:11px 14px 9px; gap:clamp(14px,4.2vw,24px); justify-content:center}
+  .mq-track{padding:11px 10px 9px; gap:clamp(10px,3.2vw,20px); justify-content:center}
   .mq{font-size:clamp(14px,3.8vw,19px); gap:1px}
-  .mq sup{position:static; font-size:8.5px; letter-spacing:.03em; line-height:1.15}
+  .mq sup{position:static; font-size:7.5px; letter-spacing:.02em; line-height:1.15; white-space:nowrap}
   .scard-bar{gap:8px; padding:10px var(--pad); flex-wrap:nowrap; white-space:nowrap}
   .scard-kr{display:none}
   .scard-idx{display:none}
