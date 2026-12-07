@@ -1315,7 +1315,7 @@ const FLOWER_PIECES = (() => {
 
   /* pts2D: outline in the plate's own plane · halfT: half the board thickness
      tr: local (x,y,z) → world · inlay2D: optional polygon on the -z face */
-  function addPlate(piece, pts2D, halfT, color, edge, tr, inlay2D, inlayColor) {
+  function addPlate(piece, pts2D, halfT, color, edge, tr, inlay2D, inlayColor, depthBias = 0) {
     const map = tr || ((x, y, z) => [x, y, z]);
     const F = pts2D.map(([x, y]) => map(x, y, halfT));
     const B = pts2D.map(([x, y]) => map(x, y, -halfT));
@@ -1324,7 +1324,7 @@ const FLOWER_PIECES = (() => {
     if (dx * n[0] + dy * n[1] + dz * n[2] < 0) n = [-n[0], -n[1], -n[2]];
     /* the inlay sits a hair above the -z face so it never shares an edge */
     const inlay = inlay2D ? inlay2D.map(([x, y]) => map(x, y, -halfT - halfT * .25)) : null;
-    piece.plates.push({ F, B, n, color, edge, inlay, inlayColor: inlayColor || [250, 248, 242] });
+    piece.plates.push({ F, B, n, color, edge, inlay, inlayColor: inlayColor || [250, 248, 242], depthBias });
   }
 
   /* one Y-rib: two flared arms with the outer wing slot, and the centre bridge */
@@ -1337,12 +1337,17 @@ const FLOWER_PIECES = (() => {
     const rot = (x, y, z) => [x * cosA - z * sinA, y, x * sinA + z * cosA];
     const rightArm = [
       [.015, -.22], [.08, -.22], [.13, -.04], [.29, .13], [.36, .21],
-      [.32, .24], [.24, .16], [.225, .175], [.305, .255], [.265, .218],
-      [.10, .15], [.015, .12]
+      [.32, .24], [.24, .16], [.19, .13], [.015, .12]
+    ];
+    const rightTip = [
+      [.19, .13], [.225, .175], [.305, .255], [.265, .218], [.10, .15]
     ];
     const leftArm = rightArm.map(([x, y]) => [-x, y]);
+    const leftTip = rightTip.map(([x, y]) => [-x, y]);
     addPlate(piece, rightArm, halfT, [46, 47, 54], [34, 35, 40], rot);
     addPlate(piece, leftArm.slice().reverse(), halfT, [46, 47, 54], [34, 35, 40], rot);
+    addPlate(piece, rightTip, halfT, [46, 47, 54], [34, 35, 40], rot, null, null, 0.24);
+    addPlate(piece, leftTip.slice().reverse(), halfT, [46, 47, 54], [34, 35, 40], rot, null, null, 0.24);
     addPlate(piece, [[-.02, -.18], [.02, -.18], [.02, .08], [-.02, .08]], halfT, [42, 43, 50], [34, 35, 40], rot);
     if (hasLongStem) {
       /* one straight board outline down the centreline x = 0 */
@@ -1637,7 +1642,7 @@ function drawFlower(view, s, dpr, p) {
       let depth = 0;
       for (const q of face) depth += q[2];
       items.push({
-        depth: depth / face.length, F: pF, B: pB, face,
+        depth: depth / face.length + (pl.depthBias || 0), F: pF, B: pB, face,
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
         inlay: (!useF && pl.inlay) ? pl.inlay.map(q => prjW(place(q))) : null,
