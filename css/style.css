@@ -208,7 +208,6 @@ a{color:inherit; text-decoration:none}
   display:flex; flex-direction:column;
   height:calc(100svh - var(--stick,92px) - var(--mqh,96px));
   min-height:480px;
-  scroll-margin-top:calc(var(--stick,92px) + var(--mqh,96px));
   scroll-snap-align:start;
   scroll-snap-stop:always;
   background:var(--paper);
