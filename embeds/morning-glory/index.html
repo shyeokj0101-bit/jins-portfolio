@@ -2746,9 +2746,13 @@ html.mf-embed #stageFold{
 }
 html.mf-embed #stageFold.mf-turning{cursor:grabbing}
 html.mf-embed #foldCanvas{
-  /* the viewer takes the drag itself: horizontal swipes turn the box, vertical
-     swipes still scroll the storefront page on a phone */
+  /* outer Chochungdo margins: horizontal swipes turn, vertical swipes scroll the page */
   touch-action:pan-y;
+}
+html.mf-embed #mfBoxHit{
+  /* center box/flower hit zone: full 360° + top-view tilt on touch */
+  position:absolute;left:22%;right:22%;top:15%;bottom:15%;
+  z-index:2;touch-action:none;background:transparent;
 }
 
 </style>
@@ -3010,6 +3014,9 @@ html.mf-embed #foldCanvas{
 
   /* ---------------------------------------------------------------- gestures */
   var stage = document.getElementById('stageFold');
+  var boxHit = document.createElement('div');
+  boxHit.id = 'mfBoxHit';
+  stage.appendChild(boxHit);
 
   stage.addEventListener('pointerdown', function (e) {
     if (e.button) return;                    /* primary button / first finger only */
