@@ -800,8 +800,15 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
 }
 .mob-br{display:none}
 @media (max-width:860px){
-  .bp-flap{transition:transform .58s cubic-bezier(.22,.68,.28,1), filter .58s ease}
-  .bp-slot.is-top,.bp-slot.is-left,.bp-slot.is-right,.bp-slot.is-bottom{transition:opacity .45s ease, transform .45s cubic-bezier(.22,.68,.28,1)}
+  .bp-flap{transition:transform .95s cubic-bezier(.22,.68,.28,1), filter .95s ease}
+  .bp-slot.is-top,.bp-slot.is-left,.bp-slot.is-right,.bp-slot.is-bottom{transition:opacity .65s ease, transform .65s cubic-bezier(.22,.68,.28,1)}
+  .bp-mob-num{transition:opacity .65s ease}
+  /* Closing (default when not .is-mob-open): left/right close FIRST (0s), top/bottom close SECOND (.42s) */
+  .bp-flap.is-left,.bp-flap.is-right,.bp-slot.is-left,.bp-slot.is-right,.bp-mob-num.is-w-left,.bp-mob-num.is-w-right{transition-delay:0s}
+  .bp-flap.is-top,.bp-flap.is-bot,.bp-slot.is-top,.bp-slot.is-bottom,.bp-mob-num.is-w-top,.bp-mob-num.is-w-bot{transition-delay:.42s}
+  /* Opening (.is-mob-open): top/bottom open FIRST (0s), left/right open SECOND (.42s) */
+  .is-mob-open .bp-flap.is-top,.is-mob-open .bp-flap.is-bot,.is-mob-open .bp-slot.is-top,.is-mob-open .bp-slot.is-bottom,.is-mob-open .bp-mob-num.is-w-top,.is-mob-open .bp-mob-num.is-w-bot{transition-delay:0s}
+  .is-mob-open .bp-flap.is-left,.is-mob-open .bp-flap.is-right,.is-mob-open .bp-slot.is-left,.is-mob-open .bp-slot.is-right,.is-mob-open .bp-mob-num.is-w-left,.is-mob-num.is-w-right{transition-delay:.42s}
   .mob-br{display:inline}
   .strip{padding:3px 12px}
   .strip > span{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; width:100%}
@@ -1391,17 +1398,22 @@ body.is-brand #brandPage{display:block}
 .bp-pin strong{display:block; font-family:var(--sans); font-size:12px; font-weight:700; white-space:nowrap}
 .bp-mob-num{display:none}
 @media (max-width:760px){
+  .bp-dieline-stage{padding-left:4px; padding-right:4px}
+  .bp-dieline-map{width:100%; max-width:none}
+  .bp-fold-box{max-height:none}
   .bp-dieline-compass{
     grid-template-columns:1fr 1fr;
     grid-template-areas:
       "art art"
       "left bottom"
       "top right";
-    gap:10px;
+    gap:7px;
   }
   .bp-slot,.bp-pin{width:100%}
-  .bp-pin{padding:8px 10px}
-  .bp-pin strong{font-size:10.5px; white-space:normal}
+  .pin-out{font-size:7.5px; margin-bottom:1px}
+  .bp-pin{padding:4px 8px}
+  .bp-pin .pin-idx{font-size:8px; margin-bottom:1px}
+  .bp-pin strong{font-size:10px; line-height:1.2; white-space:normal}
   .bp-mob-num{
     display:inline-flex; align-items:center; justify-content:center;
     position:absolute; width:auto; padding:2px 5px;
