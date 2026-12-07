@@ -1261,12 +1261,12 @@ body.is-brand #brandPage{display:block}
 .bp-slot.is-right{grid-area:right}
 .bp-slot.is-bottom{grid-area:bottom}
 .bp-dieline-map{grid-area:art; position:relative; display:flex; justify-content:center; max-width:100%}
-.bp-dieline-map img{display:block; max-height:760px; width:auto; max-width:100%; height:auto}
+.bp-dieline-map img{display:block; max-height:860px; width:auto; max-width:100%; height:auto}
 .bp-mid-tag{
-  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  position:absolute; left:50%; top:54%; transform:translate(-50%,-50%);
   background:rgba(18,19,23,.92); color:#f6f4ef;
   border:1px solid rgba(255,255,255,.28);
-  padding:8px 13px; text-align:left;
+  padding:6px 11px; text-align:left;
   box-shadow:0 6px 18px rgba(0,0,0,.22);
   pointer-events:none;
 }
