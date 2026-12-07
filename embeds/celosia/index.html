@@ -2362,6 +2362,10 @@ function drawSeal(seal, view) {
   sg.addColorStop(Math.min(1, sp + wb), "rgba(238,243,255,0)");
   sg.addColorStop(1, "rgba(238,243,255,0)");
   ctx.fillStyle = sg; ctx.fill();
+  ctx.globalCompositeOperation = "multiply";
+  ctx.globalAlpha = seal.op;
+  ctx.drawImage(stickerImg, STK_VIEW.x, STK_VIEW.y, STK_VIEW.w, STK_VIEW.h);
+  ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
   /* 4) the laminate edge: one crisp hairline inset from the die */
   const ux = Math.max(.001, Math.hypot(M[0], M[1]));
