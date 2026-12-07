@@ -227,6 +227,7 @@
       if (performance.now() < programmaticUntil) return;
       const c = activeFromScroll();
       if (c && c.dataset.p !== current) setProduct(c.dataset.p);
+      if (window.innerWidth < 920) return;
       const mid = window.innerHeight * 0.5;
       cards.forEach((card) => {
         const r = card.getBoundingClientRect();
@@ -452,8 +453,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643330" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796643330" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643545" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796643545" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
