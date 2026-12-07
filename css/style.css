@@ -246,7 +246,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 .stage{
   position:relative; height:clamp(440px,76vh,760px);
   overflow:hidden; isolation:isolate;
-  transition:background-color .6s ease;
+  transition:background-color .55s ease, height .55s cubic-bezier(.22,.68,.28,1);
 }
 .stage-bg{
   position:absolute; inset:0; z-index:0; background-size:cover; background-position:center center;
@@ -916,7 +916,7 @@ body.shop .stage-bg.on{opacity:.44}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
 body.shop .stage-frame{inset:0}
-body.shop .stage-iframe{height:108%; transform:translateY(-7%) scale(.86); transition:opacity .45s ease, transform .68s cubic-bezier(.22,.68,.28,1)}
+body.shop .stage-iframe{height:104%; transform:translateY(-4%); transition:opacity .45s ease, transform .55s cubic-bezier(.22,.68,.28,1)}
 /* the stem runs out of the turntable: let it dissolve into the plate */
 body.shop .stage-frame::after{display:none}
 body.shop .stage-art,
@@ -969,8 +969,8 @@ body.is-closing .shop-panel{
 body.shop .shop-panel{
   animation:shopIn .62s cubic-bezier(.22,.68,.28,1) .06s both;
 }
-body.is-closing .shop-panel{opacity:0; transform:translateY(10px); transition:opacity .38s ease, transform .38s ease}
-@keyframes shopIn{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+body.is-closing .shop-panel{opacity:0; transition:opacity .35s ease}
+@keyframes shopIn{from{opacity:0}to{opacity:1}}
 .shop-in{padding:clamp(26px,3.2vw,52px) clamp(22px,3vw,52px) clamp(44px,5vw,76px); max-width:720px}
 /* keep the copy from reflowing while the column reveals itself */
 @media (min-width:1081px){ .shop-in{min-width:470px} }
@@ -1034,7 +1034,7 @@ body.is-closing .shop-panel{opacity:0; transform:translateY(10px); transition:op
 @media (max-width:1080px){
   body.shop .stage-stack{grid-template-columns:minmax(0,1fr); gap:0}
   body.shop .scard.is-active{position:relative; top:auto; height:auto; grid-column:1; grid-row:1}
-  body.shop .stage{height:clamp(250px,36vh,340px); flex:none}
+  body.shop .stage{height:clamp(300px,42vh,380px); flex:none}
   body.shop .shop-panel{border-left:0; border-top:1px solid rgba(18,19,23,.14); grid-column:1; grid-row:2}
   .shop-in{max-width:none}
 }
