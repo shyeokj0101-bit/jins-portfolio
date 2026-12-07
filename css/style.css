@@ -801,6 +801,8 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
 @media (max-width:860px){
   .strip{padding:6px var(--pad)}
   .strip > span{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; width:100%}
+  .strip-demo{text-align:left; line-height:1.45; flex:0 0 auto}
+  .strip-demo-l2{display:block}
   .strip-dot,.strip-sep{display:none}
   .strip-ko{text-align:right; line-height:1.45}
   .strip-line2{display:block}
