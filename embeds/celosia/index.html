@@ -1256,7 +1256,7 @@ const FLOWER_PIECES = (() => {
   const ALPHA = 55.4 * Math.PI / 180; // the petal plane: 55.4° OUTWARD and UP
   const MOUTH_R = 27.0;               // mm — the slit mouth, inboard on the wing
   const MOUTH_Y = -7.1;               // mm — its height, at the wing's slot mouth
-  const C_STEM = [30, 31, 38], C_RIB = [32, 33, 40], C_PET = [82, 84, 96], C_EDGE = [30, 31, 38];
+  const C_STEM = [30, 31, 38], C_RIB = [68, 70, 82], C_PET = [92, 95, 108], C_EDGE = [30, 31, 38];
   const PEARL_C = [246, 244, 239];
 
   function rawPlate(piece, poly3, n, color, edge, inlay, inlayColor, onF, first, rank, bias) {
@@ -1918,8 +1918,10 @@ function drawFlower(view, s, dpr, p) {
     ctx.closePath();
     ctx.fillStyle = it.fill; ctx.fill();
     ctx.strokeStyle = it.fill; ctx.lineWidth = w2; ctx.stroke();
-    const edgeOn = Math.max(0, 1 - Math.abs(it.nC[2]) / .3);
-    if (edgeOn > .01) { ctx.lineWidth = Math.max(w2, 1.2 * s * edgeOn); ctx.stroke(); }
+    if (foldT >= .96) {
+      const edgeOn = Math.max(0, 1 - Math.abs(it.nC[2]) / .3);
+      if (edgeOn > .01) { ctx.lineWidth = Math.max(w2, 1.2 * s * edgeOn); ctx.stroke(); }
+    }
     /* 3) the 자개 inlay, clipped by the same planes as its own petal and to the
           fragment it is glued to, so no rib can ever slice it or let a white
           hairline slip past the rim while the flower turns */
