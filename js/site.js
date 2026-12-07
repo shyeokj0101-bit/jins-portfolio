@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SHELL WE · marin flower — storefront behaviour
+   SHELL WE · marine flower — storefront behaviour
    - closed 3D package → (click) unboxing & assembly → purchase page
    - purchase page → back → the same storyboard played in reverse
    - cart (localStorage) + mock checkout
@@ -380,7 +380,7 @@
     shopQty = 1;
     shopIn.innerHTML = `
       <div class="shop-head">
-        <span class="mono dim">[ ${p.idx} ] marin flower · 2026</span>
+        <span class="mono dim">[ ${p.idx} ] marine flower · 2026</span>
         <span class="mono dim">${p.kr} · ${p.pc}</span>
       </div>
       <h1 class="shop-title">${p.name}</h1>
@@ -430,7 +430,7 @@
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
             <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796624751" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796624751" alt="marin flower 실물 연출 ${n}" loading="lazy" />
+              <img src="assets/img/look-0${n}.webp?v=1796624751" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -605,7 +605,7 @@
       return `<div class="ci" data-id="${id}">
         <div class="ci-thumb"><img src="assets/img/art-${id}.png" alt="" /></div>
         <div>
-          <div class="nm">(marin flower) ${p.name}</div>
+          <div class="nm">(marine flower) ${p.name}</div>
           <div class="kr">${p.kr} · ${p.pc}</div>
           <div class="pr">${won(p.price)}</div>
           <div class="qty">
@@ -680,7 +680,7 @@
   function renderCoLines() {
     $('#coLines').innerHTML = Object.entries(cart).map(([id, q]) => {
       const p = PRODUCTS[id];
-      return `<div class="co-line"><span class="nm">(marin flower) ${p.name}<small>${p.kr} · ${q}개</small></span><span class="v">${won(p.price * q)}</span></div>`;
+      return `<div class="co-line"><span class="nm">(marine flower) ${p.name}<small>${p.kr} · ${q}개</small></span><span class="v">${won(p.price * q)}</span></div>`;
     }).join('');
     $('#coTotal').textContent = won(total());
   }
