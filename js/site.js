@@ -150,18 +150,6 @@
 
   /* ---- marquee: the flower on stage takes the middle ---- */
   function buildMarquee() {
-    const base = $$('.mq', mqTrack);
-    for (let s = 1; s < 5; s++) {
-      base.forEach((b) => {
-        const c = b.cloneNode(true);
-        c.removeAttribute('role');
-        c.removeAttribute('aria-selected');
-        c.setAttribute('aria-hidden', 'true');
-        c.tabIndex = -1;
-        c.dataset.copy = '1';
-        mqTrack.appendChild(c);
-      });
-    }
     mqItems = $$('.mq', mqTrack);
     mqItems.forEach((b) => b.addEventListener('click', () => {
       const i = STEPS.indexOf(b.dataset.p);
@@ -170,16 +158,9 @@
     }));
   }
 
-  function layoutMarquee(animate) {
-    if (!mqItems.length || !mqTrack.parentElement) return;
-    const i = Math.max(0, STEPS.indexOf(current));
-    /* a copy with titles on both sides, so neighbours peek at either edge */
-    const el = mqItems[i + 6] || mqItems[i];
-    const view = mqTrack.parentElement.clientWidth;
-    const x = Math.round(el.offsetLeft + el.offsetWidth / 2 - view / 2);
-    if (!animate) mqTrack.style.transition = 'none';
-    mqTrack.style.transform = 'translate3d(' + (-x) + 'px,0,0)';
-    if (!animate) { void mqTrack.offsetWidth; mqTrack.style.transition = ''; }
+  function layoutMarquee() {
+    if (!mqTrack) return;
+    mqTrack.style.transform = 'none';
   }
 
   /* the plate height follows the title bar, so every plate is exactly one screen.
