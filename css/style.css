@@ -1120,9 +1120,9 @@ body.shop .stage-art{animation:artIn .78s cubic-bezier(.22,.68,.28,1) .08s both}
 
 /* Back-to-boxes: instant full-width box layout + soft blur-to-sharp focus dissolve */
 @keyframes backBlurIn{
-  0%{opacity:.18; filter:blur(12px)}
+  0%{opacity:.82; filter:blur(6px)}
   100%{opacity:1; filter:blur(0)}
 }
 body.is-back-blur #showcase{
-  animation:backBlurIn .56s cubic-bezier(.22,.68,.28,1) both;
+  animation:backBlurIn .26s cubic-bezier(.22,.68,.28,1) both;
 }
