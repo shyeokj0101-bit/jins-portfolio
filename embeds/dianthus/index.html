@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+
 <title>패랭이꽃 A3 패키지 전개도</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1957,9 +1957,9 @@ const PAPER = (() => {
       const u = x / N, v = y / N;
       /* four octaves of tooth: the 8 mm one is what the eye actually reads as
          paper at arm's length on a phone, the finer ones carry it up close */
-      const m = vnoise(u * 8, v * 8, 8) * .32 + vnoise(u * 22, v * 22, 22) * .30 +
-                vnoise(u * 58, v * 58, 58) * .22 + vnoise(u * 122, v * 122, 122) * .16;
-      const val = 128 + (m - .5) * 46 + (rnd() - .5) * 11;
+      const m = vnoise(u * 8, v * 8, 8) * .34 + vnoise(u * 22, v * 22, 22) * .30 +
+                vnoise(u * 58, v * 58, 58) * .22 + vnoise(u * 122, v * 122, 122) * .14;
+      const val = 128 + (m - .5) * 86 + (rnd() - .5) * 12;
       const i = (y * N + x) * 4;
       d[i] = d[i + 1] = d[i + 2] = val; d[i + 3] = 255;
     }
