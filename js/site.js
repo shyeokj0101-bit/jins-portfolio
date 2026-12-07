@@ -301,14 +301,16 @@
     schedulePreload();
   }
 
-  /* build the next flower's viewer while the visitor is still looking at this one */
+  /* build the remaining viewers right away once the first box is up */
   function schedulePreload() {
     clearTimeout(preloadT);
     preloadT = setTimeout(() => {
-      const i = STEPS.indexOf(current);
-      const next = STEPS[i + 1] || STEPS[i - 1];
-      if (next) ensureFrame(next);
-    }, 1800);
+      STEPS.forEach((id, idx) => {
+        if (id !== current && !frames[id]) {
+          setTimeout(() => ensureFrame(id), idx * 250);
+        }
+      });
+    }, 200);
   }
 
   function activateFrame(id) {
@@ -475,8 +477,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643727" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796643727" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643773" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796643773" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
