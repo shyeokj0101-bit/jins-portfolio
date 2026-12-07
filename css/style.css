@@ -1100,3 +1100,12 @@ body.shop .scard.is-active .stage-frame{animation:none}
 }
 .spec-block > .hd{font-weight:700; letter-spacing:.04em}
 .kv dd, .list li .q, .list li .n{font-variant-numeric:tabular-nums; letter-spacing:0}
+
+/* Unify ALL shop page copy (including .shop-lede Chochungdo story) to title sans font (--sans) */
+.shop-lede{font-family:var(--sans); font-size:14.5px; line-height:1.82; letter-spacing:-.01em}
+.shop-sub, .shop-hd, .shop-kv dd, .shop-price b, .shop-demo, .shop-panel .mono, .back-link{
+  font-family:var(--sans);
+}
+.shop-hd{font-weight:700; letter-spacing:.04em}
+.shop-price b{font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+.shop-kv dd{font-variant-numeric:tabular-nums; letter-spacing:0}
