@@ -281,7 +281,7 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
 .stage-frame{
   position:absolute; inset:0; z-index:2;
   opacity:0;
-  transition:opacity .16s ease, inset .55s cubic-bezier(.22,.68,.28,1);
+  transition:opacity .06s ease, inset .55s cubic-bezier(.22,.68,.28,1);
 }
 .stage-frame.on{opacity:1}
 /* one pre-built viewer per flower, stacked: the active one fades in while the
