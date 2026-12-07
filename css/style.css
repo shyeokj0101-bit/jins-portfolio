@@ -1158,7 +1158,18 @@ body.is-brand #brandPage{display:block}
   pointer-events:none;
 }
 .bp-wm.is-blk{opacity:calc(1 - var(--clr)); color:var(--ink); transition:opacity .85s cubic-bezier(.22,.61,.36,1)}
-.bp-wm.is-clr{opacity:var(--clr); transition:opacity .85s cubic-bezier(.22,.61,.36,1)}
+.bp-wm.is-clr{
+  opacity:var(--clr); transition:opacity .85s cubic-bezier(.22,.61,.36,1);
+  background:linear-gradient(115deg, #5ff4b3 0%, #8e60db 25%, #2c75fa 50%, #5ff4b3 75%, #8e60db 100%);
+  background-size:300% 100%;
+  -webkit-mask:url('../assets/img/wordmark-holo.svg') center / contain no-repeat;
+  mask:url('../assets/img/wordmark-holo.svg') center / contain no-repeat;
+  animation:bpHoloFlow 6s ease-in-out infinite alternate;
+}
+@keyframes bpHoloFlow{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
 .wm-shave-cap{
   transform-box:fill-box; transform-origin:center;
   animation:wmShaveCap 3.4s cubic-bezier(.4,0,.2,1) infinite;
