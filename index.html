@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.svg" />
 <link rel="preload" href="assets/fonts/EBGaramond-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/NotoSerifKR-var.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=1796645835" />
+<link rel="stylesheet" href="css/style.css?v=1796645952" />
 </head>
 <body>
 
@@ -64,10 +64,10 @@
     <!-- 01 · 나팔꽃 -->
     <article class="scard is-active" data-p="morning-glory" aria-label="Morning Glory 3D 패키지">
       <div class="stage">
-        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-morning-glory.webp?v=1796645835')" aria-hidden="true"></div>
+        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-morning-glory.webp?v=1796645952')" aria-hidden="true"></div>
         <div class="stage-frame" data-frame="morning-glory"></div>
-        <div class="stage-loader mono" data-loader><div class="poster-box"><img src="assets/img/frame-morning-glory.png?v=1796645835" alt="" /></div></div>
-        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-morning-glory.png?v=1796645835" alt="" /></figure>
+        <div class="stage-loader mono" data-loader><div class="poster-box"><img src="assets/img/frame-morning-glory.png?v=1796645952" alt="" /></div></div>
+        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-morning-glory.png?v=1796645952" alt="" /></figure>
         <div class="stage-ui">
           <div class="stage-top">
             <button class="back-boxes" type="button" data-back>← BACK TO BOXES</button>
@@ -93,10 +93,10 @@
     <!-- 02 · 패랭이꽃 -->
     <article class="scard" data-p="dianthus" aria-label="Dianthus 3D 패키지">
       <div class="stage">
-        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-dianthus.webp?v=1796645835')" aria-hidden="true"></div>
+        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-dianthus.webp?v=1796645952')" aria-hidden="true"></div>
         <div class="stage-frame" data-frame="dianthus"></div>
-        <div class="stage-loader mono" data-loader><div class="poster-box"><img src="assets/img/frame-dianthus.png?v=1796645835" alt="" /></div></div>
-        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-dianthus.png?v=1796645835" alt="" /></figure>
+        <div class="stage-loader mono" data-loader><div class="poster-box"><img src="assets/img/frame-dianthus.png?v=1796645952" alt="" /></div></div>
+        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-dianthus.png?v=1796645952" alt="" /></figure>
         <div class="stage-ui">
           <div class="stage-top">
             <button class="back-boxes" type="button" data-back>← BACK TO BOXES</button>
@@ -122,10 +122,10 @@
     <!-- 03 · 맨드라미 -->
     <article class="scard" data-p="celosia" aria-label="Celosia 3D 패키지">
       <div class="stage">
-        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-celosia.webp?v=1796645835')" aria-hidden="true"></div>
+        <div class="stage-bg on" style="background-image:url('assets/img/chochungdo-celosia.webp?v=1796645952')" aria-hidden="true"></div>
         <div class="stage-frame" data-frame="celosia"></div>
-        <div class="stage-loader mono" data-loader><div class="poster-box"><img src="assets/img/frame-celosia.png?v=1796645835" alt="" /></div></div>
-        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-celosia.png?v=1796645835" alt="" /></figure>
+        <div class="stage-loader mono" data-loader><div class="poster-box"><img src="assets/img/frame-celosia.png?v=1796645952" alt="" /></div></div>
+        <figure class="stage-art" aria-hidden="true"><img data-art src="assets/img/frame-celosia.png?v=1796645952" alt="" /></figure>
         <div class="stage-ui">
           <div class="stage-top">
             <button class="back-boxes" type="button" data-back>← BACK TO BOXES</button>
@@ -213,14 +213,19 @@
               <rect class="wm-shine" x="-160" y="-12" width="220" height="148" fill="url(#grindShine)"/>
             </g>
             
-            <!-- Two circular grinding discs moving up & down as they sweep across the letters -->
+            <!-- Two solid gray circular grinding discs gliding in parallel + powder sparks -->
             <g class="wm-wheel-top" aria-hidden="true">
-              <circle cx="0" cy="34" r="16" fill="rgba(246,244,239,0.72)" stroke="#121317" stroke-width="2" stroke-dasharray="5 3"/>
-              <circle cx="0" cy="34" r="5" fill="#121317"/>
+              <circle cx="0" cy="34" r="15" fill="#8c9099"/>
             </g>
             <g class="wm-wheel-bot" aria-hidden="true">
-              <circle cx="0" cy="122" r="16" fill="rgba(246,244,239,0.72)" stroke="#121317" stroke-width="2" stroke-dasharray="5 3"/>
-              <circle cx="0" cy="122" r="5" fill="#121317"/>
+              <circle cx="0" cy="122" r="15" fill="#8c9099"/>
+            </g>
+            <g class="wm-sparks" fill="#8c9099" aria-hidden="true">
+              <circle cx="36" cy="30" r="2.2"/><circle cx="54" cy="122" r="1.8"/>
+              <circle cx="138" cy="30" r="2.1"/><circle cx="216" cy="29" r="2.0"/>
+              <circle cx="242" cy="121" r="1.8"/><circle cx="443" cy="28" r="2.2"/>
+              <circle cx="468" cy="122" r="1.8"/><circle cx="545" cy="29" r="2.0"/>
+              <circle cx="566" cy="121" r="1.7"/>
             </g>
           </svg>
           <img class="bp-wm is-clr" src="assets/img/wordmark-holo.svg" alt="shell we 상징색 로고" />
@@ -418,6 +423,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=1796645835"></script>
+<script src="js/site.js?v=1796645952"></script>
 </body>
 </html>
