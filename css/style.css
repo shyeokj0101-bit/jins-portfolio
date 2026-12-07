@@ -209,7 +209,7 @@ a{color:inherit; text-decoration:none}
   .scard{height:calc(100vh - var(--stick,92px) - var(--mqh,96px))}
 }
 .scard .stage{flex:1; height:auto; min-height:0; background:#282b32}
-.scard .stage-frame{transform:scale(.84); transform-origin:50% 48%; transition:transform .5s cubic-bezier(.22,.68,.28,1), opacity .45s ease, inset .62s cubic-bezier(.22,.68,.28,1)}
+.scard .stage-frame{transform:scale(.74); transform-origin:50% 48%; transition:transform .5s cubic-bezier(.22,.68,.28,1), opacity .45s ease, inset .62s cubic-bezier(.22,.68,.28,1)}
 body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:scale(1)}
 .scard-bar{
   flex:0 0 auto;
@@ -1043,3 +1043,31 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
 @keyframes scard-rebound{0%{transform:translateY(14px) scale(.968)}62%{transform:translateY(-4px) scale(1.012)}100%{transform:translateY(0) scale(1)}}
 .scard.is-active .stage-frame{animation:scard-rebound .58s cubic-bezier(.22,1.28,.36,1) both}
 body.shop .scard.is-active .stage-frame{animation:none}
+
+
+/* ---------- styling lookbook (B&W editorial grid at bottom of shop panel) ---------- */
+.shop-lookbook{margin-top:26px}
+.look-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+@media (min-width:920px){.look-grid{grid-template-columns:repeat(3,1fr); gap:10px}}
+.look-item{
+  appearance:none; padding:0; margin:0; border:1px solid var(--line);
+  background:var(--paper); cursor:zoom-in; overflow:hidden; display:block;
+  aspect-ratio:3/4;
+}
+.look-item img{
+  width:100%; height:100%; object-fit:cover; display:block;
+  transition:transform .45s cubic-bezier(.22,.68,.28,1);
+}
+.look-item:hover img{transform:scale(1.03)}
+.look-modal{
+  position:fixed; inset:0; z-index:200; background:rgba(16,17,21,.88);
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  opacity:0; pointer-events:none; transition:opacity .25s ease;
+}
+.look-modal.on{opacity:1; pointer-events:auto}
+.look-modal img{max-width:min(92vw,760px); max-height:86vh; object-fit:contain; border:1px solid rgba(246,244,239,.2)}
+.look-close{
+  position:fixed; top:18px; right:20px; width:36px; height:36px;
+  border:1px solid rgba(246,244,239,.35); background:rgba(16,17,21,.7);
+  color:#f6f4ef; font-size:20px; line-height:1; cursor:pointer;
+}

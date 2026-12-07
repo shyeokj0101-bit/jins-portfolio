@@ -434,6 +434,17 @@
         <p class="shop-demo">assignment demo · 실제 결제·배송은 이루어지지 않습니다</p>
       </div>
 
+      <div class="shop-block shop-lookbook">
+        <div class="shop-hd">[ styling · 실물 연출 ]</div>
+        <div class="look-grid">
+          ${[1,2,3,4,5,6].map((n) => `
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp" alt="marin flower 실물 연출 ${n}" loading="lazy" />
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
       <div class="shop-foot">
         <button class="back-link" type="button" data-back>← BACK TO BOXES</button>
       </div>`;
@@ -533,7 +544,20 @@
     if (p) p.addEventListener('click', () => openShop(c.dataset.p));
   });
 
+  const lookModal = document.createElement('div');
+  lookModal.className = 'look-modal';
+  lookModal.innerHTML = '<button class="look-close" type="button" aria-label="닫기">×</button><img alt="실물 연출 확대" />';
+  document.body.appendChild(lookModal);
+  const lookImg = lookModal.querySelector('img');
+  lookModal.addEventListener('click', () => lookModal.classList.remove('on'));
+
   shopIn.addEventListener('click', (e) => {
+    const lk = e.target.closest('[data-look]');
+    if (lk) {
+      lookImg.src = lk.dataset.look;
+      lookModal.classList.add('on');
+      return;
+    }
     const step = e.target.closest('[data-sq]');
     if (step) {
       shopQty = Math.min(9, Math.max(1, shopQty + Number(step.dataset.sq)));
