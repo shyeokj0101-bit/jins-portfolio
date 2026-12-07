@@ -2277,6 +2277,7 @@ function polyPath(scr) {
 }
 
 function drawFace(it, view) {
+  if (typeof INNER !== "undefined" && INNER[it.face]) return;
   const f = faces[it.face];
   if (!f || !it.pj) return;
   const NX = 4, NY = 5;
