@@ -1786,7 +1786,7 @@ function drawFlower(view, s, dpr, p) {
         prio: piece.group === "petals" ? 1 : 0,
         gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
-        edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
+        edge: rgba(pl.color, shade * .62, a),
         inlayColor: pl.inlayColor, alpha: a, nC: nv
       };
       /* the dark floor of the pod is the floor of the cup: painted before
