@@ -248,7 +248,7 @@
     /* never let a slow package hold the flow hostage */
     setTimeout(() => { if (rec.resolve) { rec.resolve(); rec.resolve = null; } }, 14000);
     el.addEventListener('load', () => {
-      setTimeout(() => { if (!rec.ready && mfOf(id)) markReady(id); }, 2600);
+      setTimeout(() => { if (!rec.ready && mfOf(id)) markReady(id); }, 500);
     });
     el.src = p.embed + '?embed=1&v=' + BUILD;
     holder.appendChild(el);

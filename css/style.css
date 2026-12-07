@@ -54,7 +54,7 @@
 }
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--stick,92px) + 14px)}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--stick,92px) + var(--mqh,96px)); scroll-snap-type:y proximity}
 html,body{margin:0;padding:0}
 body{
   background:var(--paper); color:var(--ink);
@@ -1039,3 +1039,7 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
   body.shop .stage-art img{width:min(calc(100% - 36px), 34vh, 280px); padding:6px}
   body.shop .stage-frame{inset:0 0 42% 0}
 }
+
+@keyframes scard-rebound{0%{transform:translateY(14px) scale(.968)}62%{transform:translateY(-4px) scale(1.012)}100%{transform:translateY(0) scale(1)}}
+.scard.is-active .stage-frame{animation:scard-rebound .58s cubic-bezier(.22,1.28,.36,1) both}
+body.shop .scard.is-active .stage-frame{animation:none}
