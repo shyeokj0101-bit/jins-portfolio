@@ -238,29 +238,7 @@
       });
     });
   }
-  let snapSettleT = 0;
-  function settleMobileSnap() {
-    if (window.innerWidth >= 920 || shopId || closing || document.body.classList.contains('is-unboxing')) return;
-    if (performance.now() < programmaticUntil) return;
-    const stick = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick')) || 0;
-    const mqh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mqh')) || 0;
-    const anchor = stick + mqh;
-    let best = null, bestDist = Infinity;
-    cards.forEach((c) => {
-      const d = Math.abs(c.getBoundingClientRect().top - anchor);
-      if (d < bestDist) { bestDist = d; best = c; }
-    });
-    if (best && bestDist > 6 && bestDist < window.innerHeight * 0.65) {
-      const target = Math.max(0, window.scrollY + best.getBoundingClientRect().top - anchor);
-      programmaticUntil = performance.now() + 420;
-      window.scrollTo({ top: target, behavior: 'smooth' });
-    }
-  }
-  window.addEventListener('scroll', () => {
-    onScroll();
-    clearTimeout(snapSettleT);
-    snapSettleT = setTimeout(settleMobileSnap, 120);
-  }, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   /* ---- one viewer per flower, built on demand and kept alive ---- */
   function ensureFrame(id) {
@@ -477,8 +455,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643773" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796643773" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796643860" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796643860" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>

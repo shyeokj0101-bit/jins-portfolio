@@ -1068,7 +1068,7 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .35s ease}
 .scard.is-active .stage-frame{animation:scard-rebound .58s cubic-bezier(.22,1.28,.36,1) both}
 body.shop .scard.is-active .stage-frame{animation:none}
 @media (max-width:919px){
-  html{scroll-behavior:auto; scroll-snap-type:y proximity}
+  html{scroll-behavior:auto; scroll-snap-type:y mandatory}
   .scard{min-height:0}
   .scard.is-active .stage-frame{animation:none; transform:none}
   .stage-iframe:not(.on){visibility:hidden}
