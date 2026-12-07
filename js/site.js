@@ -208,6 +208,14 @@
       if (performance.now() < programmaticUntil) return;
       const c = activeFromScroll();
       if (c && c.dataset.p !== current) setProduct(c.dataset.p);
+      const mid = window.innerHeight * 0.5;
+      cards.forEach((card) => {
+        const r = card.getBoundingClientRect();
+        const prog = ((r.top + r.height / 2) - mid) / Math.max(1, window.innerHeight);
+        const y = Math.max(-44, Math.min(44, Math.round(prog * -48)));
+        const bg = card.querySelector('.stage-bg');
+        if (bg) bg.style.setProperty('--bg-y', y + 'px');
+      });
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -316,7 +324,7 @@
   }
 
   function onProgress(t) {
-    if (!closing && !shopId && t >= 0.56) {
+    if (!closing && !shopId && t >= 0.68) {
       enterShop(current, { push: true });
     }
     const top = hintOf(current);
