@@ -345,6 +345,7 @@
 
   function onProgress(t) {
     const enterAt = current === 'morning-glory' ? 0.76 : 0.85;
+    document.body.classList.toggle('is-unboxing', !closing && !shopId && t > 0.01 && t < enterAt);
     if (!closing && !shopId && t >= enterAt) {
       enterShop(current, { push: true });
     }
