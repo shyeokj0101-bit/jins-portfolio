@@ -909,7 +909,7 @@ body.is-closing .stage-art{opacity:0; transition:opacity .32s ease}
 /* the framed plate: nearly the full width of the stage column, only a slim
    charcoal margin left and right, with clear air between it and the flower */
 body.shop .stage-art img{
-  width:min(calc(100% - 40px), 66vh, 560px); height:auto; aspect-ratio:1/1;
+  width:min(calc(100% - 40px), 62vh, 560px); height:auto; aspect-ratio:1/1;
   flex:0 0 auto;
   background:var(--cream); border:1px solid var(--ink);
   padding:clamp(6px,1.2vh,13px); box-sizing:border-box; object-fit:contain;
@@ -1017,6 +1017,7 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
 }
 @media (max-width:600px){
   .open-prompt{bottom:20px}
+  body.shop .stage-hinttop{display:none}
   .open-prompt .t{font-size:9px; padding:9px 13px 8px; letter-spacing:.12em; white-space:nowrap}
   .open-prompt .s{display:none}
   .shop-kv{grid-template-columns:1fr}
