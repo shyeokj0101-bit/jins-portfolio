@@ -1241,6 +1241,15 @@ body.is-brand #brandPage{display:block}
 .bp-sec-hd{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:20px}
 .bp-poetic{margin:4px 0 0; max-width:600px; font-size:14.5px; line-height:1.78; color:rgba(18,19,23,.84); font-weight:400}
 .bp-spec{font-size:10px; letter-spacing:.12em; color:var(--muted)}
+.bp-spec-cta{color:var(--ink); font-weight:600}
+.bp-pin .pin-idx{display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:9px; letter-spacing:.14em; color:#5ff4b3; margin-bottom:2px}
+.bp-pin .pin-go{font-style:normal; opacity:.85; transition:transform .16s ease}
+.bp-pin:hover .pin-go{transform:translateX(2px); opacity:1}
+@keyframes bpPulse{
+  0%,100%{border-color:rgba(95,244,179,.42); box-shadow:0 6px 18px rgba(0,0,0,.16)}
+  50%{border-color:rgba(95,244,179,.85); box-shadow:0 6px 20px rgba(95,244,179,.16)}
+}
+.bp-pin{animation:bpPulse 2.8s ease-in-out infinite}
 .bp-dieline-stage{
   background:#e9e6dc; border:1px solid var(--line);
   padding:clamp(10px,2vw,22px); display:flex; justify-content:center;
