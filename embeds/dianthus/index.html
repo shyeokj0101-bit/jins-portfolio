@@ -2380,7 +2380,7 @@ html.mf-embed body::after{
 (function () {
   if (!/[?&]embed=1/.test(location.search)) return;
   var FLOWER = 'dianthus';
-  var OPENDUR = 7200;                       /* same pace as the authored ▶ play */
+  var OPENDUR = 3200;                       /* same pace as the authored ▶ play */
   /* the printed-photo cover is the box's home face: the sealed package rests
      turned 180° so the photograph looks out; opening turns it back to the
      sticker side first, so the seal peels away in front of the viewer */
@@ -2426,7 +2426,7 @@ html.mf-embed body::after{
       core.stop();
       core.tab('fold');
       tweenDir = 'forward';
-      endOrbit(450, 0);                     /* first ~0.45 s: photo face → sticker face */
+      endOrbit(260, 0);                     /* first ~0.45 s: photo face → sticker face */
       var from = core.get();
       if (from >= 0.999) {
         sealedMark(1); tweening = false;
@@ -2457,7 +2457,7 @@ html.mf-embed body::after{
       tweening = true;
       core.tween(0, OPENDUR * Math.max(0.45, from), function () {
         tweening = false; sealedMark(0);
-        endOrbit(520, HOME);                /* closed: turn the photograph back out */
+        endOrbit(320, HOME);                /* closed: turn the photograph back out */
         post({ type: 'done', t: 0, dir: 'reverse' });
         if (done) done();
       }, onTick);
