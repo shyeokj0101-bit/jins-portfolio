@@ -1315,7 +1315,7 @@ const FLOWER_PIECES = (() => {
 
   /* pts2D: outline in the plate's own plane · halfT: half the board thickness
      tr: local (x,y,z) → world · inlay2D: optional polygon on the -z face */
-  function addPlate(piece, pts2D, halfT, color, edge, tr, inlay2D, inlayColor, depthBias = 0) {
+  function addPlate(piece, pts2D, halfT, color, edge, tr, inlay2D, inlayColor, tip) {
     const map = tr || ((x, y, z) => [x, y, z]);
     const F = pts2D.map(([x, y]) => map(x, y, halfT));
     const B = pts2D.map(([x, y]) => map(x, y, -halfT));
@@ -1324,7 +1324,7 @@ const FLOWER_PIECES = (() => {
     if (dx * n[0] + dy * n[1] + dz * n[2] < 0) n = [-n[0], -n[1], -n[2]];
     /* the inlay sits a hair above the -z face so it never shares an edge */
     const inlay = inlay2D ? inlay2D.map(([x, y]) => map(x, y, -halfT - halfT * .25)) : null;
-    piece.plates.push({ F, B, n, color, edge, inlay, inlayColor: inlayColor || [250, 248, 242], depthBias });
+    piece.plates.push({ F, B, n, color, edge, inlay, inlayColor: inlayColor || [250, 248, 242], tip: !!tip });
   }
 
   /* one Y-rib: two flared arms with the outer wing slot, and the centre bridge */
@@ -1346,8 +1346,8 @@ const FLOWER_PIECES = (() => {
     const leftTip = rightTip.map(([x, y]) => [-x, y]);
     addPlate(piece, rightArm, halfT, [46, 47, 54], [34, 35, 40], rot);
     addPlate(piece, leftArm.slice().reverse(), halfT, [46, 47, 54], [34, 35, 40], rot);
-    addPlate(piece, rightTip, halfT, [46, 47, 54], [34, 35, 40], rot, null, null, 0.24);
-    addPlate(piece, leftTip.slice().reverse(), halfT, [46, 47, 54], [34, 35, 40], rot, null, null, 0.24);
+    addPlate(piece, rightTip, halfT, [46, 47, 54], [34, 35, 40], rot, null, null, true);
+    addPlate(piece, leftTip.slice().reverse(), halfT, [46, 47, 54], [34, 35, 40], rot, null, null, true);
     addPlate(piece, [[-.02, -.18], [.02, -.18], [.02, .08], [-.02, .08]], halfT, [42, 43, 50], [34, 35, 40], rot);
     if (hasLongStem) {
       /* one straight board outline down the centreline x = 0 */
@@ -1613,7 +1613,130 @@ function drawFlower(view, s, dpr, p) {
   };
   const rgba = (c, k, a) => `rgba(${Math.min(255, Math.max(0, c[0] * k)) | 0},${Math.min(255, Math.max(0, c[1] * k)) | 0},${Math.min(255, Math.max(0, c[2] * k)) | 0},${a})`;
 
-  const items = [];
+  /* ---- exact visibility: BSP of the boards' mid-planes -----------------
+     Every piece is a flat board, and the boards really do cross in space: the
+     four Y-ribs meet on the axis, each petal is bisected lengthwise by the rib
+     plate it is threaded onto, and the stem runs through all of them. One
+     depth key per board can never order such a pair — at the angle where their
+     mean depths swap, the same two boards flip and a rib/wing is sliced for a
+     frame (the 꽃술 vanishing in the top view, ribs and petals trading places
+     while the turntable turns). So the boards are cut along their true 3-D
+     intersections and every fragment is painted strictly back-to-front for the
+     camera: no rank, no threshold, nothing to pop at any yaw or pitch. */
+  const EPS = 5e-4;        /* units (0.05 mm) — the plane offset treated as zero */
+  const CUT_EPS = 5e-3;
+
+  function bspClip(poly, n, d, eps) {
+    const m = poly.length, sd = new Array(m);
+    let nf = 0, nb = 0;
+    for (let i = 0; i < m; i++) {
+      const q = poly[i];
+      const v = n[0] * q[0] + n[1] * q[1] + n[2] * q[2] - d;
+      sd[i] = v;
+      if (v > eps) nf++;
+      else if (v < -eps) nb++;
+    }
+    if (!nb) return [poly, null];
+    if (!nf) return [null, poly];
+    const F = [], B = [];
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m, si = sd[i], sj = sd[j];
+      if (si >= -eps) F.push(poly[i]);
+      if (si <= eps) B.push(poly[i]);
+      if ((si > eps && sj < -eps) || (si < -eps && sj > eps)) {
+        const t = si / (si - sj), a = poly[i], b = poly[j];
+        const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        F.push(q); B.push(q.slice());
+      }
+    }
+    return [F.length >= 3 ? F : null, B.length >= 3 ? B : null];
+  }
+
+  function splitItem(it, poly, n, d, side) {
+    const c = Object.assign({}, it);
+    c.poly = poly;
+    c.cuts = it.cuts.concat([{ n: n, d: d }]);
+    if (it.decor) {
+      const out = [];
+      for (let i = 0; i < it.decor.length; i++) {
+        const parts = bspClip(it.decor[i], n, d, 1e-3);
+        const part = side > 0 ? parts[0] : parts[1];
+        if (part && part.length >= 3) out.push(part);
+      }
+      c.decor = out.length ? out : null;
+    }
+    return c;
+  }
+
+  function bspBuild(list, eps) {
+    function build(arr, depth) {
+      if (!arr.length) return null;
+      if (depth > 40) return { leaf: arr.slice() };
+      /* the first board of the list picks the splitting plane: the petals are
+         pushed in before the ribs, so a petal plane is used above a rib plane
+         and whatever sits on a petal is ordered against that petal itself */
+      let seed = arr[0];
+      for (let i = 1; i < arr.length; i++) if (arr[i].prio < seed.prio) seed = arr[i];
+      const n = seed.plane.n, d = seed.plane.d;
+      const node = { n: n, d: d, cop: [seed], F: [], B: [], front: null, back: null };
+      for (let i = 0; i < arr.length; i++) {
+        const it = arr[i];
+        if (it === seed) continue;
+        const poly = it.poly, m = poly.length;
+        let hasF = false, hasB = false;
+        for (let k = 0; k < m; k++) {
+          const q = poly[k];
+          const v = n[0] * q[0] + n[1] * q[1] + n[2] * q[2] - d;
+          if (v > eps) hasF = true;
+          else if (v < -eps) hasB = true;
+          if (hasF && hasB) break;
+        }
+        if (!hasF && !hasB) node.cop.push(it);
+        else if (!hasB) node.F.push(it);
+        else if (!hasF) node.B.push(it);
+        else {
+          const parts = bspClip(poly, n, d, eps);
+          if (parts[0]) node.F.push(splitItem(it, parts[0], n, d, 1));
+          if (parts[1]) node.B.push(splitItem(it, parts[1], n, d, -1));
+        }
+      }
+      node.front = build(node.F, depth + 1);
+      node.back = build(node.B, depth + 1);
+      return node;
+    }
+    return build(list, 0);
+  }
+
+  function bspWalk(node, cam, out) {
+    if (!node) return;
+    if (node.leaf) {
+      for (let i = 0; i < node.leaf.length; i++) out.push(node.leaf[i]);
+      return;
+    }
+    const v = node.n[0] * cam[0] + node.n[1] * cam[1] + node.n[2] * cam[2] - node.d;
+    if (v >= 0) {
+      bspWalk(node.back, cam, out);
+      for (let i = 0; i < node.cop.length; i++) out.push(node.cop[i]);
+      bspWalk(node.front, cam, out);
+    } else {
+      bspWalk(node.front, cam, out);
+      for (let i = 0; i < node.cop.length; i++) out.push(node.cop[i]);
+      bspWalk(node.back, cam, out);
+    }
+  }
+
+  /* a BSP cut runs through the middle of a board: it is never an inked rim */
+  function isCutEdge(it, k) {
+    const m = it.poly.length, a = it.poly[k], b = it.poly[(k + 1) % m];
+    for (let i = 0; i < it.cuts.length; i++) {
+      const pl = it.cuts[i], n = pl.n, d = pl.d;
+      if (Math.abs(n[0] * a[0] + n[1] * a[1] + n[2] * a[2] - d) < CUT_EPS &&
+          Math.abs(n[0] * b[0] + n[1] * b[1] + n[2] * b[2] - d) < CUT_EPS) return true;
+    }
+    return false;
+  }
+
+  const bodyItems = [], faceItems = [], tipItems = [];
   for (let ix = 0; ix < FLOWER_PIECES.length; ix++) {
     const piece = FLOWER_PIECES[ix];
     const X = pieceXform(ix, p, e), M = X.M, R = X.R, T = X.T;
@@ -1630,70 +1753,148 @@ function drawFlower(view, s, dpr, p) {
       M[6] * q[0] + M[7] * q[1] + M[8] * q[2] + T[2]
     ];
     for (const pl of piece.plates) {
-      const nC = toCam(m3vec(R, pl.n));
+      const nW = m3vec(R, pl.n);                  /* the board's normal, in the sheet */
+      const nC = toCam(nW);
       const useF = nC[2] >= 0;                    /* which face do we see? */
       const nv = useF ? nC : [-nC[0], -nC[1], -nC[2]];
       const diff = Math.max(0, nv[0] * LX + nv[1] * LY + nv[2] * LZ);
       const rim = Math.pow(1 - Math.abs(nv[2]), 2.2) * .35;
       const shade = (.45 + diff * .62 + rim) * glow;
-      const pF = pl.F.map(q => prjW(place(q)));
-      const pB = pl.B.map(q => prjW(place(q)));
-      const face = useF ? pF : pB;
-      let depth = 0;
-      for (const q of face) depth += q[2];
-      items.push({
-        depth: depth / face.length + (pl.depthBias ? (sP > .52 ? 1.5 : pl.depthBias) : 0), F: pF, B: pB, face,
+      /* the board's own mid-plane and half thickness (exact for any pose) */
+      const faceS = (useF ? pl.F : pl.B).map(place);
+      const mid = [], dv = [0, 0, 0];
+      for (let i = 0; i < pl.F.length; i++) {
+        const f = place(pl.F[i]), b = place(pl.B[i]);
+        mid.push([(f[0] + b[0]) / 2, (f[1] + b[1]) / 2, (f[2] + b[2]) / 2]);
+        if (i === 0) { dv[0] = (f[0] - b[0]) / 2; dv[1] = (f[1] - b[1]) / 2; dv[2] = (f[2] - b[2]) / 2; }
+      }
+      let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+      for (const q of faceS) {
+        const s2 = prjW(q);
+        if (s2[0] < bx0) bx0 = s2[0]; if (s2[0] > bx1) bx1 = s2[0];
+        if (s2[1] < by0) by0 = s2[1]; if (s2[1] > by1) by1 = s2[1];
+      }
+      const showInlay = !useF && pl.inlay;
+      const item = {
+        poly: mid,
+        plane: { n: nW, d: nW[0] * mid[0][0] + nW[1] * mid[0][1] + nW[2] * mid[0][2] },
+        cuts: [],
+        dv: dv,
+        decor: showInlay ? [pl.inlay.map(place)] : null,
+        useF: useF,
+        prio: piece.group === "petals" ? 0 : 1,
+        gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
-        inlay: (!useF && pl.inlay) ? pl.inlay.map(q => prjW(place(q))) : null,
         inlayColor: pl.inlayColor, alpha: a
-      });
+      };
+      /* the wing tip (술) is the prong that rides ON TOP of its petal: in the
+         paper model it comes up through the fork slot and lies on the petal's
+         face, reaching out over the white 자개. Its plate is flat in the rib's
+         plane, so a strict 3-D order would bury it under the petal; it is kept
+         as its own top layer instead, which is what the assembly shows — and,
+         being a fixed rule, it can never flicker. */
+      if (pl.tip) tipItems.push(item);
+      else if (piece.group === "petals") faceItems.push(item);
+      else bodyItems.push(item);
     }
   }
-  items.sort((m, n) => m.depth - n.depth);
+
+  /* the camera in the sheet's own frame, where prjW puts the eye at +z */
+  const camPos = [camD * cP * sY, camD * sP, camD * cP * cY];
+  const order = [];
+  bspWalk(bspBuild(bodyItems, EPS), camPos, order);
+  bspWalk(bspBuild(faceItems, EPS), camPos, order);
+  bspWalk(bspBuild(tipItems, EPS), camPos, order);
 
   ctx.setTransform(...view);
   const w1 = 1.5 * dpr / s, w2 = 1.2 * dpr / s;
-  for (const it of items) {
-    const n = it.F.length;
-    /* 1) board thickness: the rim band, drawn first */
-    ctx.beginPath();
-    for (let k = 0; k < n; k++) {
-      const j = (k + 1) % n;
-      ctx.moveTo(it.F[k][0], it.F[k][1]);
-      ctx.lineTo(it.B[k][0], it.B[k][1]);
-      ctx.lineTo(it.B[j][0], it.B[j][1]);
-      ctx.lineTo(it.F[j][0], it.F[j][1]);
-      ctx.closePath();
+  for (const it of order) {
+    const n = it.dv, m = it.poly.length;
+    const face = [], back = [];
+    for (let k = 0; k < m; k++) {
+      const q = it.poly[k];
+      face.push(prjW([q[0] + n[0], q[1] + n[1], q[2] + n[2]]));
+      back.push(prjW([q[0] - n[0], q[1] - n[1], q[2] - n[2]]));
     }
-    ctx.fillStyle = it.edge; ctx.fill();
-    ctx.strokeStyle = it.edge; ctx.lineWidth = w1; ctx.stroke();
-    /* 2) the visible face */
+    const F = face, B = back;
+    const vis = it.useF ? face : back;
+    /* the footprint's winding gives every edge its true outward normal: the
+       1.2 mm thickness band along an edge is a surface only on the side of the
+       board that turns AWAY from the camera — the rest of the band is hidden
+       by the board itself, and on a plate caught edge-on (a Y-rib seen from
+       above) drawing it would lay a ladder of rungs across the plate. */
+    let ax = 0, ay = 0, az = 0;
+    for (let k = 0; k < m; k++) {
+      const j = (k + 1) % m, a0 = it.poly[k], b0 = it.poly[j];
+      ax += a0[1] * b0[2] - a0[2] * b0[1];
+      ay += a0[2] * b0[0] - a0[0] * b0[2];
+      az += a0[0] * b0[1] - a0[1] * b0[0];
+    }
+    const alen = Math.hypot(ax, ay, az) || 1;
+    const nx = ax / alen, ny = ay / alen, nz = az / alen;
+    /* 1) board thickness — the rim band, only along edges the board has (a
+          BSP cut runs through the middle of the plate and is never inked) and
+          only where that band actually faces the camera */
     ctx.beginPath();
-    ctx.moveTo(it.face[0][0], it.face[0][1]);
-    for (let k = 1; k < it.face.length; k++) ctx.lineTo(it.face[k][0], it.face[k][1]);
+    let band = false;
+    for (let k = 0; k < m; k++) {
+      const j = (k + 1) % m, a0 = it.poly[k], b0 = it.poly[j];
+      if (isCutEdge(it, k)) continue;
+      const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2];
+      const mx = ey * nz - ez * ny, my = ez * nx - ex * nz, mz = ex * ny - ey * nx;
+      const vx = camPos[0] - a0[0], vy = camPos[1] - a0[1], vz = camPos[2] - a0[2];
+      if (mx * vx + my * vy + mz * vz <= 0) continue;
+      ctx.moveTo(F[k][0], F[k][1]);
+      ctx.lineTo(B[k][0], B[k][1]);
+      ctx.lineTo(B[j][0], B[j][1]);
+      ctx.lineTo(F[j][0], F[j][1]);
+      band = true;
+    }
+    if (band) {
+      ctx.fillStyle = it.edge; ctx.fill();
+      ctx.strokeStyle = it.edge; ctx.lineWidth = w1; ctx.stroke();
+    }
+    /* 2) the face the camera sees, stroked with its own colour so the seam
+          between two fragments of one board never shows */
+    ctx.beginPath();
+    ctx.moveTo(vis[0][0], vis[0][1]);
+    for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
     ctx.closePath();
     ctx.fillStyle = it.fill; ctx.fill();
     ctx.strokeStyle = it.fill; ctx.lineWidth = w2; ctx.stroke();
-    /* 3) the 자개 inlay, in the same uninterruptible step */
-    if (it.inlay) {
-      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    /* 3) the 자개 inlay, clipped by the same planes as its own petal and to the
+          fragment it is glued to, so no rib can ever slice it or let a white
+          hairline slip past the rim while the flower turns */
+    if (it.decor) {
+      ctx.save();
       ctx.beginPath();
-      ctx.moveTo(it.inlay[0][0], it.inlay[0][1]);
-      for (let k = 1; k < it.inlay.length; k++) ctx.lineTo(it.inlay[k][0], it.inlay[k][1]);
+      ctx.moveTo(vis[0][0], vis[0][1]);
+      for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
       ctx.closePath();
-      for (const q of it.inlay) {
-        x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]);
-        y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+      ctx.clip();
+      for (const dp of it.decor) {
+        if (dp.length < 3) continue;
+        const pr = dp.map(prjW);
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        ctx.beginPath();
+        ctx.moveTo(pr[0][0], pr[0][1]);
+        for (let k = 1; k < pr.length; k++) ctx.lineTo(pr[k][0], pr[k][1]);
+        ctx.closePath();
+        for (const q of pr) {
+          x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]);
+          y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+        }
+        const g = ctx.createLinearGradient(x0, y0, x1, y1), c = it.inlayColor;
+        const ia = it.alpha;
+        g.addColorStop(0, rgba(c, 1.02, ia));
+        g.addColorStop(.45, rgba(c, .97, ia));
+        g.addColorStop(1, rgba(c, .84, ia));
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = rgba([255, 255, 255], 1, ia * .45);
+        ctx.lineWidth = .7 * dpr / s; ctx.stroke();
       }
-      const g = ctx.createLinearGradient(x0, y0, x1, y1), c = it.inlayColor;
-      const ia = it.alpha;
-      g.addColorStop(0, rgba(c, 1.02, ia));
-      g.addColorStop(.45, rgba(c, .97, ia));
-      g.addColorStop(1, rgba(c, .84, ia));
-      ctx.fillStyle = g; ctx.fill();
-      ctx.strokeStyle = rgba([255, 255, 255], 1, ia * .45);
-      ctx.lineWidth = .7 * dpr / s; ctx.stroke();
+      ctx.restore();
     }
   }
   ctx.setTransform(...view);

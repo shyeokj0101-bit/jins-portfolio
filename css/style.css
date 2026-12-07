@@ -112,7 +112,7 @@ a{color:inherit; text-decoration:none}
 .brand{
   display:flex; align-items:center; gap:12px; white-space:nowrap;
 }
-.brand-mark{height:17px; width:auto; display:block}
+.brand-mark{height:24px; width:auto; display:block}
 .brand-line{
   font-size:9px; letter-spacing:.16em; color:var(--muted);
   padding-left:12px; border-left:1px solid var(--line);
@@ -799,7 +799,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   :root{--head:52px}
   body{font-size:14.5px}
   .brand{font-size:16px; letter-spacing:.13em}
-  .brand-mark{height:15px}
+  .brand-mark{height:21px}
   .brand-line{display:none}
   .brandline{grid-template-columns:1fr; gap:8px}
   .wordmark-row{height:26px}
