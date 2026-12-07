@@ -495,9 +495,14 @@
     bars.forEach((b) => { b.style.transition = 'none'; });
     const wrap = $('.shop-wrap');
     if (wrap) wrap.style.transition = 'none';
+    const actCard = cardOf(returnId);
+    const sEls = actCard ? [actCard.querySelector('.stage'), actCard.querySelector('.stage-frame'), actCard.querySelector('.stage-iframe')].filter(Boolean) : [];
+    sEls.forEach((el) => { el.style.transition = 'none'; });
 
     clearTimeout(closingT);
-    document.body.classList.remove('is-closing', 'is-unboxing', 'shop');
+    document.body.classList.remove('is-closing', 'is-unboxing', 'shop', 'is-back-blur');
+    void document.body.offsetWidth;
+    document.body.classList.add('is-back-blur');
     shopId = null;
     panel.setAttribute('aria-hidden', 'true');
     const hint = hintOf(returnId);
@@ -524,9 +529,11 @@
       if (marqueeBar) marqueeBar.style.transition = '';
       bars.forEach((b) => { b.style.transition = ''; });
       if (wrap) wrap.style.transition = '';
+      sEls.forEach((el) => { el.style.transition = ''; });
       rootEl.style.scrollSnapType = prevSnap;
       rootEl.style.scrollBehavior = prevBehavior;
     }, 120);
+    setTimeout(() => document.body.classList.remove('is-back-blur'), 620);
   }
 
   async function openShop(id, { instant = false } = {}) {

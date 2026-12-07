@@ -1994,7 +1994,7 @@ function drawFlower(view, s, dpr, p) {
         const ia = it.alpha, cn = it.nC || [0, 0, 1];
         /* the pearl answers the studio key a little, so a petal turning away
            loses a breath of lustre — never its whiteness */
-        const lum = .90 + .10 * Math.max(0, cn[0] * LX + cn[1] * LY + cn[2] * LZ);
+        const lum = .95 + .05 * Math.max(0, cn[0] * LX + cn[1] * LY + cn[2] * LZ);
         /* the sheen axis rides the plate's own normal, so the interference
            drifts across the petal as the flower turns — and only drifts */
         const ang = .58 + cn[0] * .85 - cn[1] * .45;
@@ -2026,12 +2026,12 @@ function drawFlower(view, s, dpr, p) {
         const lg = ctx.createLinearGradient(ax0, ay0, ax1, ay1);
         lg.addColorStop(0, "rgba(255,255,255,0)");
         lg.addColorStop(Math.max(0, sp - wb), "rgba(255,255,255,0)");
-        lg.addColorStop(sp, "rgba(255,255,255," + (ia * (.30 + .30 * gz)).toFixed(3) + ")");
+        lg.addColorStop(sp, "rgba(255,255,255," + (ia * (.38 + .34 * gz)).toFixed(3) + ")");
         lg.addColorStop(Math.min(1, sp + wb), "rgba(255,255,255,0)");
         lg.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = lg; ctx.fill();
         /* 4) hairline rim: inlaid shell has an edge, flat paint does not */
-        ctx.strokeStyle = "rgba(255,255,255," + (ia * .45).toFixed(3) + ")";
+        ctx.strokeStyle = "rgba(255,255,255," + (ia * .5).toFixed(3) + ")";
         ctx.lineWidth = .45 * dpr / s;
         ctx.stroke();
       }
