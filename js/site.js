@@ -547,7 +547,9 @@
   /* ------------------------------------------------------------- controls */
   $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
-    openShop(b.dataset.open, { instant: true });
+    const id = b.dataset.open || current;
+    if (!cart[id]) add(id, 1);
+    openCheckout();
   }));
   $$('[data-open-shop]').forEach((b) => b.addEventListener('click', () => openShop(b.dataset.openShop)));
   $$('[data-back]').forEach((b) => b.addEventListener('click', backToBoxes));
