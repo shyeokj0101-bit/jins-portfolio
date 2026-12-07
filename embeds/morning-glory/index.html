@@ -2370,7 +2370,8 @@ html.mf-embed body::after{
   /* the printed-photo cover is the box's home face: the sealed package rests
      turned 180° so the photograph looks out; opening turns it back to the
      sticker side first, so the seal peels away in front of the viewer */
-  var HOME = Math.PI;
+  var HOME = Math.PI - 0.34;
+  var HOME_PITCH = 0.08;
   var tweenDir = 'forward';
   var doc = document.documentElement, core = window.__mfCore;
   doc.classList.add('mf-embed');
@@ -2483,8 +2484,8 @@ html.mf-embed body::after{
   var TAP_MAX = 900;                         /* ms a press may last and still be a tap */
   var FLW_PITCH0 = FLW.pitch;                /* the flower camera's authored pitch */
   var ORB = {
-    yaw: HOME, pitch: 0,                     /* what is drawn now (photo face out) */
-    ty: HOME, tp: 0,                         /* where the drag has put it */
+    yaw: HOME, pitch: HOME_PITCH,                     /* what is drawn now (photo face out) */
+    ty: HOME, tp: HOME_PITCH,                         /* where the drag has put it */
     vy: 0, vp: 0,                            /* release velocity, rad/s */
     spin0: 0, pitch0: FLW_PITCH0,            /* flower bases (its own yaw / pitch) */
     flower: false, rate: 16, raf: 0, last: 0
@@ -2576,7 +2577,8 @@ html.mf-embed body::after{
     clearTimeout(spinTimer);
     ORB.vy = ORB.vp = 0;
     if (ORB.flower) { ORB.spin0 = spinYaw; ORB.pitch0 = FLW_PITCH0; }
-    ORB.ty = (target === undefined ? HOME : target); ORB.tp = 0;
+    var tYaw = (target === undefined ? HOME : target);
+    ORB.ty = tYaw; ORB.tp = (tYaw === HOME ? HOME_PITCH : 0);
     if (!dur) { orbZero(); return; }
     ORB.rate = 3.4 / Math.max(.12, dur / 1000);
     orbKick();
@@ -2588,7 +2590,7 @@ html.mf-embed body::after{
     if (ORB.raf) { cancelAnimationFrame(ORB.raf); ORB.raf = 0; }
     ORB.vy = ORB.vp = 0;
     var rest = core.get() < .02 ? HOME : 0;
-    ORB.yaw = ORB.ty = rest; ORB.pitch = ORB.tp = 0;
+    ORB.yaw = ORB.ty = rest; ORB.pitch = ORB.tp = (rest === HOME ? HOME_PITCH : 0);
     ORB.flower = false; ORB.rate = 16;
     FLW.pitch = FLW_PITCH0;
     renderFold();
