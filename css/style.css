@@ -1118,11 +1118,4 @@ body.shop .shop-panel{animation:shopIn .78s cubic-bezier(.22,.68,.28,1) .04s bot
 body.shop .stage-art{animation:artIn .78s cubic-bezier(.22,.68,.28,1) .08s both}
 @keyframes artIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
 
-/* Back-to-boxes: instant full-width box layout + soft blur-to-sharp focus dissolve */
-@keyframes backFadeIn{
-  0%{opacity:0}
-  100%{opacity:1}
-}
-body.is-back-blur #showcase{
-  animation:backFadeIn .36s cubic-bezier(.22,.68,.28,1) both;
-}
+

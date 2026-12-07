@@ -2705,6 +2705,7 @@ html.mf-embed #foldCanvas{
       core.set(0);
       sealedMark(0);
       orbZero();
+      try { if (typeof drawFold === 'function') drawFold(); } catch (_) {}
       post({ type: 'progress', t: 0, instant: true });
     },
 

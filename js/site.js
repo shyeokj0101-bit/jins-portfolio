@@ -501,8 +501,6 @@
 
     clearTimeout(closingT);
     document.body.classList.remove('is-closing', 'is-unboxing', 'shop', 'is-back-blur');
-    void document.body.offsetWidth;
-    document.body.classList.add('is-back-blur');
     shopId = null;
     panel.setAttribute('aria-hidden', 'true');
     const hint = hintOf(returnId);
@@ -533,7 +531,6 @@
       rootEl.style.scrollSnapType = prevSnap;
       rootEl.style.scrollBehavior = prevBehavior;
     }, 120);
-    setTimeout(() => document.body.classList.remove('is-back-blur'), 620);
   }
 
   async function openShop(id, { instant = false } = {}) {
