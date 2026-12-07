@@ -1385,7 +1385,7 @@ const FLOWER_PIECES = (() => {
   /* ---- 1 stem + 3 cross Y-ribs (they stand at 0 / 45 / 90 / 135°) -----
      the seat comes together in order: stem and the three Y-ribs lock first,
      then the eight petals slide home into the wing-tip pockets ---------- */
-  const C_STEM = [56, 58, 68], C_RIB = [62, 64, 74], C_EDGE = [36, 37, 44];
+  const C_STEM = [30, 31, 38], C_RIB = [32, 33, 40], C_EDGE = [36, 37, 44];
   const stem = makePiece("stem", e => [0, -0.16 * Math.pow(cl(e), 1.55), 0]);
   stem.basis = { e1: [0, 1, 0], n: [0, 0, 1] };
   planePlate(stem, 0, STEM_BODY, STEM_DROP, C_STEM, C_EDGE);
@@ -1920,7 +1920,7 @@ function drawFlower(view, s, dpr, p) {
         prio: 0,
         gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
-        edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
+        edge: rgba(pl.color, shade * .62, a),
         inlayColor: pl.inlayColor, alpha: a, nC: nv
       };
       /* the dark throat / calyx cores are the floor of the cup: painted
@@ -1974,8 +1974,17 @@ function drawFlower(view, s, dpr, p) {
     ctx.moveTo(vis[0][0], vis[0][1]);
     for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
     ctx.closePath();
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if (it.prio === 1) {
+      /* the eight 윗날개(술) cast a short shadow on the 자개 they ride over */
+      ctx.shadowColor = "rgba(6,7,10,.50)";
+      ctx.shadowBlur = 4.5 * dpr / s;
+      ctx.shadowOffsetX = 1 * dpr / s; ctx.shadowOffsetY = 1.6 * dpr / s;
+    }
     ctx.fillStyle = it.fill; ctx.fill();
     ctx.strokeStyle = it.fill; ctx.lineWidth = w2; ctx.stroke();
+    ctx.shadowColor = "rgba(0,0,0,0)"; ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
     /* 3) the 자개 inlay, clipped by the same planes as its petal, so no rib
           can ever slice it while the flower turns */
     if (it.decor) {
@@ -1994,7 +2003,7 @@ function drawFlower(view, s, dpr, p) {
         const ia = it.alpha, cn = it.nC || [0, 0, 1];
         /* the pearl answers the studio key a little, so a petal turning away
            loses a breath of lustre — never its whiteness */
-        const lum = .95 + .05 * Math.max(0, cn[0] * LX + cn[1] * LY + cn[2] * LZ);
+        const lum = .87 + .05 * Math.max(0, cn[0] * LX + cn[1] * LY + cn[2] * LZ);
         /* the sheen axis rides the plate's own normal, so the interference
            drifts across the petal as the flower turns — and only drifts */
         const ang = .58 + cn[0] * .85 - cn[1] * .45;
@@ -2026,7 +2035,7 @@ function drawFlower(view, s, dpr, p) {
         const lg = ctx.createLinearGradient(ax0, ay0, ax1, ay1);
         lg.addColorStop(0, "rgba(255,255,255,0)");
         lg.addColorStop(Math.max(0, sp - wb), "rgba(255,255,255,0)");
-        lg.addColorStop(sp, "rgba(255,255,255," + (ia * (.38 + .34 * gz)).toFixed(3) + ")");
+        lg.addColorStop(sp, "rgba(255,255,255," + (ia * (.20 + .18 * gz)).toFixed(3) + ")");
         lg.addColorStop(Math.min(1, sp + wb), "rgba(255,255,255,0)");
         lg.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = lg; ctx.fill();
