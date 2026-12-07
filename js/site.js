@@ -324,7 +324,8 @@
   }
 
   function onProgress(t) {
-    if (!closing && !shopId && t >= 0.68) {
+    const enterAt = current === 'morning-glory' ? 0.76 : 0.85;
+    if (!closing && !shopId && t >= enterAt) {
       enterShop(current, { push: true });
     }
     const top = hintOf(current);
