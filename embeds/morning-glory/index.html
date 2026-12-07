@@ -2068,7 +2068,7 @@ function sizeCanvas() {
 /* bitmap resolution follows the screen: ~1.15 px per on-screen pixel */
 function ppmForCanvas() {
   const device = cv.width || Math.round(stageW * (window.devicePixelRatio || 1));
-  return Math.min(3.4, Math.max(2.4, device / 619 * 1.6));
+  return Math.min(window.innerWidth < 700 ? 2.2 : 3.4, Math.max(window.innerWidth < 700 ? 1.8 : 2.4, device / 619 * 1.6));
 }
 
 /* ============================================================
@@ -2262,7 +2262,7 @@ function drawFace(it, view) {
   /* the face is drawn as a NX × NY grid of little quads: each cell gets its
      own affine from the projected corners, so the bitmap follows the real
      perspective of the panel at any angle (no shear, no bending) */
-  const NX = 6, NY = 8;
+  const NX = 4, NY = 5;
   const bw = f.bw, bh = f.bh, bx0 = f.bx0, by0 = f.by0;
   const sw = f.w / NX, sh = f.h / NY;            /* cell in bitmap px */
   const cw = bw / NX, ch = bh / NY;              /* cell in face mm */
@@ -2278,8 +2278,8 @@ function drawFace(it, view) {
       /* a sliver of the neighbouring cell on every side: the cells are laid
          out exactly on the projected corners, so the overlap is the same art
          and only closes the anti-aliased hairline between them */
-      const s0x = Math.max(0, sx - over), s0y = Math.max(0, sy - over);
-      const s1x = Math.min(f.w, sx + sw + over), s1y = Math.min(f.h, sy + sh + over);
+      const s0x = Math.floor(Math.max(0, sx - over)), s0y = Math.floor(Math.max(0, sy - over));
+      const s1x = Math.ceil(Math.min(f.w, sx + sw + over)), s1y = Math.ceil(Math.min(f.h, sy + sh + over));
       ctx.setTransform(...mulM(view, [a, b, c, d, e, g]));
       ctx.drawImage(f.c, s0x, s0y, s1x - s0x, s1y - s0y, s0x, s0y, s1x - s0x, s1y - s0y);
     }

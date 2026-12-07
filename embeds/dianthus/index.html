@@ -2088,7 +2088,7 @@ function sizeCanvas() {
 /* bitmap resolution follows the screen: ~1.15 px per on-screen pixel */
 function ppmForCanvas() {
   const device = cv.width || Math.round(stageW * (window.devicePixelRatio || 1));
-  return Math.min(3.4, Math.max(2.4, device / 619 * 1.6));
+  return Math.min(window.innerWidth < 700 ? 2.2 : 3.4, Math.max(window.innerWidth < 700 ? 1.8 : 2.4, device / 619 * 1.6));
 }
 
 /* ============================================================
