@@ -1090,3 +1090,13 @@ body.shop .scard.is-active .stage-frame{animation:none}
   border:1px solid rgba(246,244,239,.35); background:rgba(16,17,21,.7);
   color:#f6f4ef; font-size:20px; line-height:1; cursor:pointer;
 }
+
+/* Match product page headings & descriptions to the title sans font (--sans) */
+.p-head h1{font-family:var(--sans); font-weight:800; letter-spacing:-.025em}
+.p-head .no, .p-head .sub{font-family:var(--sans); letter-spacing:.04em}
+.plate .cap p, .plate .cap .lab, .plate .cap .sig{font-family:var(--sans); letter-spacing:-.005em}
+.spec-block > .hd, .spec-block p, .list li, .list li .n, .list li .q, .kv dt, .kv dd, .buy .note{
+  font-family:var(--sans);
+}
+.spec-block > .hd{font-weight:700; letter-spacing:.04em}
+.kv dd, .list li .q, .list li .n{font-variant-numeric:tabular-nums; letter-spacing:0}
