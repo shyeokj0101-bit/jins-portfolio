@@ -260,7 +260,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   .stage-bg::before,.stage-bg::after{content:""; position:absolute; inset:0; background-image:inherit; background-size:38% 100%; background-repeat:no-repeat; pointer-events:none}
   .stage-bg::before{background-position:0% center}
   .stage-bg::after{background-position:100% center}
-  body.shop .stage-bg{background-size:contain; background-position:center center; transform:translate3d(0, var(--bg-y, 0px), 0)}
+  body.shop .stage-bg{background-size:100% 100%; background-position:center center; transform:translate3d(0, var(--bg-y, 0px), 0)}
   body.shop .stage-bg::before,body.shop .stage-bg::after{display:none}
 }
 @media (max-width:919px){.stage-bg{background-size:cover; background-repeat:no-repeat; background-position:center 62%; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94)}}
