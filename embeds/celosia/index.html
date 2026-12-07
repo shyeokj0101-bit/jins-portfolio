@@ -1362,7 +1362,7 @@ const FLOWER_PIECES = (() => {
 })();
 
 /* where the flower stands on the sheet, and how big it is drawn (mm per unit) */
-const FLW = { u: 100, cx: 930, cy: 180, yaw: .34, pitch: .02, camDist: 7.6 };
+const FLW = { u: 88, cx: 930, cy: 196, yaw: .34, pitch: .02, camDist: 7.6 };
 const SPIN_V = .26;                 /* rad/s */
 let spinYaw = 0, spinOn = false;
 
@@ -1662,7 +1662,7 @@ function drawFlower(view, s, dpr, p) {
       }
       /* the 자개 is glued to one face; seen at a grazing angle it is not shown
          at all, so a plate edge-on can never flash a white hairline */
-      const showInlay = (useF === pl.inlayOnF) && pl.inlay && Math.abs(nC[2]) > .2;
+      const showInlay = (useF === pl.inlayOnF) && pl.inlay && Math.abs(nC[2]) > .03;
       const item = {
         poly: mid,
         plane: { n: nW, d: nW[0] * mid[0][0] + nW[1] * mid[0][1] + nW[2] * mid[0][2] },

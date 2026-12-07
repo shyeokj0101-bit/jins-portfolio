@@ -386,6 +386,24 @@
       <h1 class="shop-title">${p.name}</h1>
       <p class="shop-sub">${p.kr} · ${p.en} · 12 pieces · flat-pack kit</p>
       <div class="shop-price"><b>${won(p.price)}</b><span class="mono">vat included · 배송비 포함</span></div>
+
+      <div class="shop-buy">
+        <div class="shop-qty">
+          <span class="mono">[ qty ]</span>
+          <div class="stepper">
+            <button type="button" data-sq="-1" aria-label="수량 줄이기">−</button>
+            <span id="shopQty">1</span>
+            <button type="button" data-sq="1" aria-label="수량 늘리기">+</button>
+          </div>
+          <span class="mono line" id="shopLine">${won(p.price)}</span>
+        </div>
+        <div class="shop-actions">
+          <button class="btn" type="button" id="shopAdd">담기 +</button>
+          <button class="btn ghost" type="button" id="shopBuy">바로 주문</button>
+        </div>
+        <p class="shop-demo">assignment demo · 실제 결제·배송은 이루어지지 않습니다</p>
+      </div>
+
       <p class="shop-lede">${p.story}</p>
 
       <div class="shop-block">
@@ -405,23 +423,6 @@
         <dl class="shop-kv">
           ${p.colophon.map((c) => `<div><dt>${c[0]}</dt><dd>${c[1]}</dd></div>`).join('')}
         </dl>
-      </div>
-
-      <div class="shop-buy">
-        <div class="shop-qty">
-          <span class="mono">[ qty ]</span>
-          <div class="stepper">
-            <button type="button" data-sq="-1" aria-label="수량 줄이기">−</button>
-            <span id="shopQty">1</span>
-            <button type="button" data-sq="1" aria-label="수량 늘리기">+</button>
-          </div>
-          <span class="mono line" id="shopLine">${won(p.price)}</span>
-        </div>
-        <div class="shop-actions">
-          <button class="btn" type="button" id="shopAdd">담기 +</button>
-          <button class="btn ghost" type="button" id="shopBuy">바로 주문</button>
-        </div>
-        <p class="shop-demo">assignment demo · 실제 결제·배송은 이루어지지 않습니다</p>
       </div>
 
       <div class="shop-block shop-lookbook">
@@ -527,7 +528,7 @@
   /* ------------------------------------------------------------- controls */
   $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
-    openShop(b.dataset.open);
+    openShop(b.dataset.open, { instant: true });
   }));
   $$('[data-open-shop]').forEach((b) => b.addEventListener('click', () => openShop(b.dataset.openShop)));
   $$('[data-back]').forEach((b) => b.addEventListener('click', backToBoxes));
