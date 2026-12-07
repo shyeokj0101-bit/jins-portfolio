@@ -1290,7 +1290,7 @@ body.is-wing #wingModal{display:block}
   gap:clamp(24px,4vw,56px); align-items:center; padding-top:clamp(28px,5vw,52px);
 }
 .wm-art{
-  background:#191b22; border:1px solid rgba(255,255,255,.14);
+  background:#121317; border:1px solid rgba(255,255,255,.08);
   padding:clamp(16px,3vw,28px); display:flex; align-items:center; justify-content:center;
   min-height:320px;
 }
