@@ -212,11 +212,13 @@ a{color:inherit; text-decoration:none}
 @supports not (height:100svh){
   .scard{height:calc(100vh - var(--stick,92px) - var(--mqh,96px))}
 }
-.scard .stage{flex:1; height:auto; min-height:0; background:#282b32}
+.scard .stage{flex:1; height:auto; min-height:0; background:#282b32; overflow:visible}
+body.shop .scard .stage{overflow:hidden}
 .scard .stage-frame{transform:scale(.99); transform-origin:50% 48%; transition:transform .5s cubic-bezier(.22,.68,.28,1), opacity .45s ease, inset .62s cubic-bezier(.22,.68,.28,1)}
 body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:scale(1)}
 .scard-bar{
   flex:0 0 auto;
+  position:relative; z-index:5;
   display:flex; align-items:center; gap:12px;
   padding:12px var(--pad);
   background:var(--paper);
