@@ -415,6 +415,7 @@
   function renderShop(id) {
     const p = PRODUCTS[id];
     shopQty = 1;
+    shopAddon = false;
     shopIn.innerHTML = `
       <div class="shop-head">
         <span class="mono dim">[ ${p.idx} ] marine flower · 2026</span>
@@ -423,6 +424,23 @@
       <h1 class="shop-title">${p.name}</h1>
       <p class="shop-sub">${p.kr} · ${p.en} · 12 pieces · flat-pack kit</p>
       <div class="shop-price"><b>${won(p.price)}</b><span class="mono">vat included · 배송비 포함</span></div>
+
+      <div class="shop-addon">
+        <div class="shop-addon-hd">
+          <span class="mono">[ add-on · 150ml ]</span>
+          <span class="mono dim">꽃 위에 뿌려 향을 함께 느끼는 전용 룸 스프레이</span>
+        </div>
+        <div class="shop-addon-opts" role="radiogroup" aria-label="룸 스프레이 추가 선택">
+          <button type="button" class="addon-opt is-on" data-addon="0">
+            <span>미선택</span>
+            <span class="mono">+0원</span>
+          </button>
+          <button type="button" class="addon-opt" data-addon="1">
+            <span>${p.name} Room Spray 150ml 추가</span>
+            <span class="mono">+15,000원</span>
+          </button>
+        </div>
+      </div>
 
       <div class="shop-buy">
         <div class="shop-qty">
@@ -466,8 +484,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796650654" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796650654" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796650695" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796650695" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -635,15 +653,31 @@
       lookModal.classList.add('on');
       return;
     }
+    const addonBtn = e.target.closest('[data-addon]');
+    if (addonBtn) {
+      shopAddon = addonBtn.dataset.addon === '1';
+      $$('.addon-opt', shopIn).forEach((b) => b.classList.toggle('is-on', b === addonBtn));
+      $('#shopLine').textContent = won(PRODUCTS[shopId].price * shopQty + (shopAddon ? 15000 : 0));
+      return;
+    }
     const step = e.target.closest('[data-sq]');
     if (step) {
       shopQty = Math.min(9, Math.max(1, shopQty + Number(step.dataset.sq)));
       $('#shopQty').textContent = shopQty;
-      $('#shopLine').textContent = won(PRODUCTS[shopId].price * shopQty);
+      $('#shopLine').textContent = won(PRODUCTS[shopId].price * shopQty + (shopAddon ? 15000 : 0));
       return;
     }
-    if (e.target.closest('#shopAdd')) { add(shopId, { qty: shopQty }); return; }
-    if (e.target.closest('#shopBuy')) { add(shopId, { qty: shopQty, open: false }); openCheckout(); return; }
+    if (e.target.closest('#shopAdd')) {
+      add(shopId, { qty: shopQty, open: true });
+      if (shopAddon) add(shopId + '-spray', { qty: 1, open: true });
+      return;
+    }
+    if (e.target.closest('#shopBuy')) {
+      add(shopId, { qty: shopQty, open: false });
+      if (shopAddon) add(shopId + '-spray', { qty: 1, open: false });
+      openCheckout();
+      return;
+    }
     if (e.target.closest('[data-back]')) { backToBoxes(); }
   });
 
@@ -687,7 +721,7 @@
     box.innerHTML = Object.entries(cart).map(([id, q]) => {
       const p = PRODUCTS[id];
       return `<div class="ci" data-id="${id}">
-        <div class="ci-thumb"><img src="assets/img/art-${id}.png" alt="" /></div>
+        <div class="ci-thumb"><img src="${p.thumb || ('assets/img/art-' + id + '.png')}" alt="" /></div>
         <div>
           <div class="nm">(marine flower) ${p.name}</div>
           <div class="kr">${p.kr} · ${p.pc}</div>
@@ -924,7 +958,7 @@
       id: 'left',
       pos: '01 / 04 · LEFT WING',
       kw: 'NAJEON FOR YOUNG LONG · 나전 복원 · 접근성',
-      img: 'assets/img/wing-art-left.png?v=1796650654',
+      img: 'assets/img/wing-art-left.png?v=1796650695',
       title: '일상 속 나전의 현대적 복원',
       desc: '우리 일상에서 점차 멀어진 전통 나전(자개) 공예를 누구나 부담 없이 만날 수 있도록 복원했습니다. najeon for young long이라는 슬로건 아래, 복잡한 제작·유통 공정을 가벼운 플랫팩 키트로 단순화해 합리적인 가격과 쉬운 접근성을 함께 열었습니다.',
     },
@@ -932,7 +966,7 @@
       id: 'bottom',
       pos: '02 / 04 · BOTTOM FLAP',
       kw: 'TRADITIONAL NAJEON · 전통 나전',
-      img: 'assets/img/wing-art-bottom.png?v=1796650654',
+      img: 'assets/img/wing-art-bottom.png?v=1796650695',
       title: '전통 나전',
       desc: '전통 방식 그대로 나전을 깎아 낸 뒤 종이 위에 얹어, 접착제 없이 손끝으로 끼워 맞추며 나전의 빛을 직접 완성하는 조립 경험을 담았습니다.',
     },
@@ -940,7 +974,7 @@
       id: 'top',
       pos: '03 / 04 · TOP FLAP',
       kw: 'SHIN SAIMDANG · CHOECHUNGDO · 신사임당 초충도',
-      img: 'assets/img/wing-art-top.png?v=1796650654',
+      img: 'assets/img/wing-art-top.png?v=1796650695',
       title: '신사임당의 초충도에서 받은 영감',
       desc: '조선 중기 신사임당의 초충도(草蟲圖)가 지닌 담백한 구도와 생명력에서 영감을 받아 디자인했습니다. 여백 속에서 조용히 피어나는 풀과 꽃, 곤충의 정갈한 시선을 현대적인 선화로 재해석했습니다.',
     },
@@ -948,7 +982,7 @@
       id: 'right',
       pos: '04 / 04 · RIGHT WING',
       kw: 'PURPOSE',
-      img: 'assets/img/wing-art-right.png?v=1796650654',
+      img: 'assets/img/wing-art-right.png?v=1796650695',
       title: 'Gift · Interior · Proposal',
       desc: 'Gift — 시들지 않는 꽃과 자개 빛으로 오래 기억되는 선물 / Interior — 물 주기나 관리 없이 책상·선반에 두는 조형 오브제 / Proposal — 마음을 건네는 특별한 날 진심을 오래 간직하는 프로포즈 용도로 제안합니다.',
     },
