@@ -1250,7 +1250,7 @@ body.is-brand #brandPage{display:block}
 
 /* black background wing detail view */
 body.is-wing{background:#121317; color:#f6f4ef; transition:background .28s ease}
-body.is-wing .top-chrome,body.is-wing .brand-line{background:rgba(18,19,23,.96) !important; color:#f6f4ef; border-bottom-color:rgba(255,255,255,.14)}
+body.is-wing .top-chrome,body.is-wing .site-head,body.is-wing .brand-line{background:rgba(18,19,23,.96) !important; color:#f6f4ef; border-bottom-color:rgba(255,255,255,.14)}
 body.is-wing .strip{background:#121317; color:rgba(246,244,239,.6); border-bottom-color:rgba(255,255,255,.12)}
 body.is-wing .brand img{filter:invert(1)}
 body.is-wing .nav a,body.is-wing .nav button,body.is-wing .cart-btn{color:#f6f4ef; border-color:rgba(255,255,255,.28)}
