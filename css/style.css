@@ -1100,6 +1100,57 @@ body.is-brand #brandPage{display:block}
   padding-bottom:20px; border-bottom:1px solid var(--line);
 }
 .bp-tag{font-size:10.5px; letter-spacing:.14em; color:var(--muted)}
+.bp-logo-stage{
+  position:relative; height:165vh; border-bottom:1px solid var(--line);
+  --clr:0;
+}
+.bp-logo-pin{
+  position:sticky; top:96px; height:calc(100vh - 116px); min-height:420px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:24px 0;
+}
+.bp-stage-labels{position:relative; height:24px; width:100%; margin-bottom:clamp(18px,3vw,30px)}
+.bp-stage-tag{
+  position:absolute; left:50%; top:0; transform:translateX(-50%);
+  font-size:clamp(14px,1.5vw,18px); letter-spacing:.08em; color:var(--ink);
+  transition:opacity .08s linear;
+}
+.bp-stage-tag.is-blk{opacity:calc(1 - var(--clr))}
+.bp-stage-tag.is-clr{opacity:var(--clr)}
+.bp-wordmark-wrap{
+  position:relative; width:min(540px, 84vw); aspect-ratio:586 / 121;
+  margin-bottom:clamp(22px,3.2vw,36px);
+}
+.bp-wm{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  pointer-events:none;
+}
+.bp-wm.is-blk{opacity:calc(1 - var(--clr))}
+.bp-wm.is-clr{opacity:var(--clr)}
+.bp-stage-copy{
+  position:relative; width:min(540px, 90vw); min-height:140px;
+}
+.bp-copy-blk,.bp-copy-clr{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+}
+.bp-copy-blk{opacity:calc(1 - var(--clr)); pointer-events:none}
+.bp-copy-clr{opacity:var(--clr); pointer-events:none}
+.bp-copy-main{
+  margin:0; font-size:clamp(15px,1.6vw,19px); line-height:1.75; font-weight:500; color:var(--ink);
+}
+.bp-scroll-hint{
+  margin-top:20px; font-size:10px; letter-spacing:.16em; color:var(--muted);
+}
+.bp-circles{display:flex; justify-content:center; gap:clamp(20px,4vw,42px); margin-bottom:16px}
+.bp-c{display:flex; flex-direction:column; align-items:center; gap:8px}
+.bp-c .ball{
+  width:clamp(34px,4vw,44px); height:clamp(34px,4vw,44px); border-radius:999px;
+  border:1px solid rgba(18,19,23,.45); display:block;
+}
+.bp-c b{font-size:clamp(12px,1.3vw,14px); font-weight:500; letter-spacing:.02em}
+.bp-copy-sub{
+  margin:0; font-size:13.5px; line-height:1.7; color:rgba(18,19,23,.76);
+}
 .bp-hero{padding:clamp(28px,5vw,56px) 0 clamp(28px,4vw,44px); border-bottom:1px solid var(--line)}
 .bp-kicker{font-size:11px; letter-spacing:.18em; color:var(--muted); margin:0 0 12px}
 .bp-title{

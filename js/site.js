@@ -466,8 +466,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796644684" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796644684" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796644821" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796644821" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -873,12 +873,25 @@
     if (navBrand) navBrand.classList.toggle('is-on', mode === 'brand');
     if (navShop) navShop.classList.toggle('is-on', mode === 'shop');
   }
+  const bpLogoStage = document.getElementById('bpLogoStage');
+  function updateBrandStage() {
+    if (!bpLogoStage || !document.body.classList.contains('is-brand')) return;
+    const r = bpLogoStage.getBoundingClientRect();
+    const span = Math.max(1, bpLogoStage.offsetHeight - window.innerHeight * 0.72);
+    const p = Math.min(1, Math.max(0, (-r.top + 80) / span));
+    // Smoothstep transition between black logo and hologram brand color
+    const t = p <= 0.15 ? 0 : p >= 0.78 ? 1 : (p - 0.15) / 0.63;
+    const smooth = t * t * (3 - 2 * t);
+    bpLogoStage.style.setProperty('--clr', smooth.toFixed(3));
+  }
+  window.addEventListener('scroll', updateBrandStage, { passive: true });
   function openBrand() {
     if (document.body.classList.contains('shop')) backToBoxes();
     document.body.classList.add('is-brand');
     if (brandPage) brandPage.hidden = false;
     syncNav('brand');
     window.scrollTo({ top: 0, behavior: 'auto' });
+    updateBrandStage();
   }
   function closeBrand() {
     document.body.classList.remove('is-brand');
