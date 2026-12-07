@@ -3123,11 +3123,11 @@ html.mf-embed #mfBoxHit{
     api.setProgress(0);
     sealedMark(0);
     ready = true;
-    setTimeout(function () { post({ type: 'ready', t: core.get() }); }, 60);
+    post({ type: 'ready', t: core.get() });
     window.addEventListener('resize', function () { sealedMark(core.get()); });
   }
-  if (document.readyState === 'complete') setTimeout(boot, 40);
-  else window.addEventListener('load', function () { setTimeout(boot, 40); });
+  if (document.readyState !== 'loading') boot();
+  else document.addEventListener('DOMContentLoaded', boot);
 })();
 </script>
 <!-- ===== SHELL WE embed:end ===== -->
