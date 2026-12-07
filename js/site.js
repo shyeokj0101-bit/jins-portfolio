@@ -493,8 +493,8 @@
     if (marqueeBar) marqueeBar.style.transition = 'none';
     const bars = $$('.scard-bar');
     bars.forEach((b) => { b.style.transition = 'none'; });
-    const wrap = $('.shop-wrap');
-    if (wrap) wrap.style.transition = 'none';
+    const wraps = $$('.shop-wrap');
+    wraps.forEach((w) => { w.style.transition = 'none'; });
     const actCard = cardOf(returnId);
     const sEls = actCard ? [actCard.querySelector('.stage'), actCard.querySelector('.stage-frame'), actCard.querySelector('.stage-iframe')].filter(Boolean) : [];
     sEls.forEach((el) => { el.style.transition = 'none'; el.style.animation = 'none'; });
@@ -525,7 +525,7 @@
       snap();
       if (marqueeBar) marqueeBar.style.transition = '';
       bars.forEach((b) => { b.style.transition = ''; });
-      if (wrap) wrap.style.transition = '';
+      wraps.forEach((w) => { w.style.transition = ''; });
       sEls.forEach((el) => { el.style.transition = ''; el.style.animation = ''; });
       rootEl.style.scrollSnapType = prevSnap;
       rootEl.style.scrollBehavior = prevBehavior;
