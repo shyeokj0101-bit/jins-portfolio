@@ -1283,6 +1283,7 @@ body.is-brand #brandPage{display:block}
 .bp-pin:hover{transform:translateY(-2px); background:#000; border-color:#5ff4b3}
 .bp-pin .pin-idx{display:block; font-size:9px; letter-spacing:.14em; color:#5ff4b3; margin-bottom:2px}
 .bp-pin strong{display:block; font-family:var(--sans); font-size:12px; font-weight:700; white-space:nowrap}
+.bp-mob-num{display:none}
 @media (max-width:760px){
   .bp-dieline-compass{
     grid-template-columns:1fr 1fr;
@@ -1295,6 +1296,18 @@ body.is-brand #brandPage{display:block}
   .bp-slot,.bp-pin{width:100%}
   .bp-pin{padding:8px 10px}
   .bp-pin strong{font-size:10.5px; white-space:normal}
+  .bp-mob-num{
+    display:inline-flex; align-items:center; justify-content:center;
+    position:absolute; width:auto; padding:3px 7px;
+    font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.08em;
+    color:#5ff4b3; background:rgba(18,19,23,.90);
+    border:1px solid rgba(95,244,179,.55);
+    transform:translate(-50%,-50%);
+  }
+  .bp-mob-num.is-w-top{left:50%; top:11%}
+  .bp-mob-num.is-w-left{left:14%; top:50%}
+  .bp-mob-num.is-w-right{left:86%; top:50%}
+  .bp-mob-num.is-w-bot{left:50%; top:89%}
 }
 
 /* black background wing detail view */
