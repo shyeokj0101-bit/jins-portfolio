@@ -1067,6 +1067,14 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .35s ease}
 @keyframes scard-rebound{0%{transform:translateY(14px) scale(.94)}62%{transform:translateY(-4px) scale(1.01)}100%{transform:translateY(0) scale(.99)}}
 .scard.is-active .stage-frame{animation:scard-rebound .58s cubic-bezier(.22,1.28,.36,1) both}
 body.shop .scard.is-active .stage-frame{animation:none}
+@media (max-width:919px){
+  html{scroll-behavior:auto}
+  .scard{min-height:0}
+  .scard.is-active .stage-frame{animation:none; transform:none}
+  .stage-bg{will-change:auto}
+  .open-prompt .t{-webkit-backdrop-filter:none; backdrop-filter:none; animation:none; background:rgba(16,17,21,.72)}
+  .top-chrome{-webkit-backdrop-filter:none; backdrop-filter:none}
+}
 
 
 /* ---------- styling lookbook (B&W editorial grid at bottom of shop panel) ---------- */
