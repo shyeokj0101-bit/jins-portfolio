@@ -1038,7 +1038,7 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
   body.shop .stage-frame{inset:0}
 }
 
-@keyframes scard-rebound{0%{transform:translateY(14px) scale(.968)}62%{transform:translateY(-4px) scale(1.012)}100%{transform:translateY(0) scale(1)}}
+@keyframes scard-rebound{0%{transform:translateY(14px) scale(.70)}62%{transform:translateY(-4px) scale(.755)}100%{transform:translateY(0) scale(.74)}}
 .scard.is-active .stage-frame{animation:scard-rebound .58s cubic-bezier(.22,1.28,.36,1) both}
 body.shop .scard.is-active .stage-frame{animation:none}
 
