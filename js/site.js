@@ -466,8 +466,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796646045" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796646045" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796646094" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796646094" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -927,10 +927,10 @@
     {
       id: 'bottom',
       pos: '02 / 04 · BOTTOM FLAP',
-      kw: 'FLAT-PACK ASSEMBLY · 손끝 조립',
+      kw: 'TRADITIONAL NAJEON · 전통 나전',
       img: 'assets/img/wing-art-bottom.png',
-      title: '손끝으로 끼우는 조립의 시작',
-      desc: '접착제 없이 슬롯을 맞추는 손의 움직임을 선화로 담았습니다. 윗날개와 맞물려 플랫팩 상자를 단단하게 여닫는 사다리꼴 구조입니다.',
+      title: '전통 나전',
+      desc: '전통 방식 그대로 나전을 깎아 낸 뒤 종이 위에 얹어, 접착제 없이 손끝으로 끼워 맞추며 나전의 빛을 직접 완성하는 조립 경험을 담았습니다.',
     },
     {
       id: 'top',
@@ -943,9 +943,9 @@
     {
       id: 'right',
       pos: '04 / 04 · RIGHT WING',
-      kw: 'GIFT · INTERIOR · PROPOSAL',
+      kw: 'PURPOSE · GIFT · INTERIOR · PROPOSAL',
       img: 'assets/img/wing-art-right.png',
-      title: 'Gift · Interior · Proposal',
+      title: 'PURPOSE · Gift · Interior · Proposal',
       desc: 'Gift — 시들지 않는 꽃과 자개 빛으로 오래 기억되는 선물 / Interior — 물 주기나 관리 없이 책상·선반에 두는 조형 오브제 / Proposal — 마음을 건네는 특별한 날 진심을 오래 간직하는 프로포즈 용도로 제안합니다.',
     },
   ];
