@@ -1271,20 +1271,20 @@ body.is-brand #brandPage{display:block}
   50%{border-color:rgba(95,244,179,.85); box-shadow:0 6px 20px rgba(95,244,179,.16)}
 }
 .bp-slot{display:flex; flex-direction:column; align-items:center; gap:5px}
+@keyframes clickBreath{
+  0%,100%{transform:scale(1); opacity:.68}
+  50%{transform:scale(1.42); opacity:1}
+}
 .pin-out{
   font-size:9px; font-weight:700; letter-spacing:.16em;
-  color:var(--ink); opacity:.72; line-height:1;
+  color:var(--ink); opacity:.82; line-height:1;
   display:inline-block; transform-origin:center bottom;
-  transition:transform .9s cubic-bezier(.22,.68,.28,1), opacity .75s ease;
+  animation:clickBreath 1.8s ease-in-out infinite;
 }
-.bp-slot.is-seen .pin-out{
-  transform:scale(1.42); opacity:1;
-  transition:transform .55s cubic-bezier(.22,.68,.28,1) 0s, opacity .45s ease 0s;
-}
+.bp-slot.is-seen .pin-out,
 .bp-slot:hover .pin-out,
 .bp-slot.is-near .pin-out{
-  transform:scale(1.42); opacity:1;
-  transition:transform .45s cubic-bezier(.22,.68,.28,1) 0s, opacity .35s ease 0s;
+  animation:clickBreath 1.8s ease-in-out infinite;
 }
 .bp-pin{animation:bpPulse 2.8s ease-in-out infinite}
 .bp-dieline-stage{
