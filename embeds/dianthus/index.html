@@ -1941,6 +1941,23 @@ function drawFlower(view, s, dpr, p) {
 
   ctx.setTransform(...view);
   const w1 = 1.5 * dpr / s, w2 = 1.2 * dpr / s;
+  /* the eight 윗날개(술) all meet over the cup and throw one shadow on it */
+  (function () {
+    const C = prjW([0, -1.4, 0]);
+    const A = prjW([16, -1.4, 0]), B = prjW([0, -1.4, 16]);
+    const rx = Math.max(4, Math.hypot(A[0] - C[0], A[1] - C[1]));
+    const ry = Math.max(3, Math.abs(B[1] - C[1]) * .96 + 2);
+    ctx.save();
+    ctx.translate(C[0], C[1]);
+    ctx.scale(1, Math.max(.26, ry / rx));
+    const g = ctx.createRadialGradient(0, 0, rx * .16, 0, 0, rx);
+    g.addColorStop(0, "rgba(7,8,12," + (.34 * alpha) + ")");
+    g.addColorStop(.60, "rgba(7,8,12," + (.20 * alpha) + ")");
+    g.addColorStop(1, "rgba(7,8,12,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, rx, 0, 6.2831853); ctx.fill();
+    ctx.restore();
+  })();
   for (const it of order) {
     const n = it.dv;
     const face = [], back = [];
