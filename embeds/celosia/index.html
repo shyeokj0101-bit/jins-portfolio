@@ -2703,6 +2703,7 @@ html.mf-embed #foldCanvas{
       core.tab('fold');
       tweening = false;
       core.set(0);
+      spinYaw = 0;
       sealedMark(0);
       orbZero();
       try { if (typeof drawFold === 'function') { needSize = true; drawFold(); } } catch (_) {}
@@ -2901,6 +2902,7 @@ html.mf-embed #foldCanvas{
     if (ORB.raf) { cancelAnimationFrame(ORB.raf); ORB.raf = 0; }
     ORB.vy = ORB.vp = 0;
     var rest = core.get() < .02 ? HOME : 0;
+    if (core.get() < .02) spinYaw = 0;
     ORB.yaw = ORB.ty = rest; ORB.pitch = ORB.tp = (rest === HOME ? HOME_PITCH : 0);
     ORB.flower = false; ORB.rate = 16;
     FLW.pitch = FLW_PITCH0;

@@ -450,8 +450,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796624751" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796624751" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796639006" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796639006" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -496,8 +496,10 @@
     const wraps = $$('.stage-stack');
     wraps.forEach((w) => { w.style.transition = 'none'; });
     const actCard = cardOf(returnId);
-    const sEls = actCard ? [actCard.querySelector('.stage'), actCard.querySelector('.stage-frame'), actCard.querySelector('.stage-iframe')].filter(Boolean) : [];
+    const sf = actCard ? actCard.querySelector('.stage-frame') : null;
+    const sEls = actCard ? [actCard.querySelector('.stage'), actCard.querySelector('.stage-iframe')].filter(Boolean) : [];
     sEls.forEach((el) => { el.style.transition = 'none'; el.style.animation = 'none'; });
+    if (sf) { sf.style.transition = 'none'; sf.style.animation = 'none'; sf.style.opacity = '0'; }
 
     clearTimeout(closingT);
     document.body.classList.remove('is-closing', 'is-unboxing', 'shop', 'is-back-blur');
@@ -530,6 +532,16 @@
       rootEl.style.scrollSnapType = prevSnap;
       rootEl.style.scrollBehavior = prevBehavior;
     }, 120);
+    if (sf) {
+      setTimeout(() => {
+        if (document.body.classList.contains('shop')) { sf.style.transition = ''; sf.style.opacity = ''; return; }
+        sf.style.transition = 'opacity .24s ease';
+        sf.style.opacity = '1';
+        setTimeout(() => {
+          if (!document.body.classList.contains('shop')) { sf.style.transition = ''; sf.style.animation = ''; sf.style.opacity = ''; }
+        }, 260);
+      }, 150);
+    }
   }
 
   async function openShop(id, { instant = false } = {}) {
