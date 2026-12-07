@@ -242,7 +242,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 /* ==========================================================================
    hero stage
    ========================================================================== */
-.stage-sec{position:relative; background:var(--dark); color:var(--cream)}
+.stage-sec{position:relative; background:#282b32; color:var(--cream)}
 .stage{
   position:relative; height:clamp(440px,76vh,760px);
   overflow:hidden; isolation:isolate;
@@ -254,7 +254,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   transform:scale(1.02); filter:grayscale(1) contrast(1.12);
   pointer-events:none;
 }
-.stage-bg.on{opacity:.52}
+.stage-bg.on{opacity:.44}
 .stage::after{display:none}
 .stage-frame{
   position:absolute; inset:0; z-index:2;
