@@ -255,6 +255,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   pointer-events:none;
 }
 .stage-bg.on{opacity:.44}
+@media (min-width:920px){.scard[data-p="morning-glory"] .stage-bg{background-position:center 18%}}
 .stage::after{display:none}
 .stage-frame{
   position:absolute; inset:0; z-index:2;
