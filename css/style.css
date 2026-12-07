@@ -1068,9 +1068,10 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .35s ease}
 .scard.is-active .stage-frame{animation:scard-rebound .58s cubic-bezier(.22,1.28,.36,1) both}
 body.shop .scard.is-active .stage-frame{animation:none}
 @media (max-width:919px){
-  html{scroll-behavior:auto}
+  html{scroll-behavior:auto; scroll-snap-type:y proximity}
   .scard{min-height:0}
   .scard.is-active .stage-frame{animation:none; transform:none}
+  .stage-iframe:not(.on){visibility:hidden}
   .stage-bg{will-change:auto}
   .open-prompt .t{-webkit-backdrop-filter:none; backdrop-filter:none; animation:none; background:rgba(16,17,21,.72)}
   .top-chrome{-webkit-backdrop-filter:none; backdrop-filter:none}
