@@ -1310,7 +1310,7 @@ body.is-brand #brandPage{display:block}
 }
 .bp-pin{animation:bpPulse 2.8s ease-in-out infinite}
 .bp-dieline-stage{
-  background:#e9e6dc; border:1px solid var(--line);
+  background:transparent; border:0;
   padding:clamp(10px,2vw,22px); display:flex; justify-content:center;
 }
 .bp-dieline-compass{
