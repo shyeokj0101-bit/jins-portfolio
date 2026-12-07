@@ -55,7 +55,7 @@
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--stick,92px) + var(--mqh,96px)); scroll-snap-type:y mandatory}
-html:has(body.shop){scroll-snap-type:none}
+html:has(body.shop),html:has(body.is-brand){scroll-snap-type:none; scroll-behavior:auto}
 body.shop .scard{scroll-snap-align:none; scroll-snap-stop:normal}
 html,body{margin:0;padding:0}
 body{
@@ -795,8 +795,10 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .co-form{border-right:0; border-bottom:1px solid var(--line)}
 }
 @media (max-width:860px){
-  .nav{display:none}
-  .cart-btn{margin-left:auto}
+  .brand-line{display:none}
+  .nav{display:flex; gap:8px; margin-left:auto}
+  .nav a,.nav button{font-size:9.5px; letter-spacing:.08em; padding:4px 2px; white-space:nowrap}
+  .cart-btn{margin-left:8px; font-size:9.5px; padding:7px 9px}
   .grid-3{grid-template-columns:1fr; gap:16px}
   .card{flex-direction:row; align-items:stretch}
   .card-media{width:42%; aspect-ratio:auto; border-bottom:0; border-right:1px solid var(--line)}
@@ -819,7 +821,7 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .brand{font-size:16px; letter-spacing:.13em}
   .brand{gap:8px}
   .brand-mark{height:20px}
-  .brand-line{display:block; font-size:7.5px; line-height:1.25; letter-spacing:.03em; padding-left:8px}
+  .brand-line{display:none}
   .brandline{grid-template-columns:1fr; gap:8px}
   .wordmark-row{height:26px}
   .strip{font-size:9px; letter-spacing:.06em; padding:6px 14px}
@@ -972,7 +974,7 @@ body.shop .product,
 body.shop #craft,
 body.shop #care,
 body.shop .site-foot,
-body.shop .nav{display:none}
+body.shop .nav{display:flex}
 body.shop .cart-btn{margin-left:auto}
 
 /* the purchase panel */
@@ -1075,6 +1077,87 @@ body.shop .scard.is-active .stage-frame{animation:none}
   .stage-bg{will-change:auto}
   .open-prompt .t{-webkit-backdrop-filter:none; backdrop-filter:none; animation:none; background:rgba(16,17,21,.72)}
   .top-chrome{-webkit-backdrop-filter:none; backdrop-filter:none}
+}
+
+/* ---------- brand page ---------- */
+.nav a.is-on,.nav button.is-on{opacity:1; text-decoration:underline; text-underline-offset:5px}
+body.is-brand .showcase{display:none}
+body.is-brand .marquee-bar{max-height:0; opacity:0; border-color:transparent; pointer-events:none}
+body.is-brand #brandPage{display:block}
+.brand-page{
+  background:var(--paper); color:var(--ink);
+  min-height:calc(100vh - 110px);
+  padding:clamp(24px,4vw,52px) var(--pad) clamp(56px,7vw,96px);
+}
+.bp-in{max-width:1120px; margin:0 auto}
+.bp-top{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding-bottom:20px; border-bottom:1px solid var(--line);
+}
+.bp-tag{font-size:10.5px; letter-spacing:.14em; color:var(--muted)}
+.bp-hero{padding:clamp(28px,5vw,56px) 0 clamp(28px,4vw,44px); border-bottom:1px solid var(--line)}
+.bp-kicker{font-size:11px; letter-spacing:.18em; color:var(--muted); margin:0 0 12px}
+.bp-title{
+  font-family:var(--sans); font-weight:800;
+  font-size:clamp(28px,4.4vw,52px); line-height:1.18; letter-spacing:-.025em;
+  margin:0 0 18px;
+}
+.bp-lead{
+  max-width:680px; margin:0; font-size:clamp(14.5px,1.2vw,16.5px);
+  line-height:1.8; color:rgba(18,19,23,.82);
+}
+.bp-section{padding:clamp(28px,4vw,48px) 0; border-bottom:1px solid var(--line)}
+.bp-split{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,48px)}
+.bp-block h2,.bp-h2{font-family:var(--sans); font-weight:700; font-size:clamp(18px,1.8vw,22px); margin:0 0 10px}
+.bp-block p{margin:0; font-size:14px; line-height:1.78; color:rgba(18,19,23,.78)}
+.bp-logo-box{
+  background:var(--cream); border:1px solid var(--line);
+  padding:24px 20px; margin:0 0 16px; display:flex; align-items:center; justify-content:flex-start;
+}
+.bp-logo-box img{height:34px; width:auto}
+.bp-swatches{display:flex; flex-wrap:wrap; gap:12px 16px; margin:0 0 16px}
+.bp-sw{display:flex; flex-direction:column; gap:4px; min-width:74px}
+.bp-sw .dot{width:42px; height:42px; border-radius:2px; display:block}
+.bp-sw b{font-size:10px; letter-spacing:.08em}
+.bp-sw small{font-size:11px; color:var(--muted)}
+.bp-sec-hd{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:20px}
+.bp-spec{font-size:10px; letter-spacing:.12em; color:var(--muted)}
+.bp-dieline-hero{
+  background:#e9e6dc; border:1px solid var(--line); padding:clamp(14px,2.4vw,28px);
+  margin-bottom:24px; display:flex; justify-content:center;
+}
+.bp-dieline-hero img{max-height:540px; width:auto; max-width:100%; object-fit:contain}
+.bp-wings{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px}
+.bp-wing{border:1px solid var(--line); background:var(--cream); padding:14px; display:flex; flex-direction:column; gap:8px}
+.bp-wing-img{
+  background:#e9e6dc; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center;
+  overflow:hidden; padding:8px; margin-bottom:4px;
+}
+.bp-wing-img img{width:100%; height:100%; object-fit:contain}
+.bp-wing h3{font-family:var(--sans); font-weight:700; font-size:15px; margin:0}
+.bp-wing p{margin:0; font-size:12.5px; line-height:1.68; color:rgba(18,19,23,.76)}
+.bp-num{display:block; font-size:10px; letter-spacing:.15em; color:var(--muted); margin-bottom:6px}
+.bp-look{padding:clamp(26px,4vw,44px) 0 12px}
+.bp-look-hd{
+  display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+  font-size:10.5px; letter-spacing:.14em; color:var(--muted); margin-bottom:14px;
+}
+.bp-cta{padding-top:26px; display:flex; justify-content:flex-start}
+.bp-shop-btn{
+  appearance:none; background:var(--ink); color:var(--paper);
+  border:1px solid var(--ink); padding:13px 22px;
+  font-family:var(--mono); font-size:11px; letter-spacing:.16em; cursor:pointer;
+  transition:opacity .18s ease;
+}
+.bp-shop-btn:hover{opacity:.84}
+@media (max-width:980px){
+  .bp-wings{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .bp-split{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .bp-wings{grid-template-columns:1fr}
 }
 
 

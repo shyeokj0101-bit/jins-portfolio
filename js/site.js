@@ -466,8 +466,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796644143" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796644143" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796644440" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796644440" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -864,6 +864,57 @@
     }, { threshold: 0.04 });
     cards.forEach((c) => sio.observe(c));
   }
+
+  /* ---------------------------------------------------------------- brand page */
+  const brandPage = $('#brandPage');
+  const navBrand = $('#navBrand');
+  const navShop = $('#navShop');
+  function syncNav(mode) {
+    if (navBrand) navBrand.classList.toggle('is-on', mode === 'brand');
+    if (navShop) navShop.classList.toggle('is-on', mode === 'shop');
+  }
+  function openBrand() {
+    if (document.body.classList.contains('shop')) backToBoxes();
+    document.body.classList.add('is-brand');
+    if (brandPage) brandPage.hidden = false;
+    syncNav('brand');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  function closeBrand() {
+    document.body.classList.remove('is-brand');
+    if (brandPage) brandPage.hidden = true;
+    syncNav('shop');
+  }
+  syncNav('shop');
+  if (navBrand) navBrand.addEventListener('click', (e) => { e.preventDefault(); openBrand(); });
+  if (navShop) navShop.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeBrand();
+    if (document.body.classList.contains('shop')) backToBoxes();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  });
+  const brandBack = $('#brandBack');
+  if (brandBack) brandBack.addEventListener('click', () => { closeBrand(); window.scrollTo({ top: 0, behavior: 'auto' }); });
+  const brandToShop = $('#brandToShop');
+  if (brandToShop) brandToShop.addEventListener('click', () => { closeBrand(); window.scrollTo({ top: 0, behavior: 'auto' }); });
+  const brandLogo = document.querySelector('.brand > a');
+  if (brandLogo) brandLogo.addEventListener('click', (e) => {
+    if (document.body.classList.contains('is-brand') || document.body.classList.contains('shop')) {
+      e.preventDefault();
+      closeBrand();
+      if (document.body.classList.contains('shop')) backToBoxes();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  });
+  if (brandPage) {
+    brandPage.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-look]');
+      if (!btn) return;
+      const lm = $('#lookModal'), lmi = $('#lookModalImg');
+      if (lm && lmi) { lmi.src = btn.dataset.look; lm.classList.add('on'); lm.setAttribute('aria-hidden', 'false'); }
+    });
+  }
+  if (location.hash === '#brand') openBrand();
 
   renderCart();
 })();
