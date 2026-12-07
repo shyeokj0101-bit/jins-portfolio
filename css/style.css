@@ -1349,30 +1349,30 @@ body.is-brand #brandPage{display:block}
 .bp-flap.is-top{
   clip-path:inset(0 27.59% 73.99% 27.46%);
   transform-origin:50% 26.01%;
-  transform:rotateX(calc((1 - var(--ot)) * -112deg));
-  filter:brightness(calc(.52 + .48 * var(--ot)));
-  z-index:2;
+  transform:rotateX(calc((1 - var(--ot)) * -175deg));
+  filter:brightness(calc(.55 + .45 * var(--ot)));
+  z-index:3;
 }
 .bp-flap.is-left{
   clip-path:inset(26.01% 72.54% 25.88% 0);
   transform-origin:27.46% 50%;
-  transform:rotateY(calc((1 - var(--olr)) * 112deg));
-  filter:brightness(calc(.52 + .48 * var(--olr)));
+  transform:rotateY(calc((1 - var(--olr)) * 175deg));
+  filter:brightness(calc(.55 + .45 * var(--olr)));
   z-index:2;
 }
 .bp-flap.is-right{
   clip-path:inset(26.01% 0 25.88% 72.41%);
   transform-origin:72.41% 50%;
-  transform:rotateY(calc((1 - var(--olr)) * -112deg));
-  filter:brightness(calc(.52 + .48 * var(--olr)));
+  transform:rotateY(calc((1 - var(--olr)) * -175deg));
+  filter:brightness(calc(.55 + .45 * var(--olr)));
   z-index:2;
 }
 .bp-flap.is-bot{
   clip-path:inset(74.12% 27.59% 0 27.46%);
   transform-origin:50% 74.12%;
-  transform:rotateX(calc((1 - var(--ob)) * 112deg));
-  filter:brightness(calc(.52 + .48 * var(--ob)));
-  z-index:2;
+  transform:rotateX(calc((1 - var(--ob)) * 175deg));
+  filter:brightness(calc(.55 + .45 * var(--ob)));
+  z-index:3;
 }
 .bp-mob-num.is-w-top{opacity:var(--ot)}
 .bp-mob-num.is-w-left,.bp-mob-num.is-w-right{opacity:var(--olr)}
