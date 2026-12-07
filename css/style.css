@@ -244,7 +244,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 /* ==========================================================================
    hero stage
    ========================================================================== */
-.stage-sec{position:relative; background:#282b32; color:var(--cream)}
+.stage-sec{position:relative; background:#17181d; color:var(--cream)}
 .stage{
   position:relative; height:clamp(440px,76vh,760px);
   overflow:hidden; isolation:isolate;
@@ -253,10 +253,10 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 .stage-bg{
   position:absolute; inset:0; z-index:0; background-size:cover; background-position:center center;
   opacity:0; transition:opacity 1.0s cubic-bezier(.4,0,.2,1);
-  transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94); will-change:transform; filter:contrast(1.08);
+  transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94); will-change:transform; filter:contrast(1.16) brightness(1.06);
   pointer-events:none;
 }
-.stage-bg.on{opacity:.44}
+.stage-bg.on{opacity:.64}
 body.is-unboxing .stage-bg.on{opacity:.10; transition:opacity .85s cubic-bezier(.4,0,.2,1)}
 @media (min-width:920px){
   .stage-bg{background-size:0 0; background-repeat:no-repeat; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1, 1.04)}
@@ -915,8 +915,8 @@ body.shop .marquee-bar{max-height:0; opacity:0; border-color:transparent; pointe
 body.shop .scard-bar{max-height:0; opacity:0; padding-top:0; padding-bottom:0; border-color:transparent}
 /* the purchase page stands the black flower against a softer charcoal, and
    holds the line art back, so the flower and the plate read clearly */
-body.shop .stage{background:#282b32}
-body.shop .stage-bg.on{opacity:.44}
+body.shop .stage{background:#17181d}
+body.shop .stage-bg.on{opacity:.64}
 body.is-unboxing .stage-bg.on{opacity:.10; transition:opacity .85s cubic-bezier(.4,0,.2,1)}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
