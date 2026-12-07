@@ -1918,6 +1918,7 @@ function drawFlower(view, s, dpr, p) {
     ctx.closePath();
     ctx.fillStyle = it.fill; ctx.fill();
     ctx.strokeStyle = it.fill; ctx.lineWidth = w2; ctx.stroke();
+    if (Math.abs(it.nC[2]) < .16) { ctx.lineWidth = Math.max(w2, 1.2 * s); ctx.stroke(); }
     /* 3) the 자개 inlay, clipped by the same planes as its own petal and to the
           fragment it is glued to, so no rib can ever slice it or let a white
           hairline slip past the rim while the flower turns */
