@@ -1241,6 +1241,11 @@ body.is-brand #brandPage{display:block}
 .bp-copy-sub{
   margin:0; font-size:13.5px; line-height:1.7; color:rgba(18,19,23,.76);
 }
+@media (min-width:861px){
+  .bp-copy-sub{
+    font-family:var(--sans); font-size:clamp(15px,1.6vw,19px); line-height:1.75; font-weight:500; color:var(--ink);
+  }
+}
 .bp-hero{padding:clamp(28px,5vw,56px) 0 clamp(28px,4vw,44px); border-bottom:1px solid var(--line)}
 .bp-kicker{font-size:11px; letter-spacing:.18em; color:var(--muted); margin:0 0 12px}
 .bp-title{
