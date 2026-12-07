@@ -466,8 +466,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796647083" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796647083" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796647393" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796647393" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -924,7 +924,7 @@
       id: 'left',
       pos: '01 / 04 · LEFT WING',
       kw: 'NAJEON FOR YOUNG LONG · 나전 복원 · 접근성',
-      img: 'assets/img/wing-art-left.png?v=1796647083',
+      img: 'assets/img/wing-art-left.png?v=1796647393',
       title: '일상 속 나전의 현대적 복원',
       desc: '우리 일상에서 점차 멀어진 전통 나전(자개) 공예를 누구나 부담 없이 만날 수 있도록 복원했습니다. najeon for young long이라는 슬로건 아래, 복잡한 제작·유통 공정을 가벼운 플랫팩 키트로 단순화해 합리적인 가격과 쉬운 접근성을 함께 열었습니다.',
     },
@@ -932,7 +932,7 @@
       id: 'bottom',
       pos: '02 / 04 · BOTTOM FLAP',
       kw: 'TRADITIONAL NAJEON · 전통 나전',
-      img: 'assets/img/wing-art-bottom.png?v=1796647083',
+      img: 'assets/img/wing-art-bottom.png?v=1796647393',
       title: '전통 나전',
       desc: '전통 방식 그대로 나전을 깎아 낸 뒤 종이 위에 얹어, 접착제 없이 손끝으로 끼워 맞추며 나전의 빛을 직접 완성하는 조립 경험을 담았습니다.',
     },
@@ -940,16 +940,16 @@
       id: 'top',
       pos: '03 / 04 · TOP FLAP',
       kw: 'SHIN SAIMDANG · CHOECHUNGDO · 신사임당 초충도',
-      img: 'assets/img/wing-art-top.png?v=1796647083',
+      img: 'assets/img/wing-art-top.png?v=1796647393',
       title: '신사임당의 초충도에서 받은 영감',
       desc: '조선 중기 신사임당의 초충도(草蟲圖)가 지닌 담백한 구도와 생명력에서 영감을 받아 디자인했습니다. 여백 속에서 조용히 피어나는 풀과 꽃, 곤충의 정갈한 시선을 현대적인 선화로 재해석했습니다.',
     },
     {
       id: 'right',
       pos: '04 / 04 · RIGHT WING',
-      kw: 'PURPOSE · GIFT · INTERIOR · PROPOSAL',
-      img: 'assets/img/wing-art-right.png?v=1796647083',
-      title: 'PURPOSE · Gift · Interior · Proposal',
+      kw: 'PURPOSE',
+      img: 'assets/img/wing-art-right.png?v=1796647393',
+      title: 'Gift · Interior · Proposal',
       desc: 'Gift — 시들지 않는 꽃과 자개 빛으로 오래 기억되는 선물 / Interior — 물 주기나 관리 없이 책상·선반에 두는 조형 오브제 / Proposal — 마음을 건네는 특별한 날 진심을 오래 간직하는 프로포즈 용도로 제안합니다.',
     },
   ];
