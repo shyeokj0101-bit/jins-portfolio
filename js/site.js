@@ -309,6 +309,7 @@
     if (m) m.setProgress(t);
   }
   function playForward() {
+    document.body.classList.add('is-unboxing');
     const m = mf();
     if (m) m.playForward();
   }
@@ -466,7 +467,7 @@
     shopId = id;
     renderShop(id);
     clearTimeout(closingT);
-    document.body.classList.remove('is-closing');
+    document.body.classList.remove('is-closing', 'is-unboxing');
     document.body.classList.add('shop');
     panel.setAttribute('aria-hidden', 'false');
     showPrompt(false);
@@ -482,6 +483,7 @@
     if (!document.body.classList.contains('shop')) return;
     /* keep the panel mounted while its column folds away and the box closes */
     document.body.classList.add('is-closing');
+    document.body.classList.remove('is-unboxing');
     document.body.classList.remove('shop');
     clearTimeout(closingT);
     closingT = setTimeout(() => document.body.classList.remove('is-closing'), 720);
