@@ -1706,7 +1706,7 @@ let stageW = 0, stageH = 0, needSize = true, rafId = 0;
 function sizeCanvas() {
   const r = stageF.getBoundingClientRect();
   if (!r.width || !r.height) return false;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   stageW = r.width; stageH = r.height; needSize = false;
@@ -1731,7 +1731,7 @@ function ppmForCanvas() {
    ============================================================ */
 const PAPER_MM = 68;                           /* one repeat covers 68 × 68 mm */
 const PAPER = (() => {
-  const N = 768, c = document.createElement("canvas");
+  const N = 512, c = document.createElement("canvas");
   c.width = c.height = N;
   const g = c.getContext("2d");
   let seed = 20261207;
@@ -1771,9 +1771,15 @@ const PAPER = (() => {
     const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
     g.strokeStyle = "rgba(" + tone + "," + tone + "," + tone + "," + a + ")";
     g.lineWidth = w;
+    /* a strand that runs off the edge is stamped again on the far side; only
+       the few that actually cross the seam pay for the second stroke */
     for (let ox = -N; ox <= N; ox += N) {
       for (let oy = -N; oy <= N; oy += N) {
-        g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + dx, y + oy + dy); g.stroke();
+        const x0 = x + ox, y0 = y + oy;
+        if (!ox && !oy) { /* the original always goes down */ }
+        else if (!(Math.min(x0, x0 + dx) < 0 || Math.max(x0, x0 + dx) > N ||
+                   Math.min(y0, y0 + dy) < 0 || Math.max(y0, y0 + dy) > N)) continue;
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + dx, y0 + dy); g.stroke();
       }
     }
   };
