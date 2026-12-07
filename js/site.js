@@ -466,8 +466,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796646229" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796646229" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796646305" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796646305" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -899,20 +899,24 @@
     bpLogoStage.style.setProperty('--clr', smooth.toFixed(3));
   }
   window.addEventListener('scroll', updateBrandStage, { passive: true });
-  function openBrand() {
+  function openBrand({ keepHash = false } = {}) {
     if (document.body.classList.contains('shop')) backToBoxes();
     brandColorStopped = false;
     brandStopLockUntil = 0;
     document.body.classList.add('is-brand');
     if (brandPage) brandPage.hidden = false;
     syncNav('brand');
+    if (!keepHash && location.hash !== '#brand') history.replaceState(null, '', '#brand');
     window.scrollTo({ top: 0, behavior: 'auto' });
     updateBrandStage();
   }
-  function closeBrand() {
+  function closeBrand({ keepHash = false } = {}) {
     document.body.classList.remove('is-brand');
     if (brandPage) brandPage.hidden = true;
     syncNav('shop');
+    if (!keepHash && (location.hash === '#brand' || location.hash.startsWith('#wing-'))) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
   }
   /* ── Marine Flower 4-wing black detail modal ── */
   const WINGS = [
@@ -920,7 +924,7 @@
       id: 'left',
       pos: '01 / 04 · LEFT WING',
       kw: 'NAJEON FOR YOUNG LONG · 나전 복원 · 접근성',
-      img: 'assets/img/wing-art-left.png?v=1796646229',
+      img: 'assets/img/wing-art-left.png?v=1796646305',
       title: '일상 속 나전의 현대적 복원',
       desc: '우리 일상에서 점차 멀어진 전통 나전(자개) 공예를 누구나 부담 없이 만날 수 있도록 복원했습니다. najeon for young long이라는 슬로건 아래, 복잡한 제작·유통 공정을 가벼운 플랫팩 키트로 단순화해 합리적인 가격과 쉬운 접근성을 함께 열었습니다.',
     },
@@ -970,6 +974,7 @@
     wingKw.textContent = w.kw;
     wingTitle.textContent = w.title;
     wingDesc.textContent = w.desc;
+    if (location.hash !== '#wing-' + w.id) history.replaceState(null, '', '#wing-' + w.id);
   }
   function openWing(id) {
     const idx = Math.max(0, WINGS.findIndex((w) => w.id === id));
@@ -982,6 +987,7 @@
   function closeWing() {
     document.body.classList.remove('is-wing');
     if (wingModal) wingModal.hidden = true;
+    if (document.body.classList.contains('is-brand')) history.replaceState(null, '', '#brand');
     window.scrollTo({ top: savedBrandScrollY, behavior: 'auto' });
   }
   document.querySelectorAll('.bp-pin').forEach((btn) => {
@@ -1021,7 +1027,24 @@
       if (lm && lmi) { lmi.src = btn.dataset.look; lm.classList.add('on'); lm.setAttribute('aria-hidden', 'false'); }
     });
   }
-  if (location.hash === '#brand') openBrand();
+  function restoreRouteFromHash() {
+    const h = location.hash || '';
+    if (h === '#brand') {
+      openBrand({ keepHash: true });
+    } else if (h.startsWith('#wing-')) {
+      openBrand({ keepHash: true });
+      openWing(h.slice(6));
+    } else if (h.startsWith('#shop-')) {
+      const id = h.slice(6);
+      if (PRODUCTS[id]) {
+        closeWing();
+        closeBrand({ keepHash: true });
+        openShop(id, { instant: true });
+      }
+    }
+  }
+  restoreRouteFromHash();
+  window.addEventListener('hashchange', restoreRouteFromHash);
 
   renderCart();
 })();
