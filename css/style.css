@@ -1045,13 +1045,19 @@ body.shop .scard.is-active .stage-frame{animation:none}
 
 /* ---------- styling lookbook (B&W editorial grid at bottom of shop panel) ---------- */
 .shop-lookbook{margin-top:26px}
-.look-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
-@media (min-width:920px){.look-grid{grid-template-columns:repeat(3,1fr); gap:10px}}
+.look-grid{
+  display:flex; flex-wrap:nowrap; gap:10px;
+  overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none; padding-bottom:4px;
+}
+.look-grid::-webkit-scrollbar{display:none}
 .look-item{
   appearance:none; padding:0; margin:0; border:1px solid var(--line);
   background:var(--paper); cursor:zoom-in; overflow:hidden; display:block;
-  aspect-ratio:3/4;
+  flex:0 0 46%; aspect-ratio:3/4; scroll-snap-align:start;
 }
+@media (min-width:920px){.look-item{flex:0 0 32%}}
 .look-item img{
   width:100%; height:100%; object-fit:cover; display:block;
   transition:transform .45s cubic-bezier(.22,.68,.28,1);
