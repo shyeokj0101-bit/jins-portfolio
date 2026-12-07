@@ -2583,6 +2583,15 @@ html.mf-embed body::after{
     getProgress: function () { return core.get(); },
     isOpen: function () { return core.get() >= 0.999; },
     isPlaying: function () { return tweening; },
+    resetHome: function () {
+      core.stop();
+      core.tab('fold');
+      tweening = false;
+      core.set(0);
+      sealedMark(0);
+      orbZero();
+      post({ type: 'progress', t: 0, instant: true });
+    },
 
     setProgress: function (t, opts) {
       tweening = false;

@@ -470,8 +470,10 @@
     const hint = hintOf(current);
     if (hint) hint.textContent = '[ drag · click to open ]';
     paintStage(current);
-    closing = true;
-    playReverse();
+    closing = false;
+    const m = mf();
+    if (m && m.resetHome) m.resetHome();
+    else setProgress(0);
     /* land on the plate that belongs to the flower we came back with */
     requestAnimationFrame(() => scrollToCard(STEPS.indexOf(current), false));
   }
@@ -767,8 +769,12 @@
         const id = en.target.dataset.p;
         const m = mfOf(id);
         if (!m) return;
-        if (en.isIntersecting && id === current) m.resume?.();
-        else m.pause?.();
+        if (en.isIntersecting && id === current) {
+          m.resume?.();
+        } else {
+          m.pause?.();
+          if (!document.body.classList.contains('shop') && !closing) m.resetHome?.();
+        }
       });
     }, { threshold: 0.04 });
     cards.forEach((c) => sio.observe(c));
