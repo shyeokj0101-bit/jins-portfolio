@@ -335,6 +335,9 @@
   }
 
   function onProgress(t) {
+    if (!closing && !shopId && t >= 0.56) {
+      enterShop(current, { push: true });
+    }
     const top = hintOf(current);
     if (!shopId && top) {
       if (t > 0.02) showPrompt(false);
@@ -347,7 +350,7 @@
   function onDone(d) {
     if (d.dir === 'forward' && d.t >= 0.999) {
       closing = false;
-      enterShop(current, { push: true });
+      if (!shopId) enterShop(current, { push: true });
     } else if (d.t <= 0.001) {
       closing = false;
       const top = hintOf(current);
