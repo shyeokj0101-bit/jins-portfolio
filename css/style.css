@@ -1088,6 +1088,7 @@ body.shop .scard.is-active .stage-frame{animation:none}
   transition:transform .45s cubic-bezier(.22,.68,.28,1);
 }
 .look-item:hover img{transform:scale(1.03)}
+.look-note{margin:10px 0 0; font-size:11.5px; color:var(--muted); line-height:1.5}
 .look-modal{
   position:fixed; inset:0; z-index:200; background:rgba(16,17,21,.88);
   display:flex; align-items:center; justify-content:center; padding:24px;
