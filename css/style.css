@@ -1049,6 +1049,8 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .35s ease}
 .addon-opt .mono{font-size:10.5px; letter-spacing:.08em; opacity:.78; white-space:nowrap}
 .addon-opt.is-on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
 .addon-opt.is-on .mono{opacity:.92}
+.shop-addon-qty{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)}
+.shop-addon-qty[hidden]{display:none}
 .shop-buy{margin-top:30px; padding-top:20px; border-top:1px solid var(--line-2)}
 .shop-qty{display:flex; align-items:center; gap:16px}
 .shop-qty .mono{color:var(--muted)}
