@@ -921,8 +921,9 @@ body.shop .marquee-bar{max-height:0; opacity:0; border-color:transparent; pointe
 body.shop .scard-bar{max-height:0; opacity:0; padding-top:0; padding-bottom:0; border-color:transparent}
 /* the purchase page stands the black flower against a softer charcoal, and
    holds the line art back, so the flower and the plate read clearly */
-body.shop .stage{background:#1c1e24}
-body.shop .stage-bg.on{opacity:.26}
+body.shop .stage{background:#1e2027}
+body.shop .stage-bg.on{opacity:.17}
+body.shop .stage-frame{filter:drop-shadow(0 14px 28px rgba(0,0,0,.55))}
 body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(.4,0,.2,1)}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
