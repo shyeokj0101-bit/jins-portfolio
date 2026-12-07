@@ -1089,6 +1089,7 @@ body.shop .scard.is-active .stage-frame{animation:none}
 /* ---------- brand page ---------- */
 .nav a.is-on,.nav button.is-on{opacity:1; text-decoration:underline; text-underline-offset:5px}
 body.is-brand .showcase{display:none}
+body.is-brand .top-chrome{border-bottom:0}
 body.is-brand .marquee-bar{max-height:0; opacity:0; border-color:transparent; pointer-events:none}
 body.is-brand #brandPage{display:block}
 .brand-page{
