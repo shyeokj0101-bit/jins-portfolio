@@ -1035,9 +1035,7 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
   .open-prompt .s{display:none}
   .shop-kv{grid-template-columns:1fr}
   body.shop .stage{height:68vh; min-height:450px}
-  body.shop .stage-art{padding:52px 6px 4px}
-  body.shop .stage-art img{width:min(calc(100% - 64px), 22vh, 185px); padding:5px}
-  body.shop .stage-frame{inset:47% 0 0 0}
+  body.shop .stage-frame{inset:0}
 }
 
 @keyframes scard-rebound{0%{transform:translateY(14px) scale(.968)}62%{transform:translateY(-4px) scale(1.012)}100%{transform:translateY(0) scale(1)}}
