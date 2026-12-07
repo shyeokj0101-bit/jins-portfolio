@@ -1557,48 +1557,12 @@ function drawFlower(view, s, dpr, p) {
      while the turntable turns). So the boards are cut along their true 3-D
      intersections and every fragment is painted strictly back-to-front for the
      camera: no rank, no threshold, nothing to pop at any yaw or pitch. */
-  const EPS = 5e-4;        /* units (0.05 mm) — the plane offset treated as zero */
-  const CUT_EPS = 5e-3;
+  const EPS = 5e-3;        /* mm — the plane offset treated as zero */
+  const SEAM = .2;         /* mm — the hair two neighbouring fragments overlap */
 
-  function bspClip(poly, n, d, eps) {
-    const m = poly.length, sd = new Array(m);
-    let nf = 0, nb = 0;
-    for (let i = 0; i < m; i++) {
-      const q = poly[i];
-      const v = n[0] * q[0] + n[1] * q[1] + n[2] * q[2] - d;
-      sd[i] = v;
-      if (v > eps) nf++;
-      else if (v < -eps) nb++;
-    }
-    if (!nb) return [poly, null];
-    if (!nf) return [null, poly];
-    const F = [], B = [];
-    for (let i = 0; i < m; i++) {
-      const j = (i + 1) % m, si = sd[i], sj = sd[j];
-      if (si >= -eps) F.push(poly[i]);
-      if (si <= eps) B.push(poly[i]);
-      if ((si > eps && sj < -eps) || (si < -eps && sj > eps)) {
-        const t = si / (si - sj), a = poly[i], b = poly[j];
-        const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-        F.push(q); B.push(q.slice());
-      }
-    }
-    return [F.length >= 3 ? F : null, B.length >= 3 ? B : null];
-  }
-
-  function splitItem(it, poly, n, d, side) {
+  function cutItem(it, n, d) {
     const c = Object.assign({}, it);
-    c.poly = poly;
     c.cuts = it.cuts.concat([{ n: n, d: d }]);
-    if (it.decor) {
-      const out = [];
-      for (let i = 0; i < it.decor.length; i++) {
-        const parts = bspClip(it.decor[i], n, d, 1e-3);
-        const part = side > 0 ? parts[0] : parts[1];
-        if (part && part.length >= 3) out.push(part);
-      }
-      c.decor = out.length ? out : null;
-    }
     return c;
   }
 
@@ -1606,9 +1570,9 @@ function drawFlower(view, s, dpr, p) {
     function build(arr, depth) {
       if (!arr.length) return null;
       if (depth > 40) return { leaf: arr.slice() };
-      /* the first board of the list picks the splitting plane: the petals are
-         pushed in before the ribs, so a petal plane is used above a rib plane
-         and whatever sits on a petal is ordered against that petal itself */
+      /* the first board of the list picks the splitting plane: the vertical
+         plates come before the petals, so a wing's own plane separates the
+         petal threaded onto it */
       let seed = arr[0];
       for (let i = 1; i < arr.length; i++) if (arr[i].prio < seed.prio) seed = arr[i];
       const n = seed.plane.n, d = seed.plane.d;
@@ -1629,9 +1593,8 @@ function drawFlower(view, s, dpr, p) {
         else if (!hasB) node.F.push(it);
         else if (!hasF) node.B.push(it);
         else {
-          const parts = bspClip(poly, n, d, eps);
-          if (parts[0]) node.F.push(splitItem(it, parts[0], n, d, 1));
-          if (parts[1]) node.B.push(splitItem(it, parts[1], n, d, -1));
+          node.F.push(cutItem(it, n, d));
+          node.B.push(cutItem(it, [-n[0], -n[1], -n[2]], -d));
         }
       }
       node.front = build(node.F, depth + 1);
@@ -1657,17 +1620,6 @@ function drawFlower(view, s, dpr, p) {
       for (let i = 0; i < node.cop.length; i++) out.push(node.cop[i]);
       bspWalk(node.back, cam, out);
     }
-  }
-
-  /* a BSP cut runs through the middle of a board: it is never an inked rim */
-  function isCutEdge(it, k) {
-    const m = it.poly.length, a = it.poly[k], b = it.poly[(k + 1) % m];
-    for (let i = 0; i < it.cuts.length; i++) {
-      const pl = it.cuts[i], n = pl.n, d = pl.d;
-      if (Math.abs(n[0] * a[0] + n[1] * a[1] + n[2] * a[2] - d) < CUT_EPS &&
-          Math.abs(n[0] * b[0] + n[1] * b[1] + n[2] * b[2] - d) < CUT_EPS) return true;
-    }
-    return false;
   }
 
   const firstItems = [], bodyItems = [];
@@ -1718,7 +1670,11 @@ function drawFlower(view, s, dpr, p) {
         dv: dv,
         decor: showInlay ? [pl.inlay.map(place)] : null,
         useF: useF,
-        prio: piece.group === "petals" ? 0 : 1,
+        /* the vertical plates pick the splitting planes first: a petal is
+           threaded onto a wing, so the wing's own plane must be what separates
+           the petal's two halves — the plate then lies between them and shows
+           only through the slit it went through */
+        prio: piece.group === "petals" ? 1 : 0,
         gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
@@ -1738,6 +1694,29 @@ function drawFlower(view, s, dpr, p) {
 
   ctx.setTransform(...view);
   const w2 = 1.2 * dpr / s;
+  /* the half-space {p : n·p >= d} as a big projected quad, pulled back by SEAM
+     so the fragment in front laps over its neighbour and no seam shows */
+  const clipHalf = (n, d) => {
+    const c = [n[0] * (d - SEAM), n[1] * (d - SEAM), n[2] * (d - SEAM)];
+    const aux = Math.abs(n[0]) < .9 ? [1, 0, 0] : [0, 1, 0];
+    let e1 = [n[1] * aux[2] - n[2] * aux[1], n[2] * aux[0] - n[0] * aux[2], n[0] * aux[1] - n[1] * aux[0]];
+    const l1 = Math.hypot(e1[0], e1[1], e1[2]) || 1;
+    e1 = [e1[0] / l1, e1[1] / l1, e1[2] / l1];
+    const e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+    const R = 320;   /* mm: wide enough for the whole flower, and every corner
+                        stays far from the eye so no depth clamp bends the quad */
+    const q = [
+      [c[0] + (e1[0] + e2[0]) * R, c[1] + (e1[1] + e2[1]) * R, c[2] + (e1[2] + e2[2]) * R],
+      [c[0] + (e1[0] - e2[0]) * R, c[1] + (e1[1] - e2[1]) * R, c[2] + (e1[2] - e2[2]) * R],
+      [c[0] - (e1[0] + e2[0]) * R, c[1] - (e1[1] + e2[1]) * R, c[2] - (e1[2] + e2[2]) * R],
+      [c[0] - (e1[0] - e2[0]) * R, c[1] - (e1[1] - e2[1]) * R, c[2] - (e1[2] - e2[2]) * R]
+    ].map(prjW);
+    ctx.beginPath();
+    ctx.moveTo(q[0][0], q[0][1]);
+    for (let k = 1; k < 4; k++) ctx.lineTo(q[k][0], q[k][1]);
+    ctx.closePath();
+    ctx.clip();
+  };
   for (const it of order) {
     const n = it.dv, m = it.poly.length;
     const face = [], back = [];
@@ -1762,6 +1741,12 @@ function drawFlower(view, s, dpr, p) {
     }
     const alen = Math.hypot(ax, ay, az) || 1;
     const nx = ax / alen, ny = ay / alen, nz = az / alen;
+    ctx.save();
+    /* the fragment is the plate itself under the clip of every BSP plane it was
+       sorted by: the petal's cloud keeps its true outline with the slit, so a
+       wing is seen through the slit it was threaded through — never a cut-up
+       polygon with the slit painted shut */
+    for (let i = 0; i < it.cuts.length; i++) clipHalf(it.cuts[i].n, it.cuts[i].d);
     /* 1) board thickness — the rim band, only along edges the board has (a
           BSP cut runs through the middle of the plate and is never inked) and
           only where that band actually faces the camera */
@@ -1769,7 +1754,6 @@ function drawFlower(view, s, dpr, p) {
     let band = false;
     for (let k = 0; k < m; k++) {
       const j = (k + 1) % m, a0 = it.poly[k], b0 = it.poly[j];
-      if (isCutEdge(it, k)) continue;
       const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2];
       const mx = ey * nz - ez * ny, my = ez * nx - ex * nz, mz = ex * ny - ey * nx;
       const vx = camPos[0] - a0[0], vy = camPos[1] - a0[1], vz = camPos[2] - a0[2];
@@ -1822,6 +1806,7 @@ function drawFlower(view, s, dpr, p) {
       }
       ctx.restore();
     }
+    ctx.restore();
   }
   ctx.setTransform(...view);
 }
