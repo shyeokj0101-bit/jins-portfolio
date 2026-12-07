@@ -50,7 +50,7 @@
 
   --pad:clamp(16px,4.4vw,56px);
   --max:1440px;
-  --head:58px;
+  --head:74px;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -112,7 +112,7 @@ a{color:inherit; text-decoration:none}
 .brand{
   display:flex; align-items:center; gap:12px; white-space:nowrap;
 }
-.brand-mark{height:30px; width:auto; display:block}
+.brand-mark{height:40px; width:auto; display:block}
 .brand-line{
   font-size:9px; line-height:1.35; letter-spacing:.08em; color:var(--muted);
   padding-left:12px; border-left:1px solid var(--line);
@@ -805,11 +805,11 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   .stage-note{flex-direction:column; align-items:flex-start; gap:4px}
 }
 @media (max-width:600px){
-  :root{--head:52px}
+  :root{--head:64px}
   body{font-size:14.5px}
   .brand{font-size:16px; letter-spacing:.13em}
   .brand{gap:8px}
-  .brand-mark{height:25px}
+  .brand-mark{height:31px}
   .brand-line{display:block; font-size:7.5px; line-height:1.25; letter-spacing:.03em; padding-left:8px}
   .brandline{grid-template-columns:1fr; gap:8px}
   .wordmark-row{height:26px}
