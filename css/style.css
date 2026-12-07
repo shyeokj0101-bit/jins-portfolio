@@ -255,12 +255,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   pointer-events:none;
 }
 .stage-bg.on{opacity:.52}
-.stage::after{
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
-  background:
-    radial-gradient(120% 80% at 50% 18%, rgba(255,255,255,.05) 0%, rgba(16,17,21,0) 55%),
-    linear-gradient(180deg, rgba(16,17,21,.55) 0%, rgba(16,17,21,0) 26%, rgba(16,17,21,0) 62%, rgba(16,17,21,.7) 100%);
-}
+.stage::after{display:none}
 .stage-frame{
   position:absolute; inset:0; z-index:2;
   opacity:0;

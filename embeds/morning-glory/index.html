@@ -1729,9 +1729,9 @@ function ppmForCanvas() {
    re-modulates it by a couple of percent, which is exactly what uncoated
    black card does: still black, with a tooth that raking light picks out.
    ============================================================ */
-const PAPER_MM = 34;                           /* one repeat covers 34 × 34 mm */
+const PAPER_MM = 68;                           /* one repeat covers 68 × 68 mm */
 const PAPER = (() => {
-  const N = 384, c = document.createElement("canvas");
+  const N = 768, c = document.createElement("canvas");
   c.width = c.height = N;
   const g = c.getContext("2d");
   let seed = 20261207;
@@ -1755,12 +1755,11 @@ const PAPER = (() => {
   for (let y = 0; y < N; y++) {
     for (let x = 0; x < N; x++) {
       const u = x / N, v = y / N;
-      /* the coarse octave is kept quiet: it is the one the eye would catch
-         repeating across the 300 mm panel, so the tooth is carried by the
-         three finer octaves and by the fibres instead */
-      const m = vnoise(u * 4, v * 4, 4) * .18 + vnoise(u * 11, v * 11, 11) * .30 +
-                vnoise(u * 29, v * 29, 29) * .31 + vnoise(u * 61, v * 61, 61) * .21;
-      const val = 128 + (m - .5) * 52 + (rnd() - .5) * 13;
+      /* four octaves of tooth: the 8 mm one is what the eye actually reads as
+         paper at arm's length on a phone, the finer ones carry it up close */
+      const m = vnoise(u * 8, v * 8, 8) * .32 + vnoise(u * 22, v * 22, 22) * .30 +
+                vnoise(u * 58, v * 58, 58) * .22 + vnoise(u * 122, v * 122, 122) * .16;
+      const val = 128 + (m - .5) * 46 + (rnd() - .5) * 11;
       const i = (y * N + x) * 4;
       d[i] = d[i + 1] = d[i + 2] = val; d[i + 3] = 255;
     }
@@ -1778,10 +1777,10 @@ const PAPER = (() => {
       }
     }
   };
-  for (let i = 0; i < 680; i++) {
+  for (let i = 0; i < 2600; i++) {
     /* most strands run along the grain or across it — a woven linen tooth */
     const ang = (rnd() < .62 ? 0 : Math.PI / 2) + (rnd() - .5) * 1.05;
-    fibre(rnd() * N, rnd() * N, 2 + rnd() * 11, ang, rnd() < .72 ? 228 : 32, .05 + rnd() * .09, .7 + rnd() * .9);
+    fibre(rnd() * N, rnd() * N, 3 + rnd() * 22, ang, rnd() < .72 ? 228 : 32, .05 + rnd() * .09, .8 + rnd() * 1.1);
   }
   return c;
 })();
@@ -2054,8 +2053,10 @@ function drawFold() {
   const bare = foldT >= .999 && (spinOn || spinYaw > .0002);
   if (!bare) {
     const pkgA = pkgFade(foldT), boardA = boardFade(foldT);
-    /* the closed box casts a soft contact shadow on the stage */
-    if (pkgA > .004 && out.t >= .985) drawBoxShadow(out.bbox, pkgA);
+    /* the closed box casts a soft contact shadow on the stage — the sprite is
+       axis-aligned, so it only rides along while the box is nearly square-on */
+    const flatness = smooth(clamp01((Math.abs(camV[2]) - .87) / .09));
+    if (pkgA > .004 && out.t >= .985 && flatness > .004) drawBoxShadow(out.bbox, pkgA * flatness);
     for (const it of out.items) {
       if (it.amb) continue;                                   /* the studio light goes on last */
       if (it.board) { drawBoard(it, view, boardA); continue; }
