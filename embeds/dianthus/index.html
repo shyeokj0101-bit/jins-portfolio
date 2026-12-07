@@ -1385,7 +1385,7 @@ const FLOWER_PIECES = (() => {
   /* ---- 1 stem + 3 cross Y-ribs (they stand at 0 / 45 / 90 / 135°) -----
      the seat comes together in order: stem and the three Y-ribs lock first,
      then the eight petals slide home into the wing-tip pockets ---------- */
-  const C_STEM = [30, 31, 38], C_RIB = [32, 33, 40], C_EDGE = [36, 37, 44];
+  const C_STEM = [88, 91, 104], C_RIB = [84, 87, 100], C_EDGE = [36, 37, 44];
   const stem = makePiece("stem", e => [0, -0.16 * Math.pow(cl(e), 1.55), 0]);
   stem.basis = { e1: [0, 1, 0], n: [0, 0, 1] };
   planePlate(stem, 0, STEM_BODY, STEM_DROP, C_STEM, C_EDGE);
