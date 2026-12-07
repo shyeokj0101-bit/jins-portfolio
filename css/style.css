@@ -948,6 +948,10 @@ body.shop .stage-art img{
   padding:clamp(5px,0.9vh,10px); box-sizing:border-box; object-fit:contain;
   box-shadow:0 12px 30px rgba(0,0,0,.32);
 }
+body.shop .scard[data-p="celosia"] .stage-art img{
+  padding:clamp(5px,0.9vh,10px) 0 0 clamp(5px,0.9vh,10px);
+  object-position:right bottom;
+}
 /* the stem runs off the bottom of the frame: let it dissolve into the plate */
 body.shop .stage::after{
   background:
