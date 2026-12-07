@@ -259,10 +259,10 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 .stage-bg{
   position:absolute; inset:0; z-index:0; background-size:cover; background-position:center center;
   opacity:0; transition:opacity 1.0s cubic-bezier(.4,0,.2,1);
-  transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94); will-change:transform; filter:saturate(.68) contrast(1.02) brightness(.90);
+  transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94); will-change:transform; filter:saturate(.76) contrast(1.04) brightness(.93);
   pointer-events:none;
 }
-.stage-bg.on{opacity:.26}
+.stage-bg.on{opacity:.30}
 body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(.4,0,.2,1)}
 @media (min-width:920px){
   .stage-bg{background-size:0 0; background-repeat:no-repeat; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1, 1.04)}
@@ -931,7 +931,7 @@ body.shop .scard-bar{max-height:0; opacity:0; padding-top:0; padding-bottom:0; b
 /* the purchase page stands the black flower against a softer charcoal, and
    holds the line art back, so the flower and the plate read clearly */
 body.shop .stage{background:#16181e}
-body.shop .stage-bg.on{opacity:.17}
+body.shop .stage-bg.on{opacity:.21}
 body.shop .stage-frame{filter:brightness(1.08) contrast(1.04) drop-shadow(0 16px 30px rgba(0,0,0,.72))}
 body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(.4,0,.2,1)}
 /* the turntable keeps the upper half (the flower rides a little higher so the
