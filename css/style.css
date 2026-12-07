@@ -256,7 +256,7 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 }
 .stage-bg.on{opacity:.44}
 @media (min-width:920px){.stage-bg{background-size:50% auto; background-repeat:repeat; background-position:center center; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1, .94)}}
-@media (max-width:919px){.stage-bg{background-size:50% auto; background-repeat:repeat; background-position:center center; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1, .94)}}
+@media (max-width:919px){.stage-bg{background-size:cover; background-repeat:no-repeat; background-position:center 62%; transform:translate3d(0, var(--bg-y, 0px), 0) scale(1.12, .94)}}
 .stage::after{display:none}
 .stage-frame{
   position:absolute; inset:0; z-index:2;
