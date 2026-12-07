@@ -466,8 +466,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796645565" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796645565" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796645648" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796645648" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -874,12 +874,26 @@
     if (navShop) navShop.classList.toggle('is-on', mode === 'shop');
   }
   const bpLogoStage = document.getElementById('bpLogoStage');
+  let brandColorStopped = false;
+  let brandStopLockUntil = 0;
   function updateBrandStage() {
     if (!bpLogoStage || !document.body.classList.contains('is-brand')) return;
+    const stageTop = bpLogoStage.offsetTop;
+    const stopY = stageTop + bpLogoStage.offsetHeight * 0.48;
+    const y = window.scrollY;
+    if (y < stageTop + 40) brandColorStopped = false;
+    const now = performance.now();
+    if (now < brandStopLockUntil && y > stopY) {
+      window.scrollTo(0, stopY);
+    } else if (!brandColorStopped && y >= stopY - 4) {
+      brandColorStopped = true;
+      brandStopLockUntil = now + 380;
+      window.scrollTo(0, stopY);
+    }
     const r = bpLogoStage.getBoundingClientRect();
-    const span = Math.max(1, bpLogoStage.offsetHeight * 0.5);
-    const p = Math.min(1, Math.max(0, (-r.top + 80) / span));
-    // Smoothstep transition reaching 1.0 right at the 50% color-snap stop
+    const span = Math.max(1, bpLogoStage.offsetHeight * 0.48);
+    const p = Math.min(1, Math.max(0, -r.top / span));
+    // Smoothstep transition reaching 1.0 right at the color-snap stop
     const t = p <= 0.12 ? 0 : p >= 0.88 ? 1 : (p - 0.12) / 0.76;
     const smooth = t * t * (3 - 2 * t);
     bpLogoStage.style.setProperty('--clr', smooth.toFixed(3));
@@ -887,6 +901,8 @@
   window.addEventListener('scroll', updateBrandStage, { passive: true });
   function openBrand() {
     if (document.body.classList.contains('shop')) backToBoxes();
+    brandColorStopped = false;
+    brandStopLockUntil = 0;
     document.body.classList.add('is-brand');
     if (brandPage) brandPage.hidden = false;
     syncNav('brand');
