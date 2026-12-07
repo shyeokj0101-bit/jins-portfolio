@@ -1642,7 +1642,7 @@ function drawFlower(view, s, dpr, p) {
       let depth = 0;
       for (const q of face) depth += q[2];
       items.push({
-        depth: depth / face.length + (pl.depthBias || 0), F: pF, B: pB, face,
+        depth: depth / face.length + (pl.depthBias ? (sP > .52 ? 1.5 : pl.depthBias) : 0), F: pF, B: pB, face,
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.edge, Math.max(.55, shade * .9), a),
         inlay: (!useF && pl.inlay) ? pl.inlay.map(q => prjW(place(q))) : null,
