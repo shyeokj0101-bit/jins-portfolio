@@ -1268,10 +1268,14 @@ body.is-brand #brandPage{display:block}
   display:inline-block; transform-origin:center bottom;
   transition:transform .9s cubic-bezier(.22,.68,.28,1), opacity .75s ease;
 }
-.bp-slot:hover .pin-out,
-.bp-slot.is-near .pin-out,
 .bp-slot.is-seen .pin-out{
   transform:scale(1.42); opacity:1;
+  transition:transform .9s cubic-bezier(.22,.68,.28,1) 2s, opacity .75s ease 2s;
+}
+.bp-slot:hover .pin-out,
+.bp-slot.is-near .pin-out{
+  transform:scale(1.42); opacity:1;
+  transition:transform .45s cubic-bezier(.22,.68,.28,1) 0s, opacity .35s ease 0s;
 }
 .bp-pin{animation:bpPulse 2.8s ease-in-out infinite}
 .bp-dieline-stage{
