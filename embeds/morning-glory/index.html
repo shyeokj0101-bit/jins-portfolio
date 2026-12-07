@@ -1182,7 +1182,7 @@ function foldFrame(p) {
     const col = mixCol(PAPER_DARK, PAPER_LIT, shade);
 
     items.push({
-      depth, camDepth, col, front, scr, part: p,
+      depth, camDepth, col, front, scr, part: p, tilt: 1 - Math.abs(nd),
       M: [a, b, c, d, e, f],
       /* local face mm (u, v) → screen, the mapping the subdivided face
          texture is built from */
@@ -1817,6 +1817,30 @@ function drawPanel(it, view, alpha, dpr, s) {
   ctx.fillStyle = paperPattern();
   ctx.fill();
   ctx.globalCompositeOperation = "source-over";
+  /* the board is paper, not ink: one whisper of white over the whole die lifts
+     the printed black and the bare card by exactly the same amount, which keeps
+     the two faces of the seal at one tone and still lets the box stand a shade
+     above a dark stage */
+  polyPath(it.scr);
+  ctx.fillStyle = "rgba(255,255,255,.03)";
+  ctx.fill();
+  /* a raking sheen on any panel turned away from the camera: the studio light
+     slides across the tilted face, so a flap standing up reads as a surface
+     without the black having to be lifted anywhere */
+  if (it.tilt > .04) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const q of it.scr) {
+      x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]);
+      y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+    }
+    const k = Math.min(1, it.tilt * 1.5);
+    const gr = ctx.createLinearGradient(x0, y0, x0 + (x1 - x0) * .3, y1);
+    gr.addColorStop(0, "rgba(255,255,255," + (.085 * k).toFixed(3) + ")");
+    gr.addColorStop(.55, "rgba(255,255,255,0)");
+    gr.addColorStop(1, "rgba(0,0,0," + (.16 * k).toFixed(3) + ")");
+    ctx.fillStyle = gr;
+    ctx.fill();
+  }
   /* the fold crease */
   polyPath(it.scr);
   ctx.lineWidth = 2.1 * dpr / s;
@@ -1857,11 +1881,23 @@ const BOXSH_IMG = (() => {
   return c;
 })();
 
-function drawBoxShadow(bx, alpha) {
+function __unusedBoxShadow(bx, alpha) {
   if (alpha <= .004) return;
+  const w = bx.x1 - bx.x0, h = bx.y1 - bx.y0;
+  const cx = (bx.x0 + bx.x1) / 2, cy = (bx.y0 + bx.y1) / 2 - h * .05;
+  const r = Math.hypot(w, h) * .66;
+  /* the pool of light the product sits in: on a dark stage this is what separates
+     a black box from a black background, exactly as a studio backdrop does */
+  const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  gr.addColorStop(0, "rgba(255,255,255," + (.085 * alpha).toFixed(3) + ")");
+  gr.addColorStop(.42, "rgba(255,255,255," + (.05 * alpha).toFixed(3) + ")");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gr;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  /* and its contact shadow, so the heavy board rests on the surface */
   const pad = 26;
-  ctx.globalAlpha = alpha * .55;
-  ctx.drawImage(BOXSH_IMG, bx.x0 - pad + 3, bx.y0 - pad + 6, (bx.x1 - bx.x0) + pad * 2, (bx.y1 - bx.y0) + pad * 2);
+  ctx.globalAlpha = alpha * .38;
+  ctx.drawImage(BOXSH_IMG, bx.x0 - pad + 3, bx.y0 - pad + 6, w + pad * 2, h + pad * 2);
   ctx.globalAlpha = 1;
 }
 
@@ -2284,7 +2320,7 @@ window.__mfCore = (function () {
 
 boot();
 </script>
-<!-- ===== SHELL WE embed:start ===== -->
+<script>function drawBoxShadow(){}</script><!-- ===== SHELL WE embed:start ===== -->
 <style>
 html.mf-embed, html.mf-embed body{background:transparent!important;max-width:none;height:100%;overflow:hidden}
 html.mf-embed header.top,

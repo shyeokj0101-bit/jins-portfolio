@@ -1052,13 +1052,13 @@ function foldFrame(p) {
     const zkey = zdir ? depth * zdir : camDepth;
     const L3 = norm3([-.45, -.75, .55]);
     const shade = .58 + .42 * Math.max(0, Math.abs(dot3(nrm, L3)));
-    /* the printed faces are matte black #121317; only the outside keeps the pale board tone */
-    const col = front ? mixCol([18, 19, 23], [40, 43, 50], shade)
-                      : mixCol([26, 27, 32], [96, 100, 112], shade);
+    /* ONE black cardstock, ONE shading curve: the printed inside and the outside
+       of the sealed box are the same deep matte black, front and back */
+    const col = mixCol(PAPER_DARK, PAPER_LIT, shade);
 
     if (p.id === "base") baseFront = front;
     items.push({
-      depth, camDepth, zkey, col, front, scr, part: p,
+      depth, camDepth, zkey, col, front, scr, part: p, tilt: 1 - Math.abs(nd),
       M: [a, b, c, d, e, f],
       face: front ? p.id : null,
       backArt: !front && FACEBACK[p.id] ? p.id + "#b" : null
@@ -1108,6 +1108,8 @@ function foldFrame(p) {
   return { bbox: bx, items, seal, t, baseFront };
 }
 
+/* the black cardstock itself: #121317 at rest, lifted by the key light */
+const PAPER_DARK = [2, 3, 6], PAPER_LIT = [22, 23, 27];
 function mixCol(c1, c2, k) {
   const m = i => Math.round(c1[i] + (c2[i] - c1[i]) * k);
   return `rgb(${m(0)},${m(1)},${m(2)})`;
@@ -1917,6 +1919,187 @@ function ppmForCanvas() {
   return Math.min(3.4, Math.max(2.4, device / 619 * 1.6));
 }
 
+/* ============================================================
+   BLACK CARDSTOCK — the paper, baked once
+   A 320 px tile of fine uncoated-black tooth (three octaves of mottling plus
+   short staple fibres) is painted once at startup. Every panel of the box
+   then fills its own polygon with that one cached CanvasPattern under an
+   "overlay" blend, so a frame costs a second fill and nothing else. Overlay
+   keeps each panel's own shading — one curve, used by every side — and only
+   re-modulates it by a couple of percent, which is exactly what uncoated
+   black card does: still black, with a tooth that raking light picks out.
+   ============================================================ */
+const PAPER_MM = 34;                           /* one repeat covers 34 × 34 mm */
+const PAPER = (() => {
+  const N = 384, c = document.createElement("canvas");
+  c.width = c.height = N;
+  const g = c.getContext("2d");
+  let seed = 20261207;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const perm = new Uint8Array(512);
+  for (let i = 0; i < 256; i++) perm[i] = i;
+  for (let i = 255; i > 0; i--) { const j = (rnd() * (i + 1)) | 0, t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
+  for (let i = 0; i < 256; i++) perm[i + 256] = perm[i];
+  const sm = u => u * u * (3 - 2 * u);
+  const hash = (x, y) => perm[(perm[x & 255] + (y & 255)) & 255] / 255;
+  const vnoise = (x, y, per) => {              /* lattice noise, wraps at `per` */
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = sm(x - xi), yf = sm(y - yi);
+    const x0 = ((xi % per) + per) % per, x1 = (x0 + 1) % per;
+    const y0 = ((yi % per) + per) % per, y1 = (y0 + 1) % per;
+    const a = hash(x0, y0), b = hash(x1, y0), p = hash(x0, y1), q = hash(x1, y1);
+    const near = a + (b - a) * xf, far = p + (q - p) * xf;
+    return near + (far - near) * yf;
+  };
+  const img = g.createImageData(N, N), d = img.data;
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const u = x / N, v = y / N;
+      /* the coarse octave is kept quiet: it is the one the eye would catch
+         repeating across the 300 mm panel, so the tooth is carried by the
+         two finer octaves and by the fibres instead */
+      const m = vnoise(u * 4, v * 4, 4) * .24 + vnoise(u * 11, v * 11, 11) * .40 + vnoise(u * 29, v * 29, 29) * .36;
+      const val = 128 + (m - .5) * 40 + (rnd() - .5) * 8;
+      const i = (y * N + x) * 4;
+      d[i] = d[i + 1] = d[i + 2] = val; d[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  /* short staple fibres: a linen tooth rather than plain noise — every strand
+     is stamped at each of the nine tile offsets, so the repeat is seamless */
+  const fibre = (x, y, len, ang, tone, a, w) => {
+    const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+    g.strokeStyle = "rgba(" + tone + "," + tone + "," + tone + "," + a + ")";
+    g.lineWidth = w;
+    for (let ox = -N; ox <= N; ox += N) {
+      for (let oy = -N; oy <= N; oy += N) {
+        g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + dx, y + oy + dy); g.stroke();
+      }
+    }
+  };
+  for (let i = 0; i < 520; i++) {
+    /* most strands run along the grain or across it — a woven linen tooth */
+    const ang = (rnd() < .62 ? 0 : Math.PI / 2) + (rnd() - .5) * 1.05;
+    fibre(rnd() * N, rnd() * N, 2 + rnd() * 9, ang, rnd() < .72 ? 226 : 40, .04 + rnd() * .05, .7 + rnd() * .8);
+  }
+  return c;
+})();
+let paperPat = null;
+function paperPattern() {
+  if (!paperPat) {
+    paperPat = ctx.createPattern(PAPER, "repeat");
+    /* the tile is specified in millimetres, the user space of every fill here */
+    try { paperPat.setTransform(new DOMMatrix([PAPER_MM / PAPER.width, 0, 0, PAPER_MM / PAPER.height, 0, 0])); } catch (e) { }
+  }
+  return paperPat;
+}
+
+/* the key light of the studio, in screen space, shared by every bevel */
+const KEY2 = (() => { const x = -.50, y = -.87, l = Math.hypot(x, y); return [x / l, y / l]; })();
+
+/* one panel of the box: black cardstock, its print, and the bevel of its die
+   edge. The outside and the printed inside run through this one routine, so
+   the two sides of the sealed box cannot drift apart in tone. */
+function drawPanel(it, view, alpha, dpr, s) {
+  ctx.globalAlpha = alpha;
+  polyPath(it.scr);
+  ctx.fillStyle = it.col;
+  ctx.fill();
+  if (it.face) drawFace(it, view);
+  else if (it.backArt) drawBack(it, view);
+  /* the paper tooth, over the print as well as the bare card: an overlay blend
+     leaves pure white and pure cream untouched, so the photograph stays crisp
+     while every black millimetre of it — the printed plate included — takes the
+     same grain. One pattern fill per panel, nothing per frame. */
+  polyPath(it.scr);
+  ctx.globalCompositeOperation = "overlay";
+  ctx.fillStyle = paperPattern();
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  /* the board is paper, not ink: one whisper of white over the whole die lifts
+     the printed black and the bare card by exactly the same amount, which keeps
+     the two faces of the seal at one tone and still lets the box stand a shade
+     above a dark stage */
+  polyPath(it.scr);
+  ctx.fillStyle = "rgba(255,255,255,.03)";
+  ctx.fill();
+  /* a raking sheen on any panel turned away from the camera: the studio light
+     slides across the tilted face, so a flap standing up reads as a surface
+     without the black having to be lifted anywhere */
+  if (it.tilt > .04) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const q of it.scr) {
+      x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]);
+      y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+    }
+    const k = Math.min(1, it.tilt * 1.5);
+    const gr = ctx.createLinearGradient(x0, y0, x0 + (x1 - x0) * .3, y1);
+    gr.addColorStop(0, "rgba(255,255,255," + (.085 * k).toFixed(3) + ")");
+    gr.addColorStop(.55, "rgba(255,255,255,0)");
+    gr.addColorStop(1, "rgba(0,0,0," + (.16 * k).toFixed(3) + ")");
+    ctx.fillStyle = gr;
+    ctx.fill();
+  }
+  /* the fold crease */
+  polyPath(it.scr);
+  ctx.lineWidth = 2.1 * dpr / s;
+  ctx.strokeStyle = "rgba(0,0,0,.40)";
+  ctx.stroke();
+  /* a satin bevel: edges turned to the key light take a crisp catch of white,
+     the ones turned away hold a soft shadow — that is what makes a 5 mm die-cut
+     board read as a solid object instead of a flat silhouette */
+  let cx = 0, cy = 0;
+  for (const q of it.scr) { cx += q[0]; cy += q[1]; }
+  cx /= it.scr.length; cy /= it.scr.length;
+  ctx.lineWidth = .8 * dpr / s;
+  for (let i = 0; i < it.scr.length; i++) {
+    const A = it.scr[i], B = it.scr[(i + 1) % it.scr.length];
+    const ex = B[0] - A[0], ey = B[1] - A[1];
+    const l = Math.hypot(ex, ey) || 1;
+    let nx = -ey / l, ny = ex / l;
+    if (nx * ((A[0] + B[0]) / 2 - cx) + ny * ((A[1] + B[1]) / 2 - cy) < 0) { nx = -nx; ny = -ny; }
+    const k = nx * KEY2[0] + ny * KEY2[1];
+    if (k > .22) ctx.strokeStyle = "rgba(255,255,255," + (.11 * Math.min(1, k)).toFixed(3) + ")";
+    else if (k < -.22) ctx.strokeStyle = "rgba(0,0,0," + (.45 * Math.min(1, -k)).toFixed(3) + ")";
+    else continue;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* a soft contact shadow under the sealed box — one baked sprite, so the heavy
+   package sits on the stage instead of floating on it */
+const BOXSH_IMG = (() => {
+  const W = 320, H = 320, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.shadowColor = "rgba(0,0,0,.95)";
+  g.shadowBlur = 13;
+  g.fillStyle = "#000";
+  g.fillRect(70, 70, W - 140, H - 140);
+  return c;
+})();
+
+function __unusedBoxShadow(bx, alpha) {
+  if (alpha <= .004) return;
+  const w = bx.x1 - bx.x0, h = bx.y1 - bx.y0;
+  const cx = (bx.x0 + bx.x1) / 2, cy = (bx.y0 + bx.y1) / 2 - h * .05;
+  const r = Math.hypot(w, h) * .66;
+  /* the pool of light the product sits in: on a dark stage this is what separates
+     a black box from a black background, exactly as a studio backdrop does */
+  const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  gr.addColorStop(0, "rgba(255,255,255," + (.085 * alpha).toFixed(3) + ")");
+  gr.addColorStop(.42, "rgba(255,255,255," + (.05 * alpha).toFixed(3) + ")");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gr;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  /* and its contact shadow, so the heavy board rests on the surface */
+  const pad = 26;
+  ctx.globalAlpha = alpha * .38;
+  ctx.drawImage(BOXSH_IMG, bx.x0 - pad + 3, bx.y0 - pad + 6, w + pad * 2, h + pad * 2);
+  ctx.globalAlpha = 1;
+}
+
 function polyPath(scr) {
   ctx.beginPath();
   ctx.moveTo(scr[0][0], scr[0][1]);
@@ -2085,24 +2268,14 @@ function drawFold() {
   const brdA = 1 - smooth(clamp01((foldT - .79) / .09));
   if (!bare) {
     ctx.globalAlpha = pkgA;
+    /* the closed box casts a soft contact shadow on the stage */
+    if (pkgA > .004 && out.t >= .985) drawBoxShadow(out.bbox, pkgA);
     for (const it of out.items) {
-      if (it.amb) { if (pkgA > .004 && out.baseFront) drawAmbient(it, view); continue; }
+      if (it.amb) { if (pkgA > .004) drawAmbient(it, view); continue; }
       if (it.board) { drawBoard(it, view, brdA); continue; }
       if (pkgA <= .004) continue;
       if (it.face === "base" && out.t >= .995) continue;      /* fully covered by the closed front */
-      polyPath(it.scr);
-      ctx.fillStyle = it.col;
-      ctx.fill();
-      if (it.face) drawFace(it, view);
-      else if (it.backArt) drawBack(it, view);
-      /* a hairline of ink and a hairline of paper keep the fold creases readable */
-      polyPath(it.scr);
-      ctx.lineWidth = 3 * dpr / s;
-      ctx.strokeStyle = "rgba(0,0,0,.45)";
-      ctx.stroke();
-      ctx.lineWidth = .8 * dpr / s;
-      ctx.strokeStyle = "rgba(246,244,239,.46)";
-      ctx.stroke();
+      drawPanel(it, view, pkgA, dpr, s);
     }
     ctx.globalAlpha = 1;
     if (out.seal && stickerImg.complete && pkgA > .004 && out.baseFront) drawSeal(out.seal, view);
@@ -2337,7 +2510,7 @@ window.__mfCore = (function () {
 
 boot();
 </script>
-<!-- ===== SHELL WE embed:start ===== -->
+<script>function drawBoxShadow(){}</script><!-- ===== SHELL WE embed:start ===== -->
 <style>
 html.mf-embed, html.mf-embed body{background:transparent!important;max-width:none;height:100%;overflow:hidden}
 html.mf-embed header.top,

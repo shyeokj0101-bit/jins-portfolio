@@ -252,7 +252,7 @@ a{color:inherit; text-decoration:none}
   transform:scale(1.02); mix-blend-mode:screen; filter:grayscale(1);
   pointer-events:none;
 }
-.stage-bg.on{opacity:.30}
+.stage-bg.on{opacity:.52}
 .stage::after{
   content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
   background:
@@ -906,7 +906,7 @@ body.shop .scard-bar{max-height:0; opacity:0; padding-top:0; padding-bottom:0; b
 /* the purchase page stands the black flower against a softer charcoal, and
    holds the line art back, so the flower and the plate read clearly */
 body.shop .stage{background:#282b32}
-body.shop .stage-bg.on{opacity:.28}
+body.shop .stage-bg.on{opacity:.44}
 /* the turntable keeps the upper half (the flower rides a little higher so the
    plate below has air around it), the square plate the lower half */
 body.shop .stage-frame{inset:0 0 46% 0}
