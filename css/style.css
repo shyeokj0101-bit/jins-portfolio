@@ -1150,13 +1150,29 @@ body.is-brand #brandPage{display:block}
   52%{transform:translateX(760px); opacity:0}
   100%{transform:translateX(760px); opacity:0}
 }
-.wm-sparks circle{
-  animation:wmSpark 3.4s ease-out infinite;
+.wm-wheel-top{
+  animation:wmWheelTop 3.4s cubic-bezier(.35,0,.25,1) infinite;
 }
-@keyframes wmSpark{
-  0%, 24%, 64%, 100%{opacity:0; transform:translate(0,0) scale(.4)}
-  36%{opacity:.85; transform:translate(5px,-10px) scale(1)}
-  54%{opacity:0; transform:translate(14px,-20px) scale(.2)}
+.wm-wheel-bot{
+  animation:wmWheelBot 3.4s cubic-bezier(.35,0,.25,1) infinite;
+}
+@keyframes wmWheelTop{
+  0%, 10%{opacity:0; transform:translate(-30px, -14px)}
+  18%{opacity:1; transform:translate(20px, 0px)}
+  28%{transform:translate(145px, -8px)}
+  38%{transform:translate(230px, 4px)}
+  48%{transform:translate(425px, -8px)}
+  58%{opacity:1; transform:translate(565px, 2px)}
+  68%, 100%{opacity:0; transform:translate(620px, -14px)}
+}
+@keyframes wmWheelBot{
+  0%, 10%{opacity:0; transform:translate(-30px, 14px)}
+  18%{opacity:1; transform:translate(20px, 0px)}
+  28%{transform:translate(145px, 8px)}
+  38%{transform:translate(230px, -4px)}
+  48%{transform:translate(425px, 8px)}
+  58%{opacity:1; transform:translate(565px, -2px)}
+  68%, 100%{opacity:0; transform:translate(620px, 14px)}
 }
 .bp-stage-copy{
   position:relative; width:min(540px, 90vw); min-height:140px;
