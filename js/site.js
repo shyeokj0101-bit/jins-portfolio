@@ -148,19 +148,38 @@
     mqFirst = false;
   }
 
-  /* ---- marquee: the flower on stage takes the middle ---- */
+  /* ---- marquee: 3-item window centred on the active box ---- */
   function buildMarquee() {
+    const orig = $$('.mq', mqTrack);
+    if (orig.length >= 2) {
+      const headClone = orig[orig.length - 1].cloneNode(true);
+      const tailClone = orig[0].cloneNode(true);
+      [headClone, tailClone].forEach((c) => {
+        c.dataset.copy = '1';
+        c.setAttribute('aria-hidden', 'true');
+        c.tabIndex = -1;
+      });
+      mqTrack.insertBefore(headClone, orig[0]);
+      mqTrack.appendChild(tailClone);
+    }
     mqItems = $$('.mq', mqTrack);
     mqItems.forEach((b) => b.addEventListener('click', () => {
       const i = STEPS.indexOf(b.dataset.p);
       if (i < 0) return;
       setProduct(b.dataset.p, { scroll: true });
     }));
+    window.addEventListener('resize', () => layoutMarquee(false));
   }
 
-  function layoutMarquee() {
+  function layoutMarquee(animate) {
     if (!mqTrack) return;
-    mqTrack.style.transform = 'none';
+    const view = mqTrack.parentElement;
+    const active = mqItems.find((b) => !b.dataset.copy && b.dataset.p === current)
+                || mqItems.find((b) => b.dataset.p === current);
+    if (!view || !active) return;
+    const dx = Math.round(view.clientWidth / 2 - (active.offsetLeft + active.offsetWidth / 2));
+    mqTrack.style.transition = animate && !reduced() ? '' : 'none';
+    mqTrack.style.transform = `translate3d(${dx}px, 0, 0)`;
   }
 
   /* the plate height follows the title bar, so every plate is exactly one screen.
