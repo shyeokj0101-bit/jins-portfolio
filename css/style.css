@@ -1023,5 +1023,6 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .3s ease}
   .shop-kv{grid-template-columns:1fr}
   body.shop .stage{height:62vh; min-height:400px}
   body.shop .stage-art{padding:0 6px 12px}
-  body.shop .stage-art img{width:min(calc(100% - 24px), 62vh, 420px); padding:6px}
+  body.shop .stage-art img{width:min(calc(100% - 36px), 34vh, 280px); padding:6px}
+  body.shop .stage-frame{inset:0 0 42% 0}
 }
