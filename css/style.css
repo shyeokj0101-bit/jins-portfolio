@@ -1335,10 +1335,10 @@ body.is-brand #brandPage{display:block}
 .bp-dieline-map{
   --ot:1; --olr:1; --ob:1;
   grid-area:art; position:relative; display:flex; justify-content:center;
-  width:min(626px, 100%); max-width:100%;
+  width:min(740px, 100%); max-width:100%;
 }
 .bp-fold-box{
-  position:relative; width:100%; aspect-ratio:1486 / 2042; max-height:860px;
+  position:relative; width:100%; aspect-ratio:1486 / 2042; max-height:1016px;
   perspective:1400px; transform-style:preserve-3d;
 }
 .bp-flap{
