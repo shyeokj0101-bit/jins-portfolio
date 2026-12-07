@@ -801,9 +801,11 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .strip-ko{text-align:right; line-height:1.45}
   .strip-line2{display:block}
   .brand-line{display:none}
-  .nav{display:flex; gap:8px; margin-left:auto}
-  .nav a,.nav button{font-size:9.5px; letter-spacing:.08em; padding:4px 2px; white-space:nowrap}
-  .cart-btn{margin-left:8px; font-size:9.5px; padding:7px 9px}
+  .head-in{gap:8px}
+  .brand img{height:18px}
+  .nav{display:flex; gap:6px; margin-left:auto; align-items:center}
+  .nav a,.nav button{font-size:8.5px; letter-spacing:.06em; padding:3px 2px; white-space:nowrap}
+  .cart-btn{margin-left:4px; font-size:8px; letter-spacing:.05em; padding:3px 6px; white-space:nowrap}
   .grid-3{grid-template-columns:1fr; gap:16px}
   .card{flex-direction:row; align-items:stretch}
   .card-media{width:42%; aspect-ratio:auto; border-bottom:0; border-right:1px solid var(--line)}
