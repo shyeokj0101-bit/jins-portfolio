@@ -1257,13 +1257,9 @@ body.is-brand #brandPage{display:block}
   transition:transform .24s cubic-bezier(.22,.68,.28,1), opacity .22s ease;
 }
 .bp-slot:hover .pin-out,
-.bp-slot.is-near .pin-out{
+.bp-slot.is-near .pin-out,
+.bp-slot.is-seen .pin-out{
   transform:scale(1.42); opacity:1;
-}
-@media (max-width:760px){
-  .bp-slot.is-seen .pin-out{
-    transform:scale(1.38); opacity:1;
-  }
 }
 .bp-pin{animation:bpPulse 2.8s ease-in-out infinite}
 .bp-dieline-stage{
