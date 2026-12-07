@@ -2338,11 +2338,42 @@ function drawAmbient(it, view, A) {
   ctx.setTransform(...view);
 }
 
+const __stkCv = (function () {
+  try {
+    const pw = Math.round(STK_VIEW.w * 7), ph = Math.round(STK_VIEW.h * 7);
+    const c = document.createElement("canvas");
+    c.width = pw; c.height = ph;
+    const g = c.getContext("2d");
+    g.scale(7, 7);
+    g.translate(-STK_VIEW.x, -STK_VIEW.y);
+    g.save();
+    g.shadowColor = "rgba(4,5,10,0.34)";
+    g.shadowBlur = 2.7;
+    g.shadowOffsetX = 0.5;
+    g.shadowOffsetY = 1;
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    if (g.roundRect) g.roundRect(0, 0, 60, 65, 6); else g.rect(0, 0, 60, 65);
+    g.fill();
+    g.restore();
+    g.save();
+    g.beginPath();
+    if (g.roundRect) g.roundRect(0, 0, 60, 65, 6); else g.rect(0, 0, 60, 65);
+    g.clip();
+    g.fillStyle = "#111111";
+    const m = STICK_PATH.match(/d="([^"]+)"/);
+    if (m && typeof Path2D !== "undefined") g.fill(new Path2D(m[1]), "evenodd");
+    g.restore();
+    return c;
+  } catch (e) { return null; }
+})();
+
 function drawSeal(seal, view) {
+  const src = __stkCv || stickerImg;
   const M = mulM(view, seal.M);
   ctx.setTransform(...M);
   ctx.globalAlpha = seal.op;
-  ctx.drawImage(stickerImg, STK_VIEW.x, STK_VIEW.y, STK_VIEW.w, STK_VIEW.h);
+  ctx.drawImage(src, STK_VIEW.x, STK_VIEW.y, STK_VIEW.w, STK_VIEW.h);
   ctx.globalAlpha = 1;
   /* ---- hologram foil -----------------------------------------------------
      A silver-pearl laminate whose prism bands sweep with the cover's own
@@ -2392,7 +2423,7 @@ function drawSeal(seal, view) {
   ctx.fillStyle = sg; ctx.fill();
   ctx.globalCompositeOperation = "multiply";
   ctx.globalAlpha = seal.op;
-  ctx.drawImage(stickerImg, STK_VIEW.x, STK_VIEW.y, STK_VIEW.w, STK_VIEW.h);
+  ctx.drawImage(src, STK_VIEW.x, STK_VIEW.y, STK_VIEW.w, STK_VIEW.h);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
   /* 4) the laminate edge: one crisp hairline inset from the die */
