@@ -1346,34 +1346,42 @@ body.is-brand #brandPage{display:block}
   will-change:transform, filter;
 }
 .bp-flap.is-mid{clip-path:inset(26.01% 27.59% 25.88% 27.46%); z-index:1}
+.bp-mid-cover{
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  clip-path:inset(26.01% 27.59% 25.88% 27.46%);
+  background:#181a20;
+  opacity:clamp(0, calc(1 - var(--ot) * 1.35), 1);
+  transition:opacity .45s ease;
+}
 .bp-flap.is-top{
   clip-path:inset(0 27.59% 73.99% 27.46%);
   transform-origin:50% 26.01%;
   transform:rotateX(calc((1 - var(--ot)) * -175deg));
-  filter:brightness(calc(.55 + .45 * var(--ot)));
+  filter:brightness(calc(.12 + .88 * var(--ot)));
   z-index:3;
 }
 .bp-flap.is-left{
   clip-path:inset(26.01% 72.54% 25.88% 0);
   transform-origin:27.46% 50%;
   transform:rotateY(calc((1 - var(--olr)) * 175deg));
-  filter:brightness(calc(.55 + .45 * var(--olr)));
-  z-index:2;
+  filter:brightness(calc(.12 + .88 * var(--olr)));
+  z-index:3;
 }
 .bp-flap.is-right{
   clip-path:inset(26.01% 0 25.88% 72.41%);
   transform-origin:72.41% 50%;
   transform:rotateY(calc((1 - var(--olr)) * -175deg));
-  filter:brightness(calc(.55 + .45 * var(--olr)));
-  z-index:2;
+  filter:brightness(calc(.12 + .88 * var(--olr)));
+  z-index:3;
 }
 .bp-flap.is-bot{
   clip-path:inset(74.12% 27.59% 0 27.46%);
   transform-origin:50% 74.12%;
   transform:rotateX(calc((1 - var(--ob)) * 175deg));
-  filter:brightness(calc(.55 + .45 * var(--ob)));
-  z-index:3;
+  filter:brightness(calc(.12 + .88 * var(--ob)));
+  z-index:4;
 }
+.bp-mid-tag{opacity:clamp(0, calc((var(--ot) - 0.35) * 1.6), 1); transition:opacity .4s ease}
 .bp-mob-num.is-w-top{opacity:var(--ot)}
 .bp-mob-num.is-w-left,.bp-mob-num.is-w-right{opacity:var(--olr)}
 .bp-mob-num.is-w-bot{opacity:var(--ob)}
