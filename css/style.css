@@ -1242,7 +1242,7 @@ body.is-brand #brandPage{display:block}
 .bp-spec{font-size:10px; letter-spacing:.12em; color:var(--muted)}
 .bp-dieline-stage{
   background:#e9e6dc; border:1px solid var(--line);
-  padding:clamp(18px,3vw,34px); display:flex; justify-content:center;
+  padding:clamp(10px,2vw,22px); display:flex; justify-content:center;
 }
 .bp-dieline-compass{
   display:grid;
@@ -1260,7 +1260,7 @@ body.is-brand #brandPage{display:block}
 .bp-slot.is-right{grid-area:right}
 .bp-slot.is-bottom{grid-area:bottom}
 .bp-dieline-map{grid-area:art; display:flex; justify-content:center; max-width:100%}
-.bp-dieline-map img{display:block; max-height:580px; width:auto; max-width:100%; height:auto}
+.bp-dieline-map img{display:block; max-height:760px; width:auto; max-width:100%; height:auto}
 .bp-pin{
   appearance:none; cursor:pointer;
   background:rgba(18,19,23,.92); color:#f6f4ef;
