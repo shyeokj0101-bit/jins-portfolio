@@ -235,17 +235,28 @@ a{color:inherit; text-decoration:none}
 /* iOS 26 in-app browsers (SFSafariViewController) float a translucent toolbar over
    the page, but innerHeight / 100dvh / 100svh all stop above it — so --vinset
    measured 0 and the next plate's "02 / 03" still showed through the glass. On a
-   touch screen a plate therefore reserves 110px of paper past the measured height:
-   the bar's row keeps its exact position (its padding-bottom grows by the same 110px
+   touch screen a plate therefore reserves 88px of paper past the measured height:
+   the bar's row keeps its exact position (its padding-bottom grows by the same 88px
    the plate grows by), and the paper keeps painting down behind the floating
    toolbar to the physical bottom edge, pushing the next plate below the fold.
-   110px covers the ~81px an iPhone's toolbar hides (IMG_2883: 188/2048 of screen). */
+   88px covers the ~81px an iPhone's floating toolbar hides (IMG_2883: 188/2048 of
+   the screen) with a few px to spare — no more than that, or the paper under the
+   bar reads as an empty band (IMG_2885). */
 @media (max-width:919px), (hover:none) and (pointer:coarse){
-  :root{--bar-ext:110px}
-  /* a plate is now 110px taller than the screen it is seen on, so its own box would
-     offer two resting spots (start- and end-aligned) and a short swipe could land
-     with the plate's "01 / 03" header hidden under the chrome. The stage — exactly
-     the height the viewer sees — carries the snap instead: one spot per plate. */
+  :root{--bar-ext:88px}
+  /* the third plate is the end of the page, so the bottom room the showcase keeps
+     for the desktop layout (96+64px) only showed up under Celosia, as a screen of
+     empty cream below its bar (IMG_2885); cards 1 and 2 never revealed it. The last
+     plate also drops the paper tail entirely — it has no next plate to push under
+     the glass, and with one, dragging to the very bottom still rested on 88px of
+     cream. Its stage keeps the same height as the other two, so the bar row, the
+     snap and the plate all rest exactly where they do on cards 1 and 2. */
+  .showcase{padding-bottom:0}
+  .scard:last-of-type{--bar-ext:0px}
+  /* a plate is now up to 88px taller than the screen it is seen on, so its own box
+     would offer two resting spots (start- and end-aligned) and a short swipe could
+     land with the plate's "01 / 03" header hidden under the chrome. The stage —
+     exactly the height the viewer sees — carries the snap instead: one spot per plate. */
   .scard{scroll-snap-align:none}
   .scard .stage{scroll-snap-align:start; scroll-snap-stop:always}
 }
