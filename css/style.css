@@ -864,8 +864,8 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .mq-track{padding:14px 10px 8px; gap:clamp(24px,7vw,36px); justify-content:flex-start}
   .mq{font-size:clamp(39px,10.8vw,45px); gap:1px}
   /* at this size the neighbours only show a letter or two, so fade them right out */
-  .mq-view{-webkit-mask-image:linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-           mask-image:linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)}
+  .mq-view{-webkit-mask-image:linear-gradient(90deg, transparent 0, transparent 14px, #000 44px, #000 calc(100% - 44px), transparent calc(100% - 14px), transparent);
+           mask-image:linear-gradient(90deg, transparent 0, transparent 14px, #000 44px, #000 calc(100% - 44px), transparent calc(100% - 14px), transparent)}
   .mq sup{position:static; font-size:7.5px; letter-spacing:.02em; line-height:1.15; white-space:nowrap}
   .scard-bar{gap:8px; padding:8px var(--pad); flex-wrap:nowrap; white-space:nowrap}
   .scard-kr{display:none}
