@@ -132,6 +132,7 @@
   let mqFirst = true;
   let preloadT = 0;
   let closingT = 0;
+  const resting = new Set();   /* boxes sent back to their sealed self while off stage */
 
   const frames = Object.create(null);   /* id → { el, ready, resolve, promise } */
 
@@ -420,6 +421,7 @@
     if (t > 0.02) {
       if (m.restClosed) m.restClosed(560);
       else if (m.resetHome) m.resetHome();
+      resting.add(id);
       const h = hintOf(id);
       if (h) h.textContent = '[ drag · click to open ]';
       return;
@@ -435,6 +437,14 @@
     paintStage(id);
     ensureFrame(id);
     activateFrame(id);
+    /* a box that was still closing itself while off stage is simply found
+       sealed: a viewer the browser froze in the background finishes the job here
+       instead of showing a half-opened package */
+    if (resting.has(id)) {
+      resting.delete(id);
+      const mr = mfOf(id);
+      if (mr && mr.getProgress && mr.getProgress() > 0.02 && mr.resetHome) mr.resetHome();
+    }
     if (prev && prev !== id) {
       restCard(prev);
       if (!shopId) document.body.classList.remove('is-unboxing');
