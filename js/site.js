@@ -206,9 +206,38 @@
     const chrome = $('#topChrome');
     return chrome ? chrome.offsetHeight - marqueeBar.offsetHeight : 0;
   }
+  /* two throwaway boxes, one 100dvh tall and one 100svh: their difference is the
+     strip the browser's own floating bottom bar takes out of the "small viewport"
+     (iOS in-app browsers report a shorter svh than the screen the page paints on) */
+  let vpProbe = null;
+  function viewportProbe() {
+    if (!vpProbe) {
+      vpProbe = document.createElement('div');
+      vpProbe.setAttribute('aria-hidden', 'true');
+      vpProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;z-index:-1';
+      vpProbe.innerHTML = '<div data-dvh style="height:100dvh"></div><div data-svh style="height:100svh"></div>';
+      document.body.appendChild(vpProbe);
+    }
+    return vpProbe;
+  }
   function measureBars() {
     const chrome = $('#topChrome');
     const root = document.documentElement.style;
+    /* the plate fills the screen the viewer actually sees. window.innerHeight and
+       100dvh (whichever is larger) are that screen; 100svh comes back short in iOS
+       in-app browsers, which is how the next plate's "02 / 03" header ended up in
+       view under the bar. rounded up, so a fractional height cannot leave a sliver. */
+    const probe = viewportProbe();
+    const dvh = probe.querySelector('[data-dvh]').getBoundingClientRect().height || 0;
+    const svh = probe.querySelector('[data-svh]').getBoundingClientRect().height || 0;
+    const inner = window.innerHeight || document.documentElement.clientHeight || 0;
+    const vh = Math.ceil(Math.max(inner, dvh));
+    if (vh > 0) root.setProperty('--vh', vh + 'px');
+    /* whatever the "small viewport" is missing is the browser's floating bar: the
+       plate bar reserves that much under its row, so the paper still paints to the
+       bottom of the screen but the name, price and button stay clear of the bar. */
+    const vinset = svh > 0 && dvh > svh + 1 ? Math.round(dvh - svh) : 0;
+    root.setProperty('--vinset', vinset + 'px');
     root.setProperty('--mqh', marqueeBar.offsetHeight + 'px');
     root.setProperty('--stick', ((chrome ? chrome.offsetHeight : 0) - marqueeBar.offsetHeight) + 'px');
   }
@@ -950,10 +979,15 @@
     document.fonts.ready.then(() => { measureBars(); layoutMarquee(false); });
   }
   let resizeT = 0;
-  window.addEventListener('resize', () => {
+  const remeasure = () => {
     clearTimeout(resizeT);
     resizeT = setTimeout(() => { measureBars(); layoutMarquee(false); }, 120);
-  });
+  };
+  window.addEventListener('resize', remeasure);
+  window.addEventListener('orientationchange', remeasure);
+  /* safari collapses its bottom bar as you scroll, which changes innerHeight but
+     sometimes only reaches us through the visual viewport */
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', remeasure);
 
   /* ---------------------------------------------------------------- cart */
   const KEY = 'shellwe.cart.v1';

@@ -218,14 +218,19 @@ a{color:inherit; text-decoration:none}
 .scard{
   grid-column:1;
   display:flex; flex-direction:column;
-  height:calc(100svh - var(--stick,92px) - var(--mqh,96px));
+  /* one plate = one screen. the height comes from --vh, which measureBars() sets
+     from window.innerHeight — the viewport the viewer can actually see. 100svh is
+     a lie in iOS in-app browsers (the app's bottom bar is counted as chrome), so
+     svh came back 50-80px short and the next plate's "02 / 03" header peeked in
+     under the bar. 100vh only covers the moment before the script has measured. */
+  height:calc(var(--vh, 100vh) - var(--stick,92px) - var(--mqh,96px));
   min-height:480px;
   scroll-snap-align:start;
   scroll-snap-stop:always;
   background:var(--paper);
 }
-@supports not (height:100svh){
-  .scard{height:calc(100vh - var(--stick,92px) - var(--mqh,96px))}
+@supports (height:100dvh){
+  .scard{height:calc(var(--vh, 100dvh) - var(--stick,92px) - var(--mqh,96px))}
 }
 .scard .stage{flex:1; height:auto; min-height:0; background:#282b32; overflow:visible; overflow-x:clip}
 body.shop .scard .stage{overflow:hidden}
@@ -235,10 +240,13 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
   flex:0 0 auto;
   position:relative; z-index:5;
   display:flex; align-items:center; gap:12px;
-  padding:12px var(--pad);
+  /* the bar is the bottom of the plate, so it carries the screen's bottom inset:
+     the row lifts clear of the iOS home indicator / floating bottom bar while the
+     paper keeps painting to the very bottom of the viewport */
+  padding:12px var(--pad) calc(12px + max(env(safe-area-inset-bottom, 0px), var(--vinset, 0px)));
   background:var(--paper);
   border-top:1px solid var(--line);
-  overflow:hidden; max-height:80px;
+  overflow:hidden; max-height:calc(80px + max(env(safe-area-inset-bottom, 0px), var(--vinset, 0px)));
   transition:max-height .5s cubic-bezier(.22,.68,.28,1), opacity .3s ease,
              padding .5s cubic-bezier(.22,.68,.28,1), border-color .4s ease;
 }
@@ -883,7 +891,7 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .mq-view{-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent);
            mask-image:linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent)}
   .mq sup{position:static; font-size:7.5px; letter-spacing:.02em; line-height:1.15; white-space:nowrap}
-  .scard-bar{gap:8px; padding:8px var(--pad); flex-wrap:nowrap; white-space:nowrap}
+  .scard-bar{gap:8px; padding:8px var(--pad) calc(8px + max(env(safe-area-inset-bottom, 0px), var(--vinset, 0px))); flex-wrap:nowrap; white-space:nowrap; max-height:calc(80px + max(env(safe-area-inset-bottom, 0px), var(--vinset, 0px)))}
   .scard-kr{display:none}
   .scard-idx{display:none}
   .scard-name{font-size:19px; overflow:hidden; text-overflow:ellipsis}
