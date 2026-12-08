@@ -405,16 +405,25 @@
 
   /* a box the visitor has turned and then left goes back to its resting pose —
      the slightly angled home view it starts in — so it is never found mid-spin
-     when they come back. Never the box on stage, never one under a hand, and
-     never a box that has already opened into its flower. */
+     when they come back. A box they left in the middle of its unboxing (they
+     scrolled on to the next package before the flower had finished opening) is
+     closed back up into the sealed package they started from, and its shop entry
+     is cancelled with it. Never the box on stage, never one under a hand. */
   function restCard(id) {
     if (!id || id === current) return;
     if (document.body.classList.contains('shop')) return;
     const m = mfOf(id);
     if (!m || !m.orbit) return;
     const o = m.orbit();
-    if (o.drag || o.mode === 'flower') return;
-    if (m.getProgress && m.getProgress() > 0.02) return;
+    if (o.drag) return;
+    const t = m.getProgress ? m.getProgress() : 0;
+    if (t > 0.02) {
+      if (m.restClosed) m.restClosed(560);
+      else if (m.resetHome) m.resetHome();
+      const h = hintOf(id);
+      if (h) h.textContent = '[ drag · click to open ]';
+      return;
+    }
     if (m.easeHome) m.easeHome(620);
     else if (m.resetHome) m.resetHome();
   }
@@ -426,7 +435,10 @@
     paintStage(id);
     ensureFrame(id);
     activateFrame(id);
-    if (prev && prev !== id) restCard(prev);
+    if (prev && prev !== id) {
+      restCard(prev);
+      if (!shopId) document.body.classList.remove('is-unboxing');
+    }
     if (!shopId) {
       const rec = frames[id];
       showPrompt(!!(rec && rec.ready));
@@ -625,6 +637,7 @@
     if (id !== current) setProduct(id);
     await ensureFrame(id).promise;
     if (shopId === id) return;
+    if (current !== id) return;   /* the visitor moved on to another box meanwhile */
     if (instant) {
       setProgress(1);
       enterShop(id, { push: true });
