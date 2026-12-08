@@ -55,7 +55,11 @@ html.boot-hold body{opacity:0}
 }
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--stick,92px) + var(--mqh,96px)); scroll-snap-type:y mandatory}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--stick,92px) + var(--mqh,96px)); scroll-snap-type:y mandatory;
+  /* nothing may widen the document: on iOS/Kakao a page 6% wider than the screen
+     gets zoomed out and shows a blank band on the right. `clip` (not `hidden`)
+     keeps position:sticky and scroll-snap working. */
+  overflow-x:clip; overflow-clip-margin:content-box}
 html:has(body.shop),html:has(body.is-brand){scroll-snap-type:none; scroll-behavior:auto}
 body.shop .scard{scroll-snap-align:none; scroll-snap-stop:normal}
 html,body{margin:0;padding:0}
@@ -215,7 +219,7 @@ a{color:inherit; text-decoration:none}
 @supports not (height:100svh){
   .scard{height:calc(100vh - var(--stick,92px) - var(--mqh,96px))}
 }
-.scard .stage{flex:1; height:auto; min-height:0; background:#282b32; overflow:visible}
+.scard .stage{flex:1; height:auto; min-height:0; background:#282b32; overflow:visible; overflow-x:clip}
 body.shop .scard .stage{overflow:hidden}
 .scard .stage-frame{transform:scale(.99); transform-origin:50% 48%; transition:transform .5s cubic-bezier(.22,.68,.28,1), opacity .45s ease, inset .62s cubic-bezier(.22,.68,.28,1)}
 body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:scale(1)}
@@ -649,10 +653,15 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
 .drawer{
   position:fixed; top:0; right:0; bottom:0; width:min(430px,100vw);
   background:var(--paper); z-index:90; display:flex; flex-direction:column;
-  transform:translateX(101%); transition:transform .38s cubic-bezier(.22,.72,.24,1);
+  transform:translateX(101%);
+  /* a closed drawer waits off the right edge; keeping it painted there let its
+     shadow show as a grey band down the page on phones, so it stays unpainted
+     until it is opened (visibility flips only after the slide-out finishes) */
+  visibility:hidden;
+  transition:transform .38s cubic-bezier(.22,.72,.24,1), visibility 0s linear .38s;
   border-left:1px solid var(--line-2); box-shadow:-30px 0 60px -40px rgba(0,0,0,.5);
 }
-.drawer.on{transform:none}
+.drawer.on{transform:none; visibility:visible; transition:transform .38s cubic-bezier(.22,.72,.24,1), visibility 0s linear 0s}
 .drawer-head{
   display:flex; align-items:center; justify-content:space-between;
   padding:18px 18px 14px; border-bottom:1px solid var(--line);
@@ -1346,7 +1355,11 @@ body.is-brand #brandPage{display:block}
 .bp-dieline-map{
   --ot:1; --olr:1; --ob:1;
   grid-area:art; position:relative; display:flex; justify-content:center;
-  width:min(740px, 100%); max-width:100%;
+  width:min(740px, 100%); max-width:100%; min-width:0;
+  /* a wing folded 175deg on the 3D axis reaches ~1.5x the stage width; its back
+     face is hidden, so clipping it changes nothing you can see and keeps the
+     page from growing wider than the screen */
+  overflow-x:clip;
 }
 .bp-fold-box{
   position:relative; width:100%; aspect-ratio:1486 / 2042; max-height:1016px;
