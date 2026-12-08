@@ -159,10 +159,14 @@ a{color:inherit; text-decoration:none}
      neighbour scrolled it and knocked the centred title off centre */
   overflow:hidden;
   overflow:clip;
-  /* wide enough that the 1.5×-larger titles keep their three-name window */
-  max-width:min(100%, 1200px); margin:0 auto;
-  -webkit-mask-image:linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-  mask-image:linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  /* one neighbour each side and the active name between them: the window is
+     sized for the three names at 50px (the size they reach at 1220px wide and up),
+     so the strip never grows a fourth word */
+  max-width:min(100%, 1040px); margin:0 auto;
+  /* the fade is wide enough that the next name, now that the titles are smaller,
+     sinks away at the edge instead of being cut mid-letter */
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 .mq-track{
   position:relative;
@@ -177,7 +181,7 @@ a{color:inherit; text-decoration:none}
 }
 .mq{
   position:relative;
-  font-family:var(--sans); font-size:clamp(27px,5.1vw,63px); line-height:1.06; letter-spacing:-.02em;
+  font-family:var(--sans); font-size:clamp(22px,4.1vw,50px); line-height:1.06; letter-spacing:-.02em;
   letter-spacing:-.012em; white-space:nowrap; color:var(--ink);
   font-style:italic; font-weight:400; opacity:.32;
   transition:opacity .5s ease, color .5s ease;
@@ -245,8 +249,10 @@ body.shop .scard .stage-frame, body.is-closing .scard .stage-frame{transform:sca
 .scard-idx{color:var(--muted); font-size:10px; letter-spacing:.1em}
 .scard-name{
   font-family:var(--sans); font-size:clamp(16px,1.45vw,20px); line-height:1.2;
-  font-weight:700; letter-spacing:-.02em; white-space:nowrap;
-  /* sans, upright and heavy like the marquee title it sits under */
+  font-weight:500; letter-spacing:-.02em; white-space:nowrap;
+  /* sans and upright like the marquee title it sits under, but a step lighter:
+     500 rather than 700 — Helvetica Neue Medium on iOS, Noto Sans KR 500 elsewhere,
+     so it thins evenly on both rather than snapping back to Bold */
 }
 .scard-kr{color:var(--muted); font-size:10px; letter-spacing:.1em; margin-left:2px}
 .scard-price{margin-left:auto; font-size:11.5px; letter-spacing:.03em; white-space:nowrap}
@@ -865,10 +871,14 @@ body.is-unboxing .stage-bg.on{opacity:.08; transition:opacity .85s cubic-bezier(
   .wordmark-row{height:26px}
   .strip{font-size:7.5px; letter-spacing:.04em; padding:3px 12px}
   .mq-track{padding:14px 10px 8px; gap:clamp(24px,7vw,36px); justify-content:flex-start}
-  .mq{font-size:clamp(39px,10.8vw,45px); gap:1px}
-  /* at this size the neighbours only show a letter or two, so fade them right out */
-  .mq-view{-webkit-mask-image:linear-gradient(90deg, transparent 0, transparent 14px, #000 44px, #000 calc(100% - 44px), transparent calc(100% - 14px), transparent);
-           mask-image:linear-gradient(90deg, transparent 0, transparent 14px, #000 44px, #000 calc(100% - 44px), transparent calc(100% - 14px), transparent)}
+  /* one name on a phone: at this size the neighbours would only show a letter or
+     two in the side margins, so they leave entirely (they come back on desktop,
+     where the three names read as a strip) and the edge fade only softens the
+     one sliding in */
+  .mq{font-size:clamp(31px,8.6vw,36px); gap:1px; opacity:0}
+  .mq.on{opacity:1}
+  .mq-view{-webkit-mask-image:linear-gradient(90deg, transparent 0, transparent 5vw, #000 13vw, #000 calc(100% - 13vw), transparent calc(100% - 5vw), transparent);
+           mask-image:linear-gradient(90deg, transparent 0, transparent 5vw, #000 13vw, #000 calc(100% - 13vw), transparent calc(100% - 5vw), transparent)}
   .mq sup{position:static; font-size:7.5px; letter-spacing:.02em; line-height:1.15; white-space:nowrap}
   .scard-bar{gap:8px; padding:8px var(--pad); flex-wrap:nowrap; white-space:nowrap}
   .scard-kr{display:none}
