@@ -2884,6 +2884,16 @@ html.mf-embed #mfBoxHit{
       post({ type: 'progress', t: 0, instant: true });
     },
 
+    /* the same home pose, but turned back to over `dur` ms instead of jumping:
+       the storefront asks for this when a box leaves the stage */
+    easeHome: function (dur) {
+      if (core.get() >= .02) return;
+      tweening = false;
+      core.stop();
+      ORB.vy = ORB.vp = 0;
+      endOrbit(dur || 620, HOME);
+    },
+
     setProgress: function (t, opts) {
       tweening = false;
       core.stop();

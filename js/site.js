@@ -403,12 +403,30 @@
     else if (d.type === 'done') onDone(d);
   });
 
+  /* a box the visitor has turned and then left goes back to its resting pose —
+     the slightly angled home view it starts in — so it is never found mid-spin
+     when they come back. Never the box on stage, never one under a hand, and
+     never a box that has already opened into its flower. */
+  function restCard(id) {
+    if (!id || id === current) return;
+    if (document.body.classList.contains('shop')) return;
+    const m = mfOf(id);
+    if (!m || !m.orbit) return;
+    const o = m.orbit();
+    if (o.drag || o.mode === 'flower') return;
+    if (m.getProgress && m.getProgress() > 0.02) return;
+    if (m.easeHome) m.easeHome(620);
+    else if (m.resetHome) m.resetHome();
+  }
+
   function setProduct(id, { scroll = false } = {}) {
     if (!PRODUCTS[id]) return;
+    const prev = current;
     current = id;
     paintStage(id);
     ensureFrame(id);
     activateFrame(id);
+    if (prev && prev !== id) restCard(prev);
     if (!shopId) {
       const rec = frames[id];
       showPrompt(!!(rec && rec.ready));
@@ -504,8 +522,8 @@
         <div class="shop-hd">[ styling · 실물 연출 ]</div>
         <div class="look-grid">
           ${[1,2,3,4,5,6].map((n) => `
-            <button class="look-item" type="button" data-look="assets/img/look-0${n}.webp?v=1796664187" aria-label="연출 이미지 ${n} 크게 보기">
-              <img src="assets/img/look-0${n}.webp?v=1796664187" alt="marine flower 실물 연출 ${n}" loading="lazy" />
+            <button class="look-item" type="button" data-look="${n - 1}" aria-label="연출 이미지 ${n} 크게 보기">
+              <img src="assets/img/look-0${n}.webp?v=1796693833" alt="marine flower 실물 연출 ${n}" loading="lazy" />
             </button>
           `).join('')}
         </div>
@@ -658,18 +676,192 @@
     if (p) p.addEventListener('click', () => openShop(c.dataset.p));
   });
 
+  /* ------------------------------------------------------ styling lightbox
+     The six styling shots open enlarged and can be walked through: swipe on a
+     phone, the ‹ › edges or the arrow keys on a desktop, Esc / a tap to close. */
+  const LOOKS = [1, 2, 3, 4, 5, 6].map((n) => `assets/img/look-0${n}.webp?v=1796693833`);
+  const LOOK_MS = 320;
+  const LOOK_EASE = 'cubic-bezier(.22,.68,.28,1)';
+
   const lookModal = document.createElement('div');
   lookModal.className = 'look-modal';
-  lookModal.innerHTML = '<button class="look-close" type="button" aria-label="닫기">×</button><img alt="실물 연출 확대" />';
+  lookModal.setAttribute('role', 'dialog');
+  lookModal.setAttribute('aria-modal', 'true');
+  lookModal.setAttribute('aria-label', '실물 연출 사진 크게 보기');
+  lookModal.innerHTML = `
+    <button class="look-close" type="button" aria-label="닫기">×</button>
+    <div class="look-stage">
+      <div class="look-slide"><img alt="" draggable="false" /></div>
+      <div class="look-slide"><img alt="" draggable="false" /></div>
+    </div>
+    <button class="look-nav look-prev" type="button" aria-label="이전 사진">‹</button>
+    <button class="look-nav look-next" type="button" aria-label="다음 사진">›</button>
+    <div class="look-count"><b>1</b><i> / ${LOOKS.length}</i></div>`;
   document.body.appendChild(lookModal);
-  const lookImg = lookModal.querySelector('img');
-  lookModal.addEventListener('click', () => lookModal.classList.remove('on'));
+  const lookStage = lookModal.querySelector('.look-stage');
+  const lookSlides = $$('.look-slide', lookModal);
+  const lookCount = lookModal.querySelector('.look-count b');
+  const lookPrev = lookModal.querySelector('.look-prev');
+  const lookNext = lookModal.querySelector('.look-next');
+  let lookIdx = 0;        // photo shown now
+  let lookFront = 0;      // which of the two layers holds it
+  let lookOpen = false;
+  let lookBusy = false;   // a slide is animating
+  let lookQueued = 0;     // a press that arrived mid-slide
+  let lookDrag = null;
+  let lookSwiped = false; // a swipe just ran, so swallow the click behind it
+  const lookW = () => lookStage.clientWidth || 1;
+
+  function lookLabel(i) { return `marine flower 실물 연출 ${i + 1}`; }
+
+  function lookOpenAt(i) {
+    lookIdx = (i + LOOKS.length) % LOOKS.length;
+    lookFront = 0;
+    lookSlides.forEach((s, k) => {
+      s.style.transition = 'none';
+      s.style.transform = 'translate3d(0,0,0)';
+      s.style.opacity = k === 0 ? '1' : '0';
+    });
+    const im = lookSlides[0].querySelector('img');
+    im.src = LOOKS[lookIdx];
+    im.alt = lookLabel(lookIdx);
+    lookCount.textContent = lookIdx + 1;
+    lookBusy = false;
+    lookQueued = 0;
+    lookDrag = null;
+    lookSwiped = false;
+    lookOpen = true;
+    const sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty('--look-sbw', (sbw > 0 ? sbw : 0) + 'px');
+    document.documentElement.classList.add('look-open');
+    lookModal.classList.add('on');
+  }
+
+  function lookClose() {
+    if (!lookOpen) return;
+    lookOpen = false;
+    lookDrag = null;
+    lookBusy = false;
+    lookModal.classList.remove('on');
+    document.documentElement.classList.remove('look-open');
+  }
+
+  function lookSettle(dir) {
+    const w = lookW();
+    const out = lookSlides[lookFront];
+    const inn = lookSlides[1 - lookFront];
+    const nextIdx = (lookIdx + dir + LOOKS.length) % LOOKS.length;
+    lookBusy = true;
+    lookCount.textContent = nextIdx + 1;
+    out.style.transition = `transform ${LOOK_MS}ms ${LOOK_EASE}`;
+    inn.style.transition = `transform ${LOOK_MS}ms ${LOOK_EASE}`;
+    out.style.transform = `translate3d(${-dir * w}px,0,0)`;
+    inn.style.transform = 'translate3d(0,0,0)';
+    setTimeout(() => {
+      out.style.transition = 'none';
+      out.style.transform = 'translate3d(0,0,0)';
+      out.style.opacity = '0';
+      lookIdx = nextIdx;
+      lookFront = 1 - lookFront;
+      lookBusy = false;
+      if (lookQueued) { const q = lookQueued; lookQueued = 0; lookGo(q); }
+    }, LOOK_MS + 20);
+  }
+
+  function lookSnapBack(dir) {
+    const out = lookSlides[lookFront];
+    const inn = lookSlides[1 - lookFront];
+    lookBusy = true;
+    out.style.transition = `transform ${LOOK_MS}ms ${LOOK_EASE}`;
+    inn.style.transition = `transform ${LOOK_MS}ms ${LOOK_EASE}`;
+    out.style.transform = 'translate3d(0,0,0)';
+    inn.style.transform = `translate3d(${dir * lookW()}px,0,0)`;
+    setTimeout(() => {
+      inn.style.transition = 'none';
+      inn.style.opacity = '0';
+      lookBusy = false;
+    }, LOOK_MS + 20);
+  }
+
+  function lookGo(dir) {
+    if (!lookOpen) return;
+    if (lookBusy) { lookQueued = dir; return; }
+    const ni = (lookIdx + dir + LOOKS.length) % LOOKS.length;
+    const inn = lookSlides[1 - lookFront];
+    const im = inn.querySelector('img');
+    im.src = LOOKS[ni];
+    im.alt = lookLabel(ni);
+    inn.style.transition = 'none';
+    inn.style.transform = `translate3d(${dir * lookW()}px,0,0)`;
+    inn.style.opacity = '1';
+    void inn.offsetWidth;
+    lookSettle(dir);
+  }
+
+  lookPrev.addEventListener('click', (e) => { e.stopPropagation(); lookGo(-1); });
+  lookNext.addEventListener('click', (e) => { e.stopPropagation(); lookGo(1); });
+  lookModal.addEventListener('click', (e) => {
+    if (e.target.closest('.look-nav')) return;
+    if (lookSwiped) { lookSwiped = false; return; }
+    lookClose();
+  });
+
+  lookModal.addEventListener('touchstart', (e) => {
+    if (!lookOpen || lookBusy || e.touches.length !== 1) { lookDrag = null; return; }
+    const t = e.touches[0];
+    lookDrag = { x: t.clientX, y: t.clientY, dx: 0, dir: 0, axis: '' };
+    lookSwiped = false;
+  }, { passive: true });
+
+  lookModal.addEventListener('touchmove', (e) => {
+    if (!lookOpen || !lookDrag || e.touches.length !== 1) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    lookDrag.dx = t.clientX - lookDrag.x;
+    const dy = t.clientY - lookDrag.y;
+    if (!lookDrag.axis) {
+      if (Math.abs(lookDrag.dx) < 8 && Math.abs(dy) < 8) return;
+      lookDrag.axis = Math.abs(lookDrag.dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if (lookDrag.axis !== 'x' || lookBusy) return;
+    const dir = lookDrag.dx < 0 ? 1 : -1;
+    if (!lookDrag.dir) {
+      lookDrag.dir = dir;
+      const ni = (lookIdx + dir + LOOKS.length) % LOOKS.length;
+      const inn = lookSlides[1 - lookFront];
+      const im = inn.querySelector('img');
+      im.src = LOOKS[ni];
+      im.alt = lookLabel(ni);
+      inn.style.transition = 'none';
+      inn.style.opacity = '1';
+    }
+    const w = lookW();
+    const d = Math.max(-w, Math.min(w, lookDrag.dx));
+    lookSlides[lookFront].style.transition = 'none';
+    lookSlides[1 - lookFront].style.transition = 'none';
+    lookSlides[lookFront].style.transform = `translate3d(${d}px,0,0)`;
+    lookSlides[1 - lookFront].style.transform = `translate3d(${d + dir * w}px,0,0)`;
+  }, { passive: false });
+
+  function lookEndDrag(cancel) {
+    if (!lookOpen || !lookDrag) return;
+    const d = lookDrag;
+    lookDrag = null;
+    if (d.axis !== 'x' || !d.dir) return;
+    if (cancel) { lookSnapBack(d.dir); return; }
+    const far = Math.abs(d.dx) > Math.min(lookW() * 0.16, 80);
+    if (far) { lookSwiped = true; lookSettle(d.dir); }
+    else lookSnapBack(d.dir);
+  }
+  lookModal.addEventListener('touchend', () => lookEndDrag(false), { passive: true });
+  lookModal.addEventListener('touchcancel', () => lookEndDrag(true), { passive: true });
+  /* the page behind must not scroll under the lightbox */
+  lookModal.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
 
   shopIn.addEventListener('click', (e) => {
     const lk = e.target.closest('[data-look]');
     if (lk) {
-      lookImg.src = lk.dataset.look;
-      lookModal.classList.add('on');
+      lookOpenAt(Number(lk.dataset.look) || 0);
       return;
     }
     const updateShopLine = () => {
@@ -907,6 +1099,12 @@
 
   /* -------------------------------------------------------------- keyboard */
   document.addEventListener('keydown', (e) => {
+    if (lookOpen) {
+      if (e.key === 'Escape') { lookClose(); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); lookGo(-1); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); lookGo(1); return; }
+      return;
+    }
     if (e.key !== 'Escape') return;
     if (modal.classList.contains('on')) closeCheckout();
     else if (drawer.classList.contains('on')) closeCart();
@@ -934,7 +1132,7 @@
           m.resume?.();
         } else {
           m.pause?.();
-          if (!document.body.classList.contains('shop') && !closing) m.resetHome?.();
+          if (!document.body.classList.contains('shop')) restCard(id);
         }
       });
     }, { threshold: 0.04 });
@@ -1042,7 +1240,7 @@
       id: 'left',
       pos: '01 / 04 · LEFT WING',
       kw: 'NAJEON FOR YOUNG LONG · 나전 복원 · 접근성',
-      img: 'assets/img/wing-art-left.png?v=1796664187',
+      img: 'assets/img/wing-art-left.png?v=1796693833',
       title: '일상 속 나전의 현대적 복원',
       desc: '우리 일상에서 점차 멀어진 전통 나전(자개) 공예를 누구나 부담 없이 만날 수 있도록 복원했습니다. najeon for young long이라는 슬로건 아래, 복잡한 제작·유통 공정을 가벼운 플랫팩 키트로 단순화해 합리적인 가격과 쉬운 접근성을 함께 제공합니다.',
     },
@@ -1050,7 +1248,7 @@
       id: 'bottom',
       pos: '02 / 04 · BOTTOM FLAP',
       kw: 'TRADITIONAL NAJEON · 전통 나전',
-      img: 'assets/img/wing-art-bottom.png?v=1796664187',
+      img: 'assets/img/wing-art-bottom.png?v=1796693833',
       title: '전통 나전',
       desc: '전통 방식 그대로 나전을 깎아 낸 뒤 종이 위에 얹어, 접착제 없이 손끝으로 끼워 맞추며 나전의 빛을 직접 완성하는 조립 경험을 담았습니다.',
     },
@@ -1058,7 +1256,7 @@
       id: 'top',
       pos: '03 / 04 · TOP FLAP',
       kw: 'SHIN SAIMDANG · CHOECHUNGDO · 신사임당 초충도',
-      img: 'assets/img/wing-art-top.png?v=1796664187',
+      img: 'assets/img/wing-art-top.png?v=1796693833',
       title: '신사임당의 초충도에서 받은 영감',
       desc: '조선 중기 신사임당의 초충도(草蟲圖)가 지닌 담백한 구도와 생명력에서 영감을 받아 디자인했습니다. 여백 속에서 조용히 피어나는 풀과 꽃, 곤충의 정갈한 시선을 현대적인 선화로 재해석했습니다.',
     },
@@ -1066,7 +1264,7 @@
       id: 'right',
       pos: '04 / 04 · RIGHT WING',
       kw: 'PURPOSE',
-      img: 'assets/img/wing-art-right.png?v=1796664187',
+      img: 'assets/img/wing-art-right.png?v=1796693833',
       title: 'Gift · Interior · Proposal',
       desc: 'Gift — 시들지 않는 꽃과 자개 빛으로 오래 기억되는 선물 / Interior — 물 주기나 관리 없이 책상·선반에 두는 조형 오브제 / Proposal — 마음을 건네는 특별한 날 진심을 오래 간직하는 프로포즈 용도로 제안합니다.',
     },
