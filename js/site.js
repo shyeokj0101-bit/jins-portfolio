@@ -193,6 +193,7 @@
     const active = mqItems.find((b) => !b.dataset.copy && b.dataset.p === current)
                 || mqItems.find((b) => b.dataset.p === current);
     if (!view || !active) return;
+    if (view.scrollLeft) view.scrollLeft = 0;
     const dx = Math.round(view.clientWidth / 2 - (active.offsetLeft + active.offsetWidth / 2));
     mqTrack.style.transition = animate && !reduced() ? '' : 'none';
     mqTrack.style.transform = `translate3d(${dx}px, 0, 0)`;

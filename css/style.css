@@ -155,7 +155,10 @@ a{color:inherit; text-decoration:none}
 }
 .marquee{overflow:hidden}
 .mq-view{
+  /* clip, not hidden: a hidden box is still a scroll box, so focusing a
+     neighbour scrolled it and knocked the centred title off centre */
   overflow:hidden;
+  overflow:clip;
   /* wide enough that the 1.5×-larger titles keep their three-name window */
   max-width:min(100%, 1200px); margin:0 auto;
   -webkit-mask-image:linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
