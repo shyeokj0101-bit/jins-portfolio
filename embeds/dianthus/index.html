@@ -1932,7 +1932,29 @@ function drawFlower(view, s, dpr, p) {
          before everything, they never take part in the BSP */
       if (pl.first) firstItems.push(item);
       else if (piece.group === "petals") { item.prio = 0; faceItems.push(item); }
-      else if (pl.prong) { item.prio = 1; faceItems.push(item); }
+      else if (pl.prong) {
+        /* the eight 윗날개(술): a black 1.5 mm hardboard tab.
+           Its rim band needs to know which way each cut edge
+           faces, so the plate keeps its own surface normal, its
+           winding sign and its face tone. */
+        item.hard = true;
+        item.nW = nW;
+        item.faceC = pl.color;
+        item.faceS = shade;
+        const cxm = mid.reduce((q, v) => q + v[0], 0) / mid.length;
+        const cym = mid.reduce((q, v) => q + v[1], 0) / mid.length;
+        const czm = mid.reduce((q, v) => q + v[2], 0) / mid.length;
+        let vote = 0;
+        for (let q = 0; q < mid.length; q++) {
+          const a1 = mid[q], b1 = mid[(q + 1) % mid.length];
+          const e0 = b1[0] - a1[0], e1 = b1[1] - a1[1], e2 = b1[2] - a1[2];
+          const x0 = nW[1] * e2 - nW[2] * e1, y0 = nW[2] * e0 - nW[0] * e2, z0 = nW[0] * e1 - nW[1] * e0;
+          const l0 = Math.hypot(x0, y0, z0) || 1;
+          vote += ((x0 / l0) * (a1[0] - cxm) + (y0 / l0) * (a1[1] - cym) + (z0 / l0) * (a1[2] - czm)) >= 0 ? 1 : -1;
+        }
+        item.sgn = vote >= 0 ? 1 : -1;
+        item.prio = 1; faceItems.push(item);
+      }
       else bodyItems.push(item);
 
     }
@@ -1974,6 +1996,82 @@ function drawFlower(view, s, dpr, p) {
     const F = face, B = back;
     const vis = it.useF ? face : back;
     const m = F.length;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if (it.hard) {
+      /* ---- the 술: a black 1.5 mm hardboard tab ------------------------
+         A black plate that faces away from the light sits on the ambient
+         floor, so its face, its cut edge and its shadow used to merge into
+         one flat black silhouette — a foil cut-out.  Paint it as a board:
+         the tight contact shadow first, then the rim band in six steps of
+         light (one per cut edge), then the face as a matte gradient, then one
+         crisp bevel along the lit contour.  The 1.5 mm thickness then reads
+         at every angle without a tone jumping as the turntable turns. */
+      ctx.beginPath();
+      ctx.moveTo(vis[0][0], vis[0][1]);
+      for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
+      ctx.closePath();
+      ctx.shadowColor = "rgba(6,7,10,.46)";
+      ctx.shadowBlur = 3.2 * dpr / s;
+      ctx.shadowOffsetX = 1 * dpr / s; ctx.shadowOffsetY = 1.35 * dpr / s;
+      ctx.fillStyle = "rgba(6,7,10,.34)";
+      ctx.fill();
+      ctx.shadowColor = "rgba(0,0,0,0)"; ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+      const nW = it.nW, sg = it.sgn;
+      const rimQ = [[], [], [], [], [], []], bev = [];
+      let bevA = 0;
+      for (let k = 0; k < m; k++) {
+        const j = (k + 1) % m;
+        const a3 = it.poly[k], b3 = it.poly[j];
+        const e0 = b3[0] - a3[0], e1 = b3[1] - a3[1], e2 = b3[2] - a3[2];
+        const x0 = nW[1] * e2 - nW[2] * e1, y0 = nW[2] * e0 - nW[0] * e2, z0 = nW[0] * e1 - nW[1] * e0;
+        const l0 = Math.hypot(x0, y0, z0) || 1;
+        const nc = toCam([x0 / l0 * sg, y0 / l0 * sg, z0 / l0 * sg]);
+        const dif = Math.max(0, nc[0] * LX + nc[1] * LY + nc[2] * LZ);
+        /* six steps, not three: a coarse step would let an edge jump a whole
+           tone while the turntable turns and read as a flicker */
+        const st = Math.min(5, Math.round(dif * 5));
+        if (!isCutEdge(it, k)) rimQ[st].push([F[k], B[k], B[j], F[j]]);
+        if (dif > .18) { bev.push([vis[k], vis[j]]); if (dif > bevA) bevA = dif; }
+      }
+      /* a cut hardboard edge is the board's own core: darker than the printed
+         face on the shadow side, but it catches the studio light on the side
+         that turns into it — that lit 1.5 mm band is what reads as thickness */
+      const R0 = [40, 43, 50], R1 = [80, 85, 97];
+      for (let bi = 0; bi < 6; bi++) {
+        if (!rimQ[bi].length) continue;
+        const f6 = bi / 5;
+        ctx.beginPath();
+        for (const q of rimQ[bi]) {
+          ctx.moveTo(q[0][0], q[0][1]);
+          ctx.lineTo(q[1][0], q[1][1]);
+          ctx.lineTo(q[2][0], q[2][1]);
+          ctx.lineTo(q[3][0], q[3][1]);
+          ctx.closePath();
+        }
+        ctx.fillStyle = rgba([R0[0] + (R1[0] - R0[0]) * f6, R0[1] + (R1[1] - R0[1]) * f6, R0[2] + (R1[2] - R0[2]) * f6], 1, it.alpha);
+        ctx.fill();
+      }
+      /* the face: matte black hardboard, light falling across the tab */
+      ctx.beginPath();
+      ctx.moveTo(vis[0][0], vis[0][1]);
+      for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
+      ctx.closePath();
+      const fg = ctx.createLinearGradient(it.gb[0], it.gb[1], it.gb[2], it.gb[3]);
+      fg.addColorStop(0, rgba(it.faceC, it.faceS * 1.42, it.alpha));
+      fg.addColorStop(1, rgba(it.faceC, it.faceS * .94, it.alpha));
+      ctx.fillStyle = fg; ctx.fill();
+      ctx.strokeStyle = fg; ctx.lineWidth = w2; ctx.stroke();
+      /* one crisp bevel along the contour the light reaches: the soft rounded
+         edge of a die-cut board, never a drawn black line */
+      if (bev.length) {
+        ctx.beginPath();
+        for (const q of bev) { ctx.moveTo(q[0][0], q[0][1]); ctx.lineTo(q[1][0], q[1][1]); }
+        ctx.strokeStyle = rgba([198, 202, 214], Math.max(0, (bevA - .18) / .82) * .40, it.alpha);
+        ctx.lineWidth = Math.max(.75, 1.05 * dpr / s);
+        ctx.stroke();
+      }
+    } else {
     /* 1) board thickness — the rim band, only along edges the board has: a
           BSP cut runs through the middle of the plate and is never inked */
     ctx.beginPath();
@@ -1996,17 +2094,9 @@ function drawFlower(view, s, dpr, p) {
     ctx.moveTo(vis[0][0], vis[0][1]);
     for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
     ctx.closePath();
-    ctx.lineJoin = "round"; ctx.lineCap = "round";
-    if (it.prio === 1) {
-      /* the eight 윗날개(술) cast a short shadow on the 자개 they ride over */
-      ctx.shadowColor = "rgba(6,7,10,.50)";
-      ctx.shadowBlur = 4.5 * dpr / s;
-      ctx.shadowOffsetX = 1 * dpr / s; ctx.shadowOffsetY = 1.6 * dpr / s;
-    }
     ctx.fillStyle = it.fill; ctx.fill();
     ctx.strokeStyle = it.fill; ctx.lineWidth = w2; ctx.stroke();
-    ctx.shadowColor = "rgba(0,0,0,0)"; ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    }
     /* 3) the 자개 inlay, clipped by the same planes as its petal, so no rib
           can ever slice it while the flower turns */
     if (it.decor) {
