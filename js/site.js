@@ -1324,7 +1324,7 @@
       kw: 'PURPOSE',
       img: 'assets/img/wing-art-right.png?v=1796693833',
       title: 'Gift · Interior · Proposal',
-      desc: 'Gift — 시들지 않는 꽃과 자개 빛으로 오래 기억되는 선물\nInterior — 물 주기나 관리 없이 책상·선반에 두는 조형 오브제\nProposal — 마음을 건네는 특별한 날 진심을 오래 간직하는 프로포즈 용도로 제안합니다.',
+      desc: 'Gift — 시들지 않는 꽃과 자개 빛으로 오래 기억되는 선물을 전합니다.\nInterior — 물 주기나 관리 없이 책상\u2060·\u2060선반에 두는 조형 오브제로 곁에 둡니다.\nProposal — 마음을 건네는 특별한 날 진심을 오래 간직하는 프로포즈 용도로 제안합니다.',
     },
   ];
   const wingModal = document.getElementById('wingModal');
@@ -1356,6 +1356,7 @@
       wingImg.alt = w.title;
       wingKw.textContent = w.kw;
       wingTitle.textContent = w.title;
+      wingDesc.classList.toggle('is-purpose', w.id === 'right');
       wingDesc.textContent = '';
       (w.desc || '').split('\n').forEach((line) => {
         const el = document.createElement('span');

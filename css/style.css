@@ -1593,6 +1593,9 @@ body.is-wing #wingModal{display:block}
 .wm-desc{font-size:15px; line-height:1.85; color:rgba(246,244,239,.82); margin:0 0 16px}
 .wm-desc-line{display:block}
 .wm-desc-line + .wm-desc-line{margin-top:.5em}
+/* PURPOSE: break between words only, then even out the two lines of each item */
+.wm-desc.is-purpose{word-break:keep-all; overflow-wrap:break-word}
+.wm-desc.is-purpose .wm-desc-line{text-wrap:balance}
 @media (max-width:860px){
   .wm-body{grid-template-columns:1fr}
   .wm-art{min-height:280px}
