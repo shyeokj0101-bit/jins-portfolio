@@ -1591,6 +1591,8 @@ body.is-wing #wingModal{display:block}
   .wm-title{font-size:clamp(21px,2.25vw,30px); white-space:nowrap}
 }
 .wm-desc{font-size:15px; line-height:1.85; color:rgba(246,244,239,.82); margin:0 0 16px}
+.wm-desc-line{display:block}
+.wm-desc-line + .wm-desc-line{margin-top:.5em}
 @media (max-width:860px){
   .wm-body{grid-template-columns:1fr}
   .wm-art{min-height:280px}
