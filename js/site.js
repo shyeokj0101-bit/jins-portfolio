@@ -120,6 +120,14 @@
   const STEPS = ['morning-glory', 'dianthus', 'celosia'];
   const BUILD = Date.now().toString(36);
 
+  /* KakaoTalk's in-app browser is a WKWebView that drops `scroll-snap-stop: always`
+     on a nested snap target, so the showcase needs a stop of its own there (see
+     kSnapWatch below). Nothing outside KakaoTalk changes: the plate geometry and
+     every repair hang off `html.is-kakao`, which the head script sets before the
+     first paint. */
+  const KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
+  if (KAKAO) document.documentElement.classList.add('is-kakao');
+
   let current = 'morning-glory';
   let shopId = null;
   let closing = false;
@@ -128,6 +136,11 @@
   let shopAddonQty = 1;
   let booted = false;
   let programmaticUntil = 0;
+  /* KakaoTalk only: the plate a touch began on, and whether that gesture may still
+     be caught once at the plate in between */
+  let kStart = -1;
+  let kArmed = false;
+  let kTimer = 0;
   let mqItems = [];
   let mqFirst = true;
   let preloadT = 0;
@@ -249,8 +262,68 @@
     const c = cards[Math.min(cards.length - 1, Math.max(0, i))];
     if (!c) return;
     const y = Math.round(c.getBoundingClientRect().top + window.scrollY - stickyTop() - marqueeBar.offsetHeight);
+    kArmed = false;   /* a move we asked for is never a swipe to be caught */
     programmaticUntil = performance.now() + (smooth ? 1200 : 300);
     window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+  }
+
+  /* ---- KakaoTalk: one plate per swipe ----------------------------------------
+     The plates snap one to a screen, and `scroll-snap-stop: always` is what makes
+     a fling stop at the next plate instead of running through it. KakaoTalk's
+     WKWebView drops that stop, so a single swipe from Morning Glory flies over
+     Dianthus and comes to rest on Celosia (the two ends only stop because the page
+     runs out). The gesture's start is known, so when the scroll first shows it has
+     gone a third of a plate past the in-between plate's snap point, one smooth
+     scroll back to that point takes the momentum — the stop a working
+     scroll-snap-stop would have made. It happens once per gesture, never per frame
+     and never while the finger is down; if a very fast fling outruns the check, the
+     same correction is made once the scroll has settled. */
+  function cardSnapTop(i) {
+    const c = cards[Math.min(cards.length - 1, Math.max(0, i))];
+    if (!c) return 0;
+    return Math.round(c.getBoundingClientRect().top + window.scrollY - stickyTop() - marqueeBar.offsetHeight);
+  }
+  function nearestCardIdx() {
+    return Math.max(0, cards.indexOf(activeFromScroll()));
+  }
+  function kSnapCancel() {
+    clearTimeout(kTimer);
+    kTimer = 0;
+    kArmed = false;
+  }
+  function kSnapCatch(dir) {
+    if (!kArmed || kStart < 0) return;
+    const mid = Math.min(cards.length - 1, Math.max(0, kStart + dir));
+    kSnapCancel();
+    if (mid === kStart) return;
+    scrollToCard(mid, true);
+    if (current !== STEPS[mid]) setProduct(STEPS[mid]);
+  }
+  function kSnapWatch() {
+    if (!kArmed || kStart < 0) return;
+    /* the repair is the phone layout only, exactly like css/style.css */
+    if (window.innerWidth >= 920 || document.body.classList.contains('is-brand') || document.body.classList.contains('lock')) { kSnapCancel(); return; }
+    const gap = cardSnapTop(1) - cardSnapTop(0);
+    if (gap > 120) {
+      const y = window.scrollY;
+      const edge = cards.length - 1;
+      if (kStart === 0) {
+        if (y > cardSnapTop(1) + gap * 0.34) { kSnapCatch(1); return; }
+      } else if (kStart === edge) {
+        if (y < cardSnapTop(edge - 1) - gap * 0.34) { kSnapCatch(-1); return; }
+      }
+    }
+    /* where the swipe comes to rest, in case it outran the check above */
+    clearTimeout(kTimer);
+    kTimer = setTimeout(kSnapRest, 170);
+  }
+  function kSnapRest() {
+    kTimer = 0;
+    if (!kArmed || kStart < 0) return;
+    if (performance.now() < programmaticUntil) return;
+    const end = nearestCardIdx();
+    if (Math.abs(end - kStart) >= 2) kSnapCatch(end > kStart ? 1 : -1);
+    else kSnapCancel();
   }
 
   function activeFromScroll() {
@@ -273,6 +346,7 @@
       if (performance.now() < programmaticUntil) return;
       const c = activeFromScroll();
       if (c && c.dataset.p !== current) setProduct(c.dataset.p);
+      if (KAKAO) kSnapWatch();
       if (window.innerWidth < 920) return;
       const mid = window.innerHeight * 0.5;
       cards.forEach((card) => {
@@ -285,6 +359,22 @@
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* KakaoTalk: a swipe is the unit the plates are caught in, so note the plate each
+     touch begins on. Any tap or click (a title, a button, the logo) is not a swipe:
+     it cancels the catch before the handler it belongs to moves the page. */
+  if (KAKAO) {
+    window.addEventListener('touchstart', () => {
+      clearTimeout(kTimer);
+      kTimer = 0;
+      const off = window.innerWidth >= 920 || performance.now() < programmaticUntil
+        || document.body.classList.contains('shop') || document.body.classList.contains('is-brand')
+        || document.body.classList.contains('lock');
+      kArmed = !off;
+      kStart = off ? -1 : nearestCardIdx();
+    }, { passive: true, capture: true });
+    window.addEventListener('click', () => { kArmed = false; }, true);
+  }
 
   /* ---- one viewer per flower, built on demand and kept alive ---- */
   function ensureFrame(id) {
@@ -1206,21 +1296,67 @@
     if (navShop) navShop.classList.toggle('is-on', mode === 'shop');
   }
   const bpLogoStage = document.getElementById('bpLogoStage');
-  let brandColorStopped = false;
-  let brandStopLockUntil = 0;
+  /* ── the stop where the logo has taken its colour ──────────────────────────
+     Scrolling down the logo stage paints the wordmark in its colour; once that
+     colour is full the page should rest there, and only move on when the visitor
+     scrolls again. A 380ms timer that re-called scrollTo on every scroll event did
+     the opposite: it fought the momentum (the shake), then let the page creep down
+     on its own without a new gesture, while the fade behind it was still running.
+     The stop is now held by the gesture that reached it — the fling is stopped
+     once, a drag still on the glass is swallowed, and the page stays at the stop
+     until a new gesture begins: a new touch, or a fresh turn of the wheel after
+     the inertia has died. Scrolling up is never held. */
+  let brandGateArmed = true;    /* the stop may engage once per arrival */
+  let brandGateHeld = false;    /* resting at the stop, waiting for a new gesture */
+  let brandGateY = 0;
+  let brandHoldTimer = 0;
+  let brandWheelAt = 0;
+  let brandWheelPush = 0;
+
+  function releaseBrandGate(keepArmed = true) {
+    brandGateHeld = false;
+    clearTimeout(brandHoldTimer);
+    brandHoldTimer = 0;
+    if (!keepArmed) brandGateArmed = false;
+  }
+  /* one scrollTo is what stops the fling. Where a fling outlives it (a browser
+     whose momentum is not cancelled by a programmatic scroll), the page is not
+     fought frame by frame: the drift only arms a settle check, and once the
+     scroll has been quiet for a moment it is put back on the stop in one smooth
+     move — one correction, not one per event. */
+  function holdBrandGate(y) {
+    brandGateHeld = true;
+    brandGateArmed = false;
+    brandGateY = Math.round(y);
+    brandWheelPush = 0;
+    brandWheelAt = performance.now();
+    clearTimeout(brandHoldTimer);
+    brandHoldTimer = 0;
+    window.scrollTo(0, brandGateY);
+  }
+  function brandGateDrift() {
+    if (!brandGateHeld) return;
+    clearTimeout(brandHoldTimer);
+    brandHoldTimer = setTimeout(() => {
+      brandHoldTimer = 0;
+      if (!brandGateHeld) return;
+      if (Math.abs(window.scrollY - brandGateY) > 2) window.scrollTo({ top: brandGateY, behavior: 'smooth' });
+    }, 110);
+  }
   function updateBrandStage() {
-    if (!bpLogoStage || !document.body.classList.contains('is-brand') || document.body.classList.contains('is-wing')) return;
+    if (!bpLogoStage || !document.body.classList.contains('is-brand') || document.body.classList.contains('is-wing')) {
+      if (brandGateHeld) releaseBrandGate(false);
+      return;
+    }
     const stageTop = bpLogoStage.offsetTop;
     const stopY = stageTop + bpLogoStage.offsetHeight * 0.48;
     const y = window.scrollY;
-    if (y < stageTop + 40) brandColorStopped = false;
-    const now = performance.now();
-    if (now < brandStopLockUntil && y > stopY) {
-      window.scrollTo(0, stopY);
-    } else if (!brandColorStopped && y >= stopY - 4) {
-      brandColorStopped = true;
-      brandStopLockUntil = now + 380;
-      window.scrollTo(0, stopY);
+    if (y <= stageTop + 40) brandGateArmed = true;
+    if (brandGateHeld) {
+      if (y < stopY - 2) releaseBrandGate();   /* moved up: never held */
+      else if (y > brandGateY + 2) brandGateDrift();
+    } else if (brandGateArmed && y >= stopY - 2) {
+      holdBrandGate(stopY);
     }
     const r = bpLogoStage.getBoundingClientRect();
     const span = Math.max(1, bpLogoStage.offsetHeight * 0.48);
@@ -1273,10 +1409,36 @@
     }
   }
   window.addEventListener('scroll', updateBrandStage, { passive: true });
+
+  /* the stop keeps the gesture that reached it: a drag still on the glass, and the
+     wheel's inertia, are swallowed; the next gesture is let through untouched */
+  window.addEventListener('touchstart', () => {
+    if (brandGateHeld) releaseBrandGate();
+  }, { passive: true, capture: true });
+  window.addEventListener('touchmove', (e) => {
+    if (brandGateHeld && e.touches && e.touches.length < 2) e.preventDefault();
+  }, { passive: false, capture: true });
+  window.addEventListener('wheel', (e) => {
+    if (!brandGateHeld) return;
+    const now = performance.now();
+    if (now - brandWheelAt > 180) {        /* a new turn, after the inertia died */
+      brandWheelAt = now;
+      releaseBrandGate();
+      return;
+    }
+    brandWheelAt = now;
+    brandWheelPush += Math.max(0, e.deltaY);
+    if (brandWheelPush > 700) {           /* held and still turning: let it through */
+      releaseBrandGate();
+      return;
+    }
+    e.preventDefault();
+  }, { passive: false, capture: true });
+
   function openBrand({ keepHash = false } = {}) {
     if (document.body.classList.contains('shop')) backToBoxes();
-    brandColorStopped = false;
-    brandStopLockUntil = 0;
+    brandGateArmed = true;
+    releaseBrandGate();
     document.body.classList.add('is-brand');
     if (brandPage) brandPage.hidden = false;
     syncNav('brand');
@@ -1285,6 +1447,7 @@
     updateBrandStage();
   }
   function closeBrand({ keepHash = false } = {}) {
+    releaseBrandGate(false);
     document.body.classList.remove('is-brand');
     if (brandPage) brandPage.hidden = true;
     syncNav('shop');
@@ -1392,8 +1555,7 @@
   function closeWing() {
     document.body.classList.remove('is-wing');
     if (wingModal) wingModal.hidden = true;
-    brandColorStopped = true;
-    brandStopLockUntil = 0;
+    releaseBrandGate(false);   /* returning to where they were: no second stop */
     if (document.body.classList.contains('is-brand')) history.replaceState(null, '', '#brand');
     const dielineEl = document.querySelector('.bp-dieline-stage');
     const targetY = savedBrandScrollY > 120

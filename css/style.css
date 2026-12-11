@@ -260,6 +260,24 @@ a{color:inherit; text-decoration:none}
   .scard{scroll-snap-align:none}
   .scard .stage{scroll-snap-align:start; scroll-snap-stop:always}
 }
+/* ---- KakaoTalk's in-app browser (WKWebView) -----------------------------------
+   A swipe from the first plate ran straight over Dianthus to Celosia: WKWebView
+   inside KakaoTalk drops `scroll-snap-stop: always` on the nested stage, so the
+   middle plate — the only snap point that is not an end of the page — was skipped.
+   Two things put that stop back, and only there.
+   1. the plate itself carries the snap: one plate per snap area, each exactly the
+      snapport, so there is a single resting place per plate. The 88px of paper a
+      plate keeps past the screen only exists for iOS 26's floating translucent
+      toolbar, which KakaoTalk does not have (its own bars sit outside the web
+      view), so the tail is dropped here instead of offering a second resting spot.
+   2. js/site.js catches the fling at the plate in between (kSnapWatch).
+   Everything else — Safari, Chrome, desktop — keeps the rules above untouched. */
+@media (max-width:919px), (hover:none) and (pointer:coarse){
+  html.is-kakao{--bar-ext:0px}
+  html.is-kakao .scard{scroll-snap-align:start; scroll-snap-stop:always}
+  html.is-kakao .scard .stage{scroll-snap-align:none; scroll-snap-stop:normal}
+  html.is-kakao body.shop .scard{scroll-snap-align:none}
+}
 .scard .stage{flex:1; height:auto; min-height:0; background:#282b32; overflow:visible; overflow-x:clip}
 body.shop .scard .stage{overflow:hidden}
 .scard .stage-frame{transform:scale(.99); transform-origin:50% 48%; transition:transform .5s cubic-bezier(.22,.68,.28,1), opacity .45s ease, inset .62s cubic-bezier(.22,.68,.28,1)}

@@ -12,9 +12,13 @@
 <link rel="icon" href="assets/favicon.svg" />
 <link rel="preload" href="assets/fonts/EBGaramond-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/NotoSerifKR-var.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=1796838500" />
+<link rel="stylesheet" href="css/style.css?v=1796985792" />
 <script>
 (function(){
+  /* KakaoTalk's in-app browser gets a scroll-snap repair of its own (css/style.css
+     and js/site.js); the class goes on here, before the first paint, so the plate
+     never grows and shrinks under the viewer's eye. */
+  if(/KAKAOTALK/i.test(navigator.userAgent)) document.documentElement.classList.add('is-kakao');
   var h=location.hash||'';
   if(h.indexOf('#shop/')===0||h==='#brand'||h.indexOf('#wing-')===0){
     document.documentElement.classList.add('boot-hold');
@@ -462,6 +466,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=1796838500"></script>
+<script src="js/site.js?v=1796985792"></script>
 </body>
 </html>
