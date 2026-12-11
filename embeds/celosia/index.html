@@ -1259,31 +1259,19 @@ const FLOWER_PIECES = (() => {
   const C_STEM = [88, 91, 104], C_RIB = [82, 85, 98], C_PET = [92, 95, 108], C_EDGE = [30, 31, 38];
   const PEARL_C = [246, 244, 239];
 
-  function rawPlate(piece, poly3, n, color, edge, inlay, inlayColor, onF, first, rank, bias, cutEdges) {
+  function rawPlate(piece, poly3, n, color, edge, inlay, inlayColor, onF, first, rank, bias) {
     const h = HALF_T;
     const F = poly3.map(q => [q[0] + n[0] * h, q[1] + n[1] * h, q[2] + n[2] * h]);
     const B = poly3.map(q => [q[0] - n[0] * h, q[1] - n[1] * h, q[2] - n[2] * h]);
     piece.plates.push({ F, B, n, color, edge, inlay: inlay || null,
       inlayColor: inlayColor || PEARL_C, inlayOnF: !!onF, first: !!first, prong: false,
-      rank: rank || 0, bias: bias || 0, cutEdges: cutEdges || null });
+      rank: rank || 0, bias: bias || 0 });
   }
-  function planePlate(piece, ang, poly, dy, color, edge, rank, bias, cutW) {
+  function planePlate(piece, ang, poly, dy, color, edge, rank, bias) {
     const cA = Math.cos(ang), sA = Math.sin(ang);
     const n = [-sA, 0, cA];
     const map = (w, y) => [w * cA * MM, (y + dy) * MM, w * sA * MM];
-    /* a split line is a cut WE made to sort one board as three fragments: it is
-       not an edge of the board, so its 1.2 mm rim must never be inked there */
-    let cutEdges = null;
-    if (cutW && cutW.length) {
-      cutEdges = poly.map((q, i) => {
-        const r = poly[(i + 1) % poly.length];
-        for (let c = 0; c < cutW.length; c++) {
-          if (Math.abs(q[0] - cutW[c]) < 1e-6 && Math.abs(r[0] - cutW[c]) < 1e-6) return 1;
-        }
-        return 0;
-      });
-    }
-    rawPlate(piece, poly.map(([w, y]) => map(w, y)), n, color, edge, null, null, false, false, rank, bias, cutEdges);
+    rawPlate(piece, poly.map(([w, y]) => map(w, y)), n, color, edge, null, null, false, false, rank, bias);
     return map;
   }
   /* keep the part of a simple polygon on one side of the vertical line x = x0 */
@@ -1305,9 +1293,9 @@ const FLOWER_PIECES = (() => {
      that stands through a petal's slit can be painted over that petal's 자개
      face while the parts behind the flower still sort by depth */
   function planePlateSplit(piece, ang, poly, dy, color, edge) {
-    planePlate(piece, ang, clipHalf(poly, -18, false), dy, color, edge, 0, .018, [-18]);
-    planePlate(piece, ang, clipHalf(clipHalf(poly, -18, true), 18, false), dy, color, edge, 0, .0001, [-18, 18]);
-    planePlate(piece, ang, clipHalf(poly, 18, true), dy, color, edge, 0, .018, [18]);
+    planePlate(piece, ang, clipHalf(poly, -18, false), dy, color, edge, 0, .018);
+    planePlate(piece, ang, clipHalf(clipHalf(poly, -18, true), 18, false), dy, color, edge, 0, .0001);
+    planePlate(piece, ang, clipHalf(poly, 18, true), dy, color, edge, 0, .018);
   }
 
   /* ---- 1 stem + 3 cross Y-ribs, standing at 0 / 45 / 90 / 135° -------- */
@@ -1804,11 +1792,7 @@ function drawFlower(view, s, dpr, p) {
         gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.color, shade * .62, a),
-        inlayColor: pl.inlayColor, alpha: a, nC: nv, cutEdges: pl.cutEdges,
-        /* only the eight 구름 petals carry the 1.2 mm cut edge: on the four
-           vertical boards (stem, three Y-ribs) that rim ran down the flower's
-           body as a long thin vertical line over its neighbours */
-        rimBand: piece.group === "petals"
+        inlayColor: pl.inlayColor, alpha: a, nC: nv
       };
       /* the dark floor of the pod is the floor of the cup: painted before
          everything, it never takes part in the BSP */
@@ -1919,7 +1903,6 @@ function drawFlower(view, s, dpr, p) {
     ctx.beginPath();
     let band = false;
     for (let k = 0; k < m; k++) {
-      if (it.cutEdges && it.cutEdges[k]) continue;
       const j = (k + 1) % m, a0 = it.poly[k], b0 = it.poly[j];
       const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2];
       const mx = ey * nz - ez * ny, my = ez * nx - ex * nz, mz = ex * ny - ey * nx;
@@ -1931,7 +1914,7 @@ function drawFlower(view, s, dpr, p) {
       ctx.lineTo(F[j][0], F[j][1]);
       band = true;
     }
-    if (band && it.rimBand) { ctx.fillStyle = it.edge; ctx.fill(); }
+    if (band) { ctx.fillStyle = it.edge; ctx.fill(); }
     /* 2) the face the camera sees, stroked with its own colour so the seam
           between two fragments of one board never shows */
     ctx.beginPath();
