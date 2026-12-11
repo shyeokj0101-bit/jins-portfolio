@@ -144,6 +144,11 @@
   let kRestIdx = -1;    /* the plate the page last came to rest on */
   let kQuiet = false;   /* the scroll is at rest, no gesture in progress */
   let kQuietT = 0;
+  let kFinger = false;  /* a finger is still on the glass: the page is the user's */
+  let kPassed = 0;      /* the plate in between this gesture has already reached (+1 down, -1 up) */
+  let kPrevY = -1;      /* the scroll position the previous frame of this gesture left at */
+  let kPinT = 0;        /* the short hold that keeps a caught plate still */
+  let kPinSeq = 0;
   let mqItems = [];
   let mqFirst = true;
   let preloadT = 0;
@@ -266,6 +271,7 @@
     if (!c) return;
     const y = Math.round(c.getBoundingClientRect().top + window.scrollY - stickyTop() - marqueeBar.offsetHeight);
     kArmed = false;   /* a move we asked for is never a swipe to be caught */
+    kPinEnd();        /* and it owns the page from here, not a hold we left behind */
     programmaticUntil = performance.now() + (smooth ? 1200 : 300);
     window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
   }
@@ -275,12 +281,18 @@
      a fling stop at the next plate instead of running through it. KakaoTalk's
      WKWebView drops that stop, so a single swipe from Morning Glory flies over
      Dianthus and comes to rest on Celosia (the two ends only stop because the page
-     runs out). The gesture's start is known, so when the scroll first shows it has
-     gone a third of a plate past the in-between plate's snap point, one smooth
-     scroll back to that point takes the momentum — the stop a working
-     scroll-snap-stop would have made. It happens once per gesture, never per frame
-     and never while the finger is down; if a very fast fling outruns the check, the
-     same correction is made once the scroll has settled. */
+     runs out). The gesture's start is known, so the swipe is caught at the plate in
+     between — and caught *where that plate is*, not a third of a plate past it:
+     the moment the scroll reaches the plate it is set down exactly there
+     (kSnapStop, an instant set plus a short hold) and the fling has nothing left to
+     carry it. A smooth scroll back from further on was what the user saw as
+     "여기서 한번 멈추고": the momentum died at the catch point, the page hung there
+     with the next box peeking out, and only then slid to the plate. It happens once
+     per gesture, never per frame and never under a finger that is still dragging —
+     such a swipe is caught the moment the finger lifts, while the page is still
+     near the plate; a drag that carried a whole plate further is not snatched back
+     under the finger, and if it comes to rest a plate on the settle check returns
+     it as before (kSnapRest). */
   function cardSnapTop(i) {
     const c = cards[Math.min(cards.length - 1, Math.max(0, i))];
     if (!c) return 0;
@@ -294,12 +306,49 @@
     kTimer = 0;
     kArmed = false;
   }
-  function kSnapCatch(dir) {
+  /* let go of a hold we are still keeping */
+  function kPinEnd() {
+    kPinSeq++;
+    if (kPinT) cancelAnimationFrame(kPinT);
+    kPinT = 0;
+  }
+  /* put the plate down where it is, and keep it there for the few frames a
+     WKWebView fling can still be coasting. An instant set at the plate is the stop
+     itself; the hold is only there for momentum the set did not take, and it can
+     never move the page anywhere but this one plate (no overshoot is left to show,
+     which is what made the catch look like two stops). */
+  function kSnapStop(i) {
+    const y = Math.max(0, cardSnapTop(i));
+    kArmed = false;
+    programmaticUntil = performance.now() + 700;
+    window.scrollTo({ top: y, behavior: 'auto' });
+    kPinEnd();
+    const seq = kPinSeq;
+    const from = performance.now();
+    let still = 0;
+    const pin = () => {
+      kPinT = 0;
+      if (seq !== kPinSeq) return;
+      if (kFinger) { kPinEnd(); return; }   /* a new drag on the glass owns the page */
+      const drift = window.scrollY - y;
+      if (Math.abs(drift) > 0.5) { window.scrollTo({ top: y, behavior: 'auto' }); still = 0; }
+      else still++;
+      const t = performance.now();
+      /* held while a fling it did not take is still pushing (each frame puts the
+         plate back, so nothing of it is ever seen), and let go as soon as the page
+         stays put on its own — or at the cap, so it can never stick. */
+      if ((t - from < 240 || still < 6) && t - from < 1300) { kPinT = requestAnimationFrame(pin); return; }
+      if (Math.abs(window.scrollY - y) > 0.5) window.scrollTo({ top: y, behavior: 'auto' });
+      kPinEnd();
+    };
+    kPinT = requestAnimationFrame(pin);
+  }
+  function kSnapCatch(dir, at) {
     if (!kArmed || kStart < 0) return;
     const mid = Math.min(cards.length - 1, Math.max(0, kStart + dir));
     kSnapCancel();
     if (mid === kStart) return;
-    scrollToCard(mid, true);
+    if (at) kSnapStop(mid); else scrollToCard(mid, true);
     if (current !== STEPS[mid]) setProduct(STEPS[mid]);
   }
   function kSnapWatch() {
@@ -312,18 +361,30 @@
       kStart = kRestIdx;
       kArmed = true;
       kQuiet = false;
+      kPassed = 0;
+      kPrevY = window.scrollY;
     }
     if (!kArmed) return;
     /* the repair is the phone layout only, exactly like css/style.css */
     if (window.innerWidth >= 920 || document.body.classList.contains('is-brand') || document.body.classList.contains('lock')) { kSnapCancel(); return; }
-    const gap = cardSnapTop(1) - cardSnapTop(0);
-    if (gap > 120) {
-      const y = window.scrollY;
-      const edge = cards.length - 1;
-      if (kStart === 0) {
-        if (y > cardSnapTop(1) + gap * 0.34) { kSnapCatch(1); return; }
-      } else if (kStart === edge) {
-        if (y < cardSnapTop(edge - 1) - gap * 0.34) { kSnapCatch(-1); return; }
+    const y = window.scrollY;
+    const prev = kPrevY < 0 ? y : kPrevY;
+    kPrevY = y;
+    const t1 = cardSnapTop(1);
+    const gap = t1 - cardSnapTop(0);
+    const edge = cards.length - 1;
+    const dir = kStart === 0 ? 1 : kStart === edge ? -1 : 0;
+    if (gap > 120 && dir) {
+      /* did this frame reach the plate in between, or did an earlier one */
+      const now = dir > 0 ? prev < t1 && y >= t1 : prev > t1 && y <= t1;
+      if (now) kPassed = dir;
+      const over = dir > 0 ? y - t1 : t1 - y;   /* how far past that plate the page is */
+      /* caught as it is reached; under a finger, caught the moment the finger is
+         off — but only while the page is still beside the plate, so a drag is not
+         pulled back from under the hand that is still dragging it */
+      if (kPassed === dir && !kFinger && over >= 0 && (now || over <= gap * 0.3)) {
+        kSnapCatch(dir, true);
+        return;
       }
     }
     /* where the swipe comes to rest, in case it outran the check above */
@@ -337,6 +398,7 @@
     if (performance.now() < programmaticUntil) { kQuietT = setTimeout(kSettle, 200); return; }
     kQuiet = true;
     kRestIdx = nearestCardIdx();
+    kPassed = 0;
     if (!kArmed) kStart = -1;
   }
   function kSnapRest() {
@@ -402,12 +464,24 @@
   function kGestureStart() {
     clearTimeout(kTimer);
     kTimer = 0;
+    kPinEnd();
+    kFinger = true;
+    kPassed = 0;
+    kPrevY = window.scrollY;
     const off = window.innerWidth >= 920 || performance.now() < programmaticUntil
       || document.body.classList.contains('shop') || document.body.classList.contains('is-brand')
       || document.body.classList.contains('lock');
     kArmed = !off;
     kStart = off ? -1 : nearestCardIdx();
     kQuiet = false;
+  }
+  /* the finger is off the glass: a fling that is still travelling from here is
+     caught at the plate it is heading for (kSnapWatch), a drag that stopped short
+     is left to the snap */
+  function kFingerUp(e) {
+    if (e && e.touches && e.touches.length) return;   /* another finger still down */
+    kFinger = false;
+    kPrevY = -1;
   }
   function kHookFrame(el) {
     if (!KAKAO || !el) return;
@@ -417,11 +491,15 @@
     try {
       w.__mfKakaoTouch = 1;
       w.addEventListener('touchstart', kGestureStart, { passive: true, capture: true });
+      w.addEventListener('touchend', kFingerUp, { passive: true, capture: true });
+      w.addEventListener('touchcancel', kFingerUp, { passive: true, capture: true });
       w.addEventListener('click', () => { kArmed = false; }, true);
     } catch (e) { /* a frame we may not reach: kRestIdx still covers the swipe */ }
   }
   if (KAKAO) {
     window.addEventListener('touchstart', kGestureStart, { passive: true, capture: true });
+    window.addEventListener('touchend', kFingerUp, { passive: true, capture: true });
+    window.addEventListener('touchcancel', kFingerUp, { passive: true, capture: true });
     window.addEventListener('click', () => { kArmed = false; }, true);
   }
 
