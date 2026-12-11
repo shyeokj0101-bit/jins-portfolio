@@ -1172,7 +1172,7 @@ const FLOWER_PIECES = (() => {
   const pieces = [];
   const makePiece = (group, getOffset) => { const p = { group, plates: [], getOffset }; pieces.push(p); return p; };
   const MM = 1 / 100;                    // mm -> units
-  const HALF_T = 0.0085;                 // 1.2 mm board, drawn a hair thicker to read
+  const HALF_T = 0.0100;                 /* 2 T: ONE 2 mm hardboard plate */
   const N_PET = 8, STEP = 2 * Math.PI / N_PET;
   const cl = v => Math.max(0, Math.min(1, v));
 
@@ -1926,7 +1926,8 @@ function drawFlower(view, s, dpr, p) {
         gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.color, shade * .62, a),
-        inlayColor: pl.inlayColor, alpha: a, nC: nv
+        inlayColor: pl.inlayColor, alpha: a, nC: nv,
+        edgeC: pl.color, edgeS: shade
       };
       /* the dark throat / calyx cores are the floor of the cup: painted
          before everything, they never take part in the BSP */
@@ -2031,7 +2032,9 @@ function drawFlower(view, s, dpr, p) {
         /* six steps, not three: a coarse step would let an edge jump a whole
            tone while the turntable turns and read as a flicker */
         const st = Math.min(5, Math.round(dif * 5));
-        if (!isCutEdge(it, k)) rimQ[st].push([F[k], B[k], B[j], F[j]]);
+        const vx0 = camPos[0] - a3[0], vy0 = camPos[1] - a3[1], vz0 = camPos[2] - a3[2];
+        if (!isCutEdge(it, k) && (x0 * sg * vx0 + y0 * sg * vy0 + z0 * sg * vz0) > 0)
+          rimQ[st].push([F[k], B[k], B[j], F[j]]);
         if (dif > .18) { bev.push([vis[k], vis[j]]); if (dif > bevA) bevA = dif; }
       }
       /* a cut hardboard edge is the board's own core: darker than the printed
@@ -2072,21 +2075,63 @@ function drawFlower(view, s, dpr, p) {
         ctx.stroke();
       }
     } else {
-    /* 1) board thickness — the rim band, only along edges the board has: a
-          BSP cut runs through the middle of the plate and is never inked */
-    ctx.beginPath();
+    /* 1) board thickness — the 2 mm cut face between the front and the back of
+          ONE piece of board, not two sheets with air between them.
+          a) only the edges whose cut face turns to the camera get inked. The
+             band on the far side is hidden by the board itself; drawing it put
+             a second thin plate behind each petal (a ladder of rungs across a
+             plate caught edge-on) and every petal read as two layers.
+          b) the cut face is the board's own core, so it takes the studio light
+             by the angle each edge turns into the key — that lit 2 mm band is
+             what reads as thickness on the black page.
+          One path per light step, filled and stroked a hair wide, so no
+          fragment boundary can open a pinhole in the wall. */
+    let ax = 0, ay = 0, az = 0;
+    for (let k = 0; k < m; k++) {
+      const j = (k + 1) % m, a0 = it.poly[k], b0 = it.poly[j];
+      ax += a0[1] * b0[2] - a0[2] * b0[1];
+      ay += a0[2] * b0[0] - a0[0] * b0[2];
+      az += a0[0] * b0[1] - a0[1] * b0[0];
+    }
+    const alen = Math.hypot(ax, ay, az) || 1;
+    const nx = ax / alen, ny = ay / alen, nz = az / alen;
+    const rimQ = [[], [], [], [], [], []];
     let band = false;
     for (let k = 0; k < m; k++) {
       const j = (k + 1) % m;
       if (isCutEdge(it, k)) continue;
-      ctx.moveTo(F[k][0], F[k][1]);
-      ctx.lineTo(B[k][0], B[k][1]);
-      ctx.lineTo(B[j][0], B[j][1]);
-      ctx.lineTo(F[j][0], F[j][1]);
+      const a0 = it.poly[k], b0 = it.poly[j];
+      const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2];
+      let mx0 = ey * nz - ez * ny, my0 = ez * nx - ex * nz, mz0 = ex * ny - ey * nx;
+      const ml = Math.hypot(mx0, my0, mz0) || 1;
+      mx0 /= ml; my0 /= ml; mz0 /= ml;
+      const vx = camPos[0] - a0[0], vy = camPos[1] - a0[1], vz = camPos[2] - a0[2];
+      if (mx0 * vx + my0 * vy + mz0 * vz <= 0) continue;
+      const dif = Math.max(0, mx0 * LX + my0 * LY + mz0 * LZ);
+      /* six steps: a coarse step would jump a whole tone as the turntable turns */
+      rimQ[Math.min(5, Math.round(dif * 5))].push([F[k], B[k], B[j], F[j]]);
       band = true;
     }
     if (band) {
-      ctx.fillStyle = it.edge; ctx.fill();
+      /* the same board, cut: .58 of its face on the shadow side, .95 on the lit
+         side — a board edge, never a drawn black line, never a metal highlight */
+      const ec = it.edgeC, es = it.edgeS;
+      for (let bi = 0; bi < 6; bi++) {
+        if (!rimQ[bi].length) continue;
+        const gain = .58 + .27 * (bi / 5);
+        ctx.beginPath();
+        for (const q of rimQ[bi]) {
+          ctx.moveTo(q[0][0], q[0][1]);
+          ctx.lineTo(q[1][0], q[1][1]);
+          ctx.lineTo(q[2][0], q[2][1]);
+          ctx.lineTo(q[3][0], q[3][1]);
+          ctx.closePath();
+        }
+        ctx.fillStyle = rgba(ec, es * gain, it.alpha);
+        ctx.fill();
+        ctx.strokeStyle = rgba(ec, es * gain, it.alpha);
+        ctx.lineWidth = w2; ctx.stroke();
+      }
     }
     /* 2) the face the camera sees, stroked with its own colour so the seam
           between two fragments of one board never shows */
@@ -2100,6 +2145,14 @@ function drawFlower(view, s, dpr, p) {
     /* 3) the 자개 inlay, clipped by the same planes as its petal, so no rib
           can ever slice it while the flower turns */
     if (it.decor) {
+      /* the shell is INLAID into the petal: kept inside the very face it is
+         glued to, so no white hairline slips past the board's rim */
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(vis[0][0], vis[0][1]);
+      for (let k = 1; k < m; k++) ctx.lineTo(vis[k][0], vis[k][1]);
+      ctx.closePath();
+      ctx.clip();
       for (const dp of it.decor) {
         if (dp.length < 3) continue;
         const pr = dp.map(prjW);
@@ -2156,6 +2209,7 @@ function drawFlower(view, s, dpr, p) {
         ctx.lineWidth = .45 * dpr / s;
         ctx.stroke();
       }
+      ctx.restore();
     }
   }
   ctx.setTransform(...view);
