@@ -1205,8 +1205,7 @@ const FLOWER_PIECES = (() => {
     [38.36,15.95],[37.12,16.34],[34.54,16.69],[32.03,18.18],[30.83,18.66],
     [29.54,18.87],[28.55,18.84],[27.27,18.56],[25.84,17.81],[24.84,16.95],
     [22.15,13.99],[21.08,13.25],[19.91,12.68],[18.01,12.18],[16.33,12.12],
-    [14.75,12.48],[13.68,13.19],[12.92,14.22],[12.57,15.46],[12.65,16.75],
-    [13.15,17.92],[14.03,18.84],[15.48,19.47],[16.74,19.51],[18.54,18.98],
+    [17.8,15.4],[15.48,19.47],[16.74,19.51],[18.54,18.98],
     [19.40,18.89],[20.25,19.16],[21.31,19.89],[22.58,21.40],[23.57,23.45],
     [23.81,25.42],[23.53,27.40],[23.06,28.61],[22.21,30.00],[21.31,30.97],
     [20.24,31.74],[19.07,32.29],[17.81,32.63],[14.63,32.82],[13.96,33.28],
@@ -1217,8 +1216,7 @@ const FLOWER_PIECES = (() => {
     [-16.55,32.92],[-17.86,32.76],[-19.40,32.25],[-20.53,31.60],[-21.54,30.76],
     [-22.40,29.75],[-23.38,27.70],[-23.64,26.42],[-23.67,25.10],[-23.14,22.88],
     [-22.55,21.73],[-21.75,20.68],[-20.76,19.77],[-19.94,19.26],[-18.81,19.01],
-    [-16.75,19.60],[-15.80,19.65],[-14.56,19.34],[-13.51,18.62],[-12.78,17.58],
-    [-12.42,16.02],[-12.62,14.76],[-13.25,13.66],[-14.21,12.83],[-15.71,12.31],
+    [-16.75,19.60],[-15.80,19.65],[-14.56,19.34],[-17.8,15.4],[-15.71,12.31],
     [-17.67,12.32],[-19.56,12.78],[-21.03,13.49],[-22.10,14.28],[-24.79,17.23],
     [-25.80,18.09],[-27.24,18.84],[-28.51,19.13],[-30.81,18.95],[-32.02,18.49],
     [-34.49,17.01],[-37.06,16.63],[-38.32,16.27],[-39.96,15.39],[-40.33,14.74],
@@ -1259,19 +1257,31 @@ const FLOWER_PIECES = (() => {
   const C_STEM = [88, 91, 104], C_RIB = [82, 85, 98], C_PET = [92, 95, 108], C_EDGE = [30, 31, 38];
   const PEARL_C = [246, 244, 239];
 
-  function rawPlate(piece, poly3, n, color, edge, inlay, inlayColor, onF, first, rank, bias) {
+  function rawPlate(piece, poly3, n, color, edge, inlay, inlayColor, onF, first, rank, bias, cutEdges) {
     const h = HALF_T;
     const F = poly3.map(q => [q[0] + n[0] * h, q[1] + n[1] * h, q[2] + n[2] * h]);
     const B = poly3.map(q => [q[0] - n[0] * h, q[1] - n[1] * h, q[2] - n[2] * h]);
     piece.plates.push({ F, B, n, color, edge, inlay: inlay || null,
       inlayColor: inlayColor || PEARL_C, inlayOnF: !!onF, first: !!first, prong: false,
-      rank: rank || 0, bias: bias || 0 });
+      rank: rank || 0, bias: bias || 0, cutEdges: cutEdges || null });
   }
-  function planePlate(piece, ang, poly, dy, color, edge, rank, bias) {
+  function planePlate(piece, ang, poly, dy, color, edge, rank, bias, cutW) {
     const cA = Math.cos(ang), sA = Math.sin(ang);
     const n = [-sA, 0, cA];
     const map = (w, y) => [w * cA * MM, (y + dy) * MM, w * sA * MM];
-    rawPlate(piece, poly.map(([w, y]) => map(w, y)), n, color, edge, null, null, false, false, rank, bias);
+    /* a split line is a cut WE made to sort one board as three fragments: it is
+       not an edge of the board, so its 1.2 mm rim is never inked there */
+    let cutEdges = null;
+    if (cutW && cutW.length) {
+      cutEdges = poly.map((q, i) => {
+        const r = poly[(i + 1) % poly.length];
+        for (let c = 0; c < cutW.length; c++) {
+          if (Math.abs(q[0] - cutW[c]) < 1e-6 && Math.abs(r[0] - cutW[c]) < 1e-6) return 1;
+        }
+        return 0;
+      });
+    }
+    rawPlate(piece, poly.map(([w, y]) => map(w, y)), n, color, edge, null, null, false, false, rank, bias, cutEdges);
     return map;
   }
   /* keep the part of a simple polygon on one side of the vertical line x = x0 */
@@ -1293,9 +1303,9 @@ const FLOWER_PIECES = (() => {
      that stands through a petal's slit can be painted over that petal's 자개
      face while the parts behind the flower still sort by depth */
   function planePlateSplit(piece, ang, poly, dy, color, edge) {
-    planePlate(piece, ang, clipHalf(poly, -18, false), dy, color, edge, 0, .018);
-    planePlate(piece, ang, clipHalf(clipHalf(poly, -18, true), 18, false), dy, color, edge, 0, .0001);
-    planePlate(piece, ang, clipHalf(poly, 18, true), dy, color, edge, 0, .018);
+    planePlate(piece, ang, clipHalf(poly, -18, false), dy, color, edge, 0, .018, [-18]);
+    planePlate(piece, ang, clipHalf(clipHalf(poly, -18, true), 18, false), dy, color, edge, 0, .0001, [-18, 18]);
+    planePlate(piece, ang, clipHalf(poly, 18, true), dy, color, edge, 0, .018, [18]);
   }
 
   /* ---- 1 stem + 3 cross Y-ribs, standing at 0 / 45 / 90 / 135° -------- */
@@ -1792,7 +1802,7 @@ function drawFlower(view, s, dpr, p) {
         gb: [bx0, by0, bx1, by1],
         fill: rgba(pl.color, shade, a),
         edge: rgba(pl.color, shade * .62, a),
-        inlayColor: pl.inlayColor, alpha: a, nC: nv
+        inlayColor: pl.inlayColor, alpha: a, nC: nv, cutEdges: pl.cutEdges
       };
       /* the dark floor of the pod is the floor of the cup: painted before
          everything, it never takes part in the BSP */
@@ -1903,6 +1913,8 @@ function drawFlower(view, s, dpr, p) {
     ctx.beginPath();
     let band = false;
     for (let k = 0; k < m; k++) {
+      /* the split we made to sort this board is not one of its edges */
+      if (it.cutEdges && it.cutEdges[k]) continue;
       const j = (k + 1) % m, a0 = it.poly[k], b0 = it.poly[j];
       const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2];
       const mx = ey * nz - ez * ny, my = ez * nx - ex * nz, mz = ex * ny - ey * nx;
