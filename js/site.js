@@ -141,6 +141,9 @@
   let kStart = -1;
   let kArmed = false;
   let kTimer = 0;
+  let kRestIdx = -1;    /* the plate the page last came to rest on */
+  let kQuiet = false;   /* the scroll is at rest, no gesture in progress */
+  let kQuietT = 0;
   let mqItems = [];
   let mqFirst = true;
   let preloadT = 0;
@@ -300,7 +303,17 @@
     if (current !== STEPS[mid]) setProduct(STEPS[mid]);
   }
   function kSnapWatch() {
-    if (!kArmed || kStart < 0) return;
+    /* The finger lands on the 3D viewer, and the viewer is an iframe: a touch that
+       starts inside it never reaches this window, so a gesture going unheard is not
+       proof that there is none. When the page was at rest and the scroll now moves,
+       the plate it rested on (kRestIdx, set by kSettle) is where the swipe began. */
+    if (kStart < 0) {
+      if (!kQuiet || kRestIdx < 0) return;
+      kStart = kRestIdx;
+      kArmed = true;
+      kQuiet = false;
+    }
+    if (!kArmed) return;
     /* the repair is the phone layout only, exactly like css/style.css */
     if (window.innerWidth >= 920 || document.body.classList.contains('is-brand') || document.body.classList.contains('lock')) { kSnapCancel(); return; }
     const gap = cardSnapTop(1) - cardSnapTop(0);
@@ -316,6 +329,15 @@
     /* where the swipe comes to rest, in case it outran the check above */
     clearTimeout(kTimer);
     kTimer = setTimeout(kSnapRest, 170);
+  }
+  /* the scroll has gone quiet: the plate it came to rest on is where the next
+     swipe starts, whether or not its touchstart was ever heard here */
+  function kSettle() {
+    kQuietT = 0;
+    if (performance.now() < programmaticUntil) { kQuietT = setTimeout(kSettle, 200); return; }
+    kQuiet = true;
+    kRestIdx = nearestCardIdx();
+    if (!kArmed) kStart = -1;
   }
   function kSnapRest() {
     kTimer = 0;
@@ -343,10 +365,20 @@
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = 0;
       if (document.body.classList.contains('shop')) return;
-      if (performance.now() < programmaticUntil) return;
+      if (performance.now() < programmaticUntil) {
+        /* even a move we made ourselves has to be remembered as a rest once it is
+           over, or the swipe after it would start from an unknown plate */
+        if (KAKAO) { kQuiet = false; clearTimeout(kQuietT); kQuietT = setTimeout(kSettle, 200); }
+        return;
+      }
       const c = activeFromScroll();
       if (c && c.dataset.p !== current) setProduct(c.dataset.p);
-      if (KAKAO) kSnapWatch();
+      if (KAKAO) {
+        kSnapWatch();            /* reads the rest state from before this event */
+        kQuiet = false;
+        clearTimeout(kQuietT);
+        kQuietT = setTimeout(kSettle, 200);
+      }
       if (window.innerWidth < 920) return;
       const mid = window.innerHeight * 0.5;
       cards.forEach((card) => {
@@ -361,18 +393,35 @@
   window.addEventListener('scroll', onScroll, { passive: true });
 
   /* KakaoTalk: a swipe is the unit the plates are caught in, so note the plate each
-     touch begins on. Any tap or click (a title, a button, the logo) is not a swipe:
-     it cancels the catch before the handler it belongs to moves the page. */
+     touch begins on. The finger usually lands on the 3D viewer, which is an iframe:
+     its touchstart never bubbles up here, so the same listener is put on the frame's
+     own window when it loads (kHookFrame), and the plate the page last rested on
+     stands in when a gesture is not heard at all (kSnapWatch / kSettle). Any tap or
+     click (a title, a button, the logo) is not a swipe: it cancels the catch before
+     the handler it belongs to moves the page. */
+  function kGestureStart() {
+    clearTimeout(kTimer);
+    kTimer = 0;
+    const off = window.innerWidth >= 920 || performance.now() < programmaticUntil
+      || document.body.classList.contains('shop') || document.body.classList.contains('is-brand')
+      || document.body.classList.contains('lock');
+    kArmed = !off;
+    kStart = off ? -1 : nearestCardIdx();
+    kQuiet = false;
+  }
+  function kHookFrame(el) {
+    if (!KAKAO || !el) return;
+    let w = null;
+    try { w = el.contentWindow; } catch (e) { return; }
+    if (!w || w.__mfKakaoTouch) return;
+    try {
+      w.__mfKakaoTouch = 1;
+      w.addEventListener('touchstart', kGestureStart, { passive: true, capture: true });
+      w.addEventListener('click', () => { kArmed = false; }, true);
+    } catch (e) { /* a frame we may not reach: kRestIdx still covers the swipe */ }
+  }
   if (KAKAO) {
-    window.addEventListener('touchstart', () => {
-      clearTimeout(kTimer);
-      kTimer = 0;
-      const off = window.innerWidth >= 920 || performance.now() < programmaticUntil
-        || document.body.classList.contains('shop') || document.body.classList.contains('is-brand')
-        || document.body.classList.contains('lock');
-      kArmed = !off;
-      kStart = off ? -1 : nearestCardIdx();
-    }, { passive: true, capture: true });
+    window.addEventListener('touchstart', kGestureStart, { passive: true, capture: true });
     window.addEventListener('click', () => { kArmed = false; }, true);
   }
 
@@ -393,6 +442,7 @@
     /* never let a slow package hold the flow hostage */
     setTimeout(() => { if (rec.resolve) { rec.resolve(); rec.resolve = null; } }, 14000);
     el.addEventListener('load', () => {
+      kHookFrame(el);
       setTimeout(() => { if (!rec.ready && mfOf(id)) markReady(id); }, 80);
     });
     el.src = p.embed + '?embed=1&v=' + BUILD;
@@ -1298,68 +1348,36 @@
   const bpLogoStage = document.getElementById('bpLogoStage');
   /* ── the stop where the logo has taken its colour ──────────────────────────
      Scrolling down the logo stage paints the wordmark in its colour; once that
-     colour is full the page should rest there, and only move on when the visitor
-     scrolls again. A 380ms timer that re-called scrollTo on every scroll event did
-     the opposite: it fought the momentum (the shake), then let the page creep down
-     on its own without a new gesture, while the fade behind it was still running.
-     The stop is now held by the gesture that reached it — the fling is stopped
-     once, a drag still on the glass is swallowed, and the page stays at the stop
-     until a new gesture begins: a new touch, or a fresh turn of the wheel after
-     the inertia has died. Scrolling up is never held. */
-  let brandGateArmed = true;    /* the stop may engage once per arrival */
-  let brandGateHeld = false;    /* resting at the stop, waiting for a new gesture */
-  let brandGateY = 0;
-  let brandHoldTimer = 0;
-  let brandWheelAt = 0;
-  let brandWheelPush = 0;
+     colour is full the page should come to rest, and only move on with the next
+     scroll. The page itself is never moved to that point: no scrollTo and no scroll
+     snap (a root snap was measured to drag the page back up to half a screen after
+     it had gone past, and to fight every small turn of the wheel). A scroll that
+     would carry the page past the stop is simply stopped where it is — the touch's
+     drag and the wheel's turn are cancelled, the one thing that cannot read as a
+     backwards move — and the stop then keeps its hands off until the gesture is
+     over, so the next scroll leaves freely. */
+  let brandHeld = false;        /* the touch that reached the stop is held there */
+  let brandFromAbove = false;   /* that touch began above the stop, not on it */
+  let brandTouchY = 0;
+  let brandWheelHeld = false;   /* the wheel burst that reached it is held there */
+  let brandWheelPush = 0;       /* how far that burst has turned while held */
+  let brandBurstY = -1;         /* where the page was when that burst began */
+  let brandBurstAt = 0;
 
-  function releaseBrandGate(keepArmed = true) {
-    brandGateHeld = false;
-    clearTimeout(brandHoldTimer);
-    brandHoldTimer = 0;
-    if (!keepArmed) brandGateArmed = false;
+  function brandStopY() {
+    if (!bpLogoStage) return -1;
+    return Math.round(bpLogoStage.offsetTop + bpLogoStage.offsetHeight * 0.48);
   }
-  /* one scrollTo is what stops the fling. Where a fling outlives it (a browser
-     whose momentum is not cancelled by a programmatic scroll), the page is not
-     fought frame by frame: the drift only arms a settle check, and once the
-     scroll has been quiet for a moment it is put back on the stop in one smooth
-     move — one correction, not one per event. */
-  function holdBrandGate(y) {
-    brandGateHeld = true;
-    brandGateArmed = false;
-    brandGateY = Math.round(y);
-    brandWheelPush = 0;
-    brandWheelAt = performance.now();
-    clearTimeout(brandHoldTimer);
-    brandHoldTimer = 0;
-    window.scrollTo(0, brandGateY);
-  }
-  function brandGateDrift() {
-    if (!brandGateHeld) return;
-    clearTimeout(brandHoldTimer);
-    brandHoldTimer = setTimeout(() => {
-      brandHoldTimer = 0;
-      if (!brandGateHeld) return;
-      if (Math.abs(window.scrollY - brandGateY) > 2) window.scrollTo({ top: brandGateY, behavior: 'smooth' });
-    }, 110);
+  function brandDown() {
+    /* the stop belongs to the brand page only, and never while a wing is open */
+    return document.body.classList.contains('is-brand') && !document.body.classList.contains('is-wing');
   }
   function updateBrandStage() {
-    if (!bpLogoStage || !document.body.classList.contains('is-brand') || document.body.classList.contains('is-wing')) {
-      if (brandGateHeld) releaseBrandGate(false);
-      return;
-    }
-    const stageTop = bpLogoStage.offsetTop;
-    const stopY = stageTop + bpLogoStage.offsetHeight * 0.48;
-    const y = window.scrollY;
-    if (y <= stageTop + 40) brandGateArmed = true;
-    if (brandGateHeld) {
-      if (y < stopY - 2) releaseBrandGate();   /* moved up: never held */
-      else if (y > brandGateY + 2) brandGateDrift();
-    } else if (brandGateArmed && y >= stopY - 2) {
-      holdBrandGate(stopY);
-    }
+    if (!bpLogoStage || !document.body.classList.contains('is-brand') || document.body.classList.contains('is-wing')) return;
     const r = bpLogoStage.getBoundingClientRect();
-    const span = Math.max(1, bpLogoStage.offsetHeight * 0.48);
+    /* the colour is complete a little before the stop, so the page comes to rest on
+       a finished wordmark rather than on the last instant of its fade */
+    const span = Math.max(1, bpLogoStage.offsetHeight * 0.44);
     const p = Math.min(1, Math.max(0, -r.top / span));
     // Gentle ease-in transition so hologram color seeps in slowly
     const t = p <= 0.16 ? 0 : p >= 0.96 ? 1 : (p - 0.16) / 0.80;
@@ -1410,36 +1428,79 @@
   }
   window.addEventListener('scroll', updateBrandStage, { passive: true });
 
-  /* the stop keeps the gesture that reached it: a drag still on the glass, and the
-     wheel's inertia, are swallowed; the next gesture is let through untouched */
-  window.addEventListener('touchstart', () => {
-    if (brandGateHeld) releaseBrandGate();
-  }, { passive: true, capture: true });
-  window.addEventListener('touchmove', (e) => {
-    if (brandGateHeld && e.touches && e.touches.length < 2) e.preventDefault();
-  }, { passive: false, capture: true });
-  window.addEventListener('wheel', (e) => {
-    if (!brandGateHeld) return;
-    const now = performance.now();
-    if (now - brandWheelAt > 180) {        /* a new turn, after the inertia died */
-      brandWheelAt = now;
-      releaseBrandGate();
-      return;
-    }
-    brandWheelAt = now;
-    brandWheelPush += Math.max(0, e.deltaY);
-    if (brandWheelPush > 700) {           /* held and still turning: let it through */
-      releaseBrandGate();
-      return;
-    }
+  /* the stop takes the gesture that reached it and holds it where it is: the drag
+     is cancelled the moment it would carry the page past the colour, and every
+     further drag inside the same touch is swallowed, so nothing moves back and
+     nothing creeps on. A touch that begins at or below the stop is not held at all,
+     so leaving always works on the next gesture. */
+  function brandTouchStart(e) {
+    brandHeld = false;
+    brandTouchY = e.touches && e.touches.length ? e.touches[0].clientY : 0;
+    /* only a gesture that came up from above the colour can be stopped by it: a
+       touch that begins on the stop itself is already past it and leaves freely */
+    brandFromAbove = brandDown() && window.scrollY < brandStopY() - 80;
+  }
+  function brandTouchEnd() { brandHeld = false; }
+  function brandTouchMove(e) {
+    if (!brandDown() || !e.touches || e.touches.length !== 1) return;
+    const ty = e.touches[0].clientY;
+    const goingDown = ty < brandTouchY - 0.5;   /* finger up = page down */
+    brandTouchY = ty;
+    if (brandHeld) { e.preventDefault(); return; }
+    if (!brandFromAbove || !goingDown) return;
+    const y = window.scrollY;
+    const stop = brandStopY();
+    if (stop < 0 || y < stop - 80 || y > stop + 80) return;
+    /* the wordmark is complete here (--clr hits 1 a little earlier), so stop the
+       page on it instead of letting the drag carry it past */
     e.preventDefault();
-  }, { passive: false, capture: true });
+    brandHeld = true;
+  }
+  function brandWheel(e) {
+    /* a turn of the wheel is one gesture while it keeps coming: the burst that
+       arrives at the stop is swallowed there in full, and a burst begun after a
+       pause (or begun at the stop) goes where it likes */
+    const now = performance.now();
+    const newBurst = brandBurstY < 0 || now - brandBurstAt > 200;
+    brandBurstAt = now;
+    if (newBurst) { brandBurstY = window.scrollY; brandWheelHeld = false; brandWheelPush = 0; }
+    if (!brandDown()) return;
+    if (brandWheelHeld) {
+      /* held, but a hand that keeps turning is asking to go on: let it past, once */
+      brandWheelPush += Math.abs(e.deltaY);
+      if (brandWheelPush > 600) { brandWheelHeld = false; brandBurstY = window.scrollY; return; }
+      e.preventDefault();
+      return;
+    }
+    if (e.deltaY <= 0) return;
+    const y = window.scrollY;
+    const stop = brandStopY();
+    if (stop < 0 || y < stop - 80 || y > stop + 80) return;
+    if (brandBurstY >= stop - 80) return;   /* this burst began at the stop: leave */
+    e.preventDefault();
+    brandWheelHeld = true;
+    brandWheelPush = Math.abs(e.deltaY);
+  }
+  /* the listeners exist only while the brand page is open: the showcase and the shop
+     keep the same touch handling as before (a non-passive touchmove on the window
+     would make the phone weigh every drag on the home page) */
+  let brandListening = false;
+  function brandListen(on) {
+    if (on === brandListening) return;
+    brandListening = on;
+    const m = on ? 'addEventListener' : 'removeEventListener';
+    window[m]('touchstart', brandTouchStart, { passive: true, capture: true });
+    window[m]('touchend', brandTouchEnd, { passive: true, capture: true });
+    window[m]('touchcancel', brandTouchEnd, { passive: true, capture: true });
+    window[m]('touchmove', brandTouchMove, { passive: false, capture: true });
+    window[m]('wheel', brandWheel, { passive: false, capture: true });
+    if (!on) { brandHeld = false; brandWheelHeld = false; brandBurstY = -1; }
+  }
 
   function openBrand({ keepHash = false } = {}) {
     if (document.body.classList.contains('shop')) backToBoxes();
-    brandGateArmed = true;
-    releaseBrandGate();
     document.body.classList.add('is-brand');
+    brandListen(true);
     if (brandPage) brandPage.hidden = false;
     syncNav('brand');
     if (!keepHash && location.hash !== '#brand') history.replaceState(null, '', '#brand');
@@ -1447,7 +1508,7 @@
     updateBrandStage();
   }
   function closeBrand({ keepHash = false } = {}) {
-    releaseBrandGate(false);
+    brandListen(false);
     document.body.classList.remove('is-brand');
     if (brandPage) brandPage.hidden = true;
     syncNav('shop');
@@ -1555,7 +1616,6 @@
   function closeWing() {
     document.body.classList.remove('is-wing');
     if (wingModal) wingModal.hidden = true;
-    releaseBrandGate(false);   /* returning to where they were: no second stop */
     if (document.body.classList.contains('is-brand')) history.replaceState(null, '', '#brand');
     const dielineEl = document.querySelector('.bp-dieline-stage');
     const targetY = savedBrandScrollY > 120
