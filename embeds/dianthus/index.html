@@ -3048,6 +3048,7 @@ html.mf-embed #mfBoxHit{
       tweening = false;
       core.set(0);
       spinYaw = 0;
+      userDragged = false;
       sealedMark(0);
       orbZero();
       try { if (typeof drawFold === 'function') { needSize = true; drawFold(); } } catch (_) {}
@@ -3085,6 +3086,7 @@ html.mf-embed #mfBoxHit{
 
     setProgress: function (t, opts) {
       tweening = false;
+      userDragged = false;
       core.stop();
       core.tab('fold');
       orbZero();
@@ -3098,6 +3100,7 @@ html.mf-embed #mfBoxHit{
       core.stop();
       core.tab('fold');
       tweenDir = 'forward';
+      userDragged = false;                  /* a fresh unboxing spins as authored */
       endOrbit(260, 0);                     /* first ~0.45 s: photo face → sticker face */
       var from = core.get();
       if (from >= 0.999) {
@@ -3142,10 +3145,10 @@ html.mf-embed #mfBoxHit{
     close: function (done) { api.playReverse(done); },
 
     pause: function () { core.spin(false); },
-    resume: function () { if (core.get() >= 0.999) core.spin(true); },
+    resume: function () { if (core.get() >= 0.999 && !userDragged) core.spin(true); },
 
     /* read-only probe: the hand-turned angle the viewer is drawing right now */
-    orbit: function () { return { yaw: ORB.yaw, pitch: ORB.pitch, spin: spinYaw, fpitch: FLW.pitch, mode: G.mode, drag: G.drag }; }
+    orbit: function () { return { yaw: ORB.yaw, pitch: ORB.pitch, spin: spinYaw, fpitch: FLW.pitch, mode: G.mode, drag: G.drag, held: userDragged, fyaw: FLW.yaw }; }
   };
   window.__mf = api;
 
@@ -3168,6 +3171,7 @@ html.mf-embed #mfBoxHit{
   var DRAG_MIN = 6;                          /* px of travel that makes it a drag, not a tap */
   var TAP_MAX = 900;                         /* ms a press may last and still be a tap */
   var FLW_PITCH0 = FLW.pitch;                /* the flower camera's authored pitch */
+  var FLW_YAW0 = FLW.yaw;                     /* …and its authored turntable yaw */
   var ORB = {
     yaw: HOME, pitch: HOME_PITCH,                     /* what is drawn now (photo face out) */
     ty: HOME, tp: HOME_PITCH,                         /* where the drag has put it */
@@ -3177,6 +3181,9 @@ html.mf-embed #mfBoxHit{
   };
   var G = { down: false, id: null, drag: false, x0: 0, y0: 0, x: 0, y: 0, t0: 0, tMove: 0, mode: null, touch: false };
   var spinTimer = 0;
+  /* the hand has taken the flower: from then on it never turns on its own
+     again (no glide, no spin coming back) until a fresh unboxing */
+  var userDragged = false;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function orbMode() {
@@ -3189,7 +3196,18 @@ html.mf-embed #mfBoxHit{
      so turning the camera about it keeps the package in the middle at any
      angle → one hook is enough */
   var _foldFrame = window.foldFrame;
+  var handT = 0;
   window.foldFrame = function (p) {
+    /* while the flower stands alone its yaw is the hand's (baked in orbTick);
+       as soon as it is put back into the box that angle ebbs away the way the
+       turntable's own yaw does, so the pieces land square on their print */
+    var now = performance.now();
+    var dt = handT ? Math.min(.06, Math.max(0, (now - handT) / 1000)) : 0;
+    handT = now;
+    if (core.get() < .999 && FLW.yaw !== FLW_YAW0) {
+      FLW.yaw += (FLW_YAW0 - FLW.yaw) * (1 - Math.exp(-dt * 5.5));
+      if (Math.abs(FLW.yaw - FLW_YAW0) < .0002) FLW.yaw = FLW_YAW0;
+    }
     setCam(ORB.yaw, ORB.pitch);
     return _foldFrame(p);
   };
@@ -3242,15 +3260,21 @@ html.mf-embed #mfBoxHit{
     ORB.rate = 16;
     if (ORB.flower) {
       ORB.flower = false;
-      if (G.mode === 'flower' && !G.drag) spinAgain(2000);
+      if (G.mode === 'flower' && !G.drag) {
+        /* the hand is off: its angle becomes the flower's own yaw, so nothing
+           left in the viewer (no spin, no idle decay) can turn it back */
+        FLW.yaw += spinYaw; spinYaw = 0;
+        ORB.spin0 = 0; ORB.yaw = ORB.ty = 0;
+      }
     }
   }
 
-  /* once the hand is off, the turntable picks the flower up again */
+  /* the turntable only picks a flower up that the hand has never taken */
   function spinAgain(ms) {
     clearTimeout(spinTimer);
+    if (userDragged) return;
     spinTimer = setTimeout(function () {
-      if (core.get() < .999) return;
+      if (core.get() < .999 || userDragged) return;
       ORB.spin0 = spinYaw; ORB.yaw = ORB.ty = 0;
       core.spin(true);
     }, ms);
@@ -3276,6 +3300,7 @@ html.mf-embed #mfBoxHit{
     ORB.vy = ORB.vp = 0;
     var rest = core.get() < .02 ? HOME : 0;
     if (core.get() < .02) spinYaw = 0;
+    FLW.yaw = FLW_YAW0;                       /* a fresh state starts the flower square-on */
     ORB.yaw = ORB.ty = rest; ORB.pitch = ORB.tp = (rest === HOME ? HOME_PITCH : 0);
     ORB.flower = false; ORB.rate = 16;
     FLW.pitch = FLW_PITCH0;
@@ -3345,10 +3370,16 @@ html.mf-embed #mfBoxHit{
     stage.classList.remove('mf-turning');
     try { stage.releasePointerCapture(G.id); } catch (err) {}
     if (wasDrag) {
-      /* let go: the turn keeps gliding, gently, then eases out */
-      ORB.vy = clamp(ORB.vy * .32, -5, 5);
-      ORB.vp = clamp(ORB.vp * .32, -5, 5);
-      if (G.mode === 'flower') spinAgain(2000);
+      if (G.mode === 'flower') {
+        /* the hand has had the flower: it rests exactly where it was let go —
+           no glide, and no spin coming back later */
+        userDragged = true;
+        ORB.vy = 0; ORB.vp = 0;
+      } else {
+        /* the sealed package keeps its gentle glide and eases out */
+        ORB.vy = clamp(ORB.vy * .32, -5, 5);
+        ORB.vp = clamp(ORB.vp * .32, -5, 5);
+      }
       orbKick();                              /* let the ease / glide finish */
       return;
     }
@@ -3362,7 +3393,11 @@ html.mf-embed #mfBoxHit{
   stage.addEventListener('pointerup', function (e) { finish(e, true); });
   stage.addEventListener('pointercancel', function (e) { finish(e, false); });
   stage.addEventListener('lostpointercapture', function (e) {
-    if (G.down) { var d = G.drag; G.down = false; G.drag = false; if (d) orbKick(); }
+    if (!G.down) return;
+    var d = G.drag; G.down = false; G.drag = false;
+    if (!d) return;
+    if (G.mode === 'flower') { userDragged = true; ORB.vy = ORB.vp = 0; }
+    orbKick();
   });
 
   function boot() {
