@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.svg" />
 <link rel="preload" href="assets/fonts/EBGaramond-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/NotoSerifKR-var.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=1797500244" />
+<link rel="stylesheet" href="css/style.css?v=1797504900" />
 <script>
 (function(){
   /* KakaoTalk's in-app browser gets a scroll-snap repair of its own (css/style.css
@@ -262,7 +262,17 @@
 
         <!-- 01b · NAJEON SHIMMER FILM — shares this one screen with the colour logo -->
         <div class="bp-film bp-film-in-stage" aria-label="천연 자개 광택 영상">
-          <video class="bp-film-video" src="assets/img/najeon-shimmer.mp4?v=1797500244" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="각도에 따라 영롱하게 빛나는 천연 자개 영상"></video>
+          <!-- the film's window: a smooth pebble, tilted the way the user's own IMG_2925 frame is
+               (traced off that photo's silhouette), so the clip is handed to the video in
+               objectBoundingBox units and scales with the box on every screen -->
+          <svg class="bp-oval-def" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="bpOvalClip" clipPathUnits="objectBoundingBox">
+                <path d="M0.3763 0.0033C0.4157 0.0030 0.4562 0.0087 0.4947 0.0178C0.5332 0.0268 0.5713 0.0408 0.6073 0.0575C0.6433 0.0741 0.6780 0.0948 0.7106 0.1175C0.7431 0.1403 0.7742 0.1660 0.8024 0.1940C0.8305 0.2220 0.8565 0.2530 0.8795 0.2853C0.9025 0.3177 0.9233 0.3523 0.9403 0.3881C0.9574 0.4240 0.9721 0.4619 0.9815 0.5003C0.9910 0.5387 0.9968 0.5792 0.9969 0.6187C0.9971 0.6581 0.9932 0.6993 0.9825 0.7370C0.9717 0.7747 0.9544 0.8127 0.9322 0.8449C0.9100 0.8772 0.8810 0.9074 0.8493 0.9303C0.8176 0.9531 0.7797 0.9707 0.7422 0.9818C0.7046 0.9929 0.6634 0.9966 0.6240 0.9968C0.5845 0.9970 0.5439 0.9919 0.5054 0.9830C0.4669 0.9741 0.4288 0.9601 0.3928 0.9434C0.3569 0.9267 0.3224 0.9056 0.2899 0.8828C0.2573 0.8601 0.2256 0.8349 0.1976 0.8068C0.1696 0.7787 0.1449 0.7466 0.1220 0.7142C0.0991 0.6817 0.0773 0.6477 0.0601 0.6120C0.0429 0.5763 0.0282 0.5383 0.0187 0.4999C0.0091 0.4615 0.0033 0.4210 0.0031 0.3816C0.0028 0.3421 0.0065 0.3009 0.0172 0.2632C0.0280 0.2255 0.0453 0.1875 0.0675 0.1553C0.0897 0.1231 0.1188 0.0928 0.1506 0.0702C0.1824 0.0475 0.2206 0.0306 0.2582 0.0194C0.2958 0.0083 0.3369 0.0035 0.3763 0.0033Z"/>
+              </clipPath>
+            </defs>
+          </svg>
+          <video class="bp-film-video" src="assets/img/najeon-shimmer.mp4?v=1797504900" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="각도에 따라 영롱하게 빛나는 천연 자개 영상"></video>
         </div>
        </div>
       </div>
@@ -472,6 +482,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=1797500244"></script>
+<script src="js/site.js?v=1797504900"></script>
 </body>
 </html>

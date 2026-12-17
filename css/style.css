@@ -1237,6 +1237,11 @@ body.is-brand #brandPage{display:block}
 .bp-logo-stage{
   position:relative; height:165vh; border-bottom:1px solid var(--line);
   --clr:0;
+  /* the colour screen is measured against the chrome above it and the stage border
+     below it, and the border leaves a little more air than the chrome does, so the
+     stack slides down by this much once the colour has arrived (nothing moves on
+     the wordmark-only screen: the term is multiplied by --clr) */
+  --film-drop:clamp(0px, calc(100vh - 740px), 16px);
 }
 .bp-logo-pin{
   position:sticky; top:96px; height:calc(100vh - 116px); min-height:420px;
@@ -1248,7 +1253,7 @@ body.is-brand #brandPage{display:block}
   /* the film below holds its place in this column even before the colour arrives, so
      site.js measures half its height into --film-lift and the stack is pushed back
      down on the wordmark-only screen; the lift fades to nothing as --clr fills */
-  transform:translateY(calc((1 - var(--clr, 0)) * var(--film-lift, 0px)));
+  transform:translateY(calc((1 - var(--clr, 0)) * var(--film-lift, 0px) + var(--clr, 0) * var(--film-drop, 0px)));
 }
 .bp-stage-labels{position:relative; height:24px; width:100%; margin-bottom:clamp(18px,3vw,30px)}
 .bp-stage-tag{
@@ -1370,9 +1375,15 @@ body.is-brand #brandPage{display:block}
 .bp-film{
   max-width:720px; width:100%; margin:clamp(22px,3.4vw,40px) auto; padding:0;
 }
+/* the film is a window, not a plate: a black pebble cut out of the paper with the
+   user's IMG_2925 frame (#bpOvalClip), no border and no white stage of its own, so
+   only the najeon shimmer shows inside it on the cream page. The clip is drawn in
+   objectBoundingBox units, so it holds its shape at every size. */
+.bp-oval-def{position:absolute; width:0; height:0; overflow:hidden; pointer-events:none}
 .bp-film-video{
-  display:block; width:100%; max-width:100%; aspect-ratio:16 / 9; object-fit:cover;
-  border:none; background:#ffffff;
+  display:block; max-width:100%; aspect-ratio:5 / 6; object-fit:cover; object-position:center 48%;
+  border:none; background:#080808;
+  clip-path:url(#bpOvalClip); -webkit-clip-path:url(#bpOvalClip);
 }
 /* the shimmer film shares the pinned screen with the colour logo: it comes up with
    the colour (--clr) under the swatch copy, and everything from the wordmark down to
@@ -1381,7 +1392,15 @@ body.is-brand #brandPage{display:block}
 .bp-film-in-stage{
   opacity:var(--clr); pointer-events:auto;
   margin:clamp(10px,1.8vh,18px) auto 0;
-  width:min(560px, 100%);
+  width:100%;
+  /* the pebble's height is the one dial: on a phone it takes whatever the colour
+     screen has left over once the wordmark, the swatches and their copy have had
+     theirs (measured: nothing above it touches the chrome and nothing below it
+     reaches the stage's bottom border, where MARINE FLOWER starts) */
+  --film-h:clamp(150px, min(calc(65.6vh - 200px), calc(90vh - 395px)), 400px);
+}
+.bp-film-in-stage .bp-film-video{
+  width:calc(var(--film-h) * 0.83333); height:var(--film-h); margin:0 auto;
 }
 /* MARINE FLOWER keeps its own air after the stage's border: at the colour stop the
    stage's bottom border is already at ~86% of the screen, so the sub-line header
@@ -1393,10 +1412,11 @@ body.is-brand #brandPage{display:block}
   .bp-logo-pin .bp-stage-labels{margin-bottom:clamp(8px,1.6vh,18px)}
   .bp-logo-pin .bp-wordmark-wrap{margin-bottom:clamp(12px,2vh,24px)}
   .bp-logo-pin .bp-stage-copy{min-height:160px}
-  /* the film is as wide as that height allows, so a 900px-tall screen still shows
-     wordmark + swatches + film between the chrome and the stage's bottom border,
-     while taller screens grow the film back to its full 720px */
-  .bp-film-in-stage{width:min(720px, 100%, calc(117vh - 593px))}
+  /* the film is as tall as the desktop colour screen can carry between the chrome
+     and the stage's bottom border (wordmark 540px wide + 160px swatch copy above it),
+     and stops growing at 480px tall / 400px wide on very large screens */
+  .bp-film-in-stage{--film-h:clamp(180px, calc(69.8vh - 310px), 480px)}
+  .bp-logo-stage{--film-drop:24px}
 }
 .bp-sub-hd{padding-bottom:clamp(22px,3vw,32px); margin-bottom:clamp(22px,3vw,32px); border-bottom:1px dashed var(--line)}
 .bp-sub-pill{
