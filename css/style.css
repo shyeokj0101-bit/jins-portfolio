@@ -1235,7 +1235,11 @@ body.is-brand #brandPage{display:block}
 }
 .bp-tag{font-size:10.5px; letter-spacing:.14em; color:var(--muted)}
 .bp-logo-stage{
-  position:relative; height:165vh; border-bottom:1px solid var(--line);
+  /* the track is long enough that the pinned screen keeps its whole height at the
+     colour stop: the stage's bottom border has to sit below the pin (0.52 x track
+     >= 96px chrome offset + the pin's height), so the pebble is measured against
+     the screen and not against what is left of a short stage */
+  position:relative; height:190vh; border-bottom:1px solid var(--line);
   --clr:0;
   /* the colour screen is measured against the chrome above it and the stage border
      below it, and the border leaves a little more air than the chrome does, so the
@@ -1246,7 +1250,7 @@ body.is-brand #brandPage{display:block}
 .bp-logo-pin{
   position:sticky; top:96px; height:calc(100vh - 116px); min-height:420px;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  text-align:center; padding:24px 0;
+  text-align:center; padding:18px 0;
 }
 .bp-stage-stack{
   display:flex; flex-direction:column; align-items:center; width:100%;
@@ -1255,7 +1259,9 @@ body.is-brand #brandPage{display:block}
      down on the wordmark-only screen; the lift fades to nothing as --clr fills */
   transform:translateY(calc((1 - var(--clr, 0)) * var(--film-lift, 0px) + var(--clr, 0) * var(--film-drop, 0px)));
 }
-.bp-stage-labels{position:relative; height:24px; width:100%; margin-bottom:clamp(18px,3vw,30px)}
+/* the < 로고 > / < 상징색 > tags are gone, so this is only the air above the wordmark:
+   kept small now that the pebble needs the height */
+.bp-stage-labels{position:relative; height:10px; width:100%; margin-bottom:clamp(10px,1.6vw,18px)}
 .bp-stage-tag{
   position:absolute; left:50%; top:0; transform:translateX(-50%);
   font-size:clamp(14px,1.5vw,18px); letter-spacing:.08em; color:var(--ink);
@@ -1265,7 +1271,7 @@ body.is-brand #brandPage{display:block}
 .bp-stage-tag.is-clr{opacity:var(--clr)}
 .bp-wordmark-wrap{
   position:relative; width:min(540px, 84vw); aspect-ratio:586 / 121;
-  margin-bottom:clamp(22px,3.2vw,36px);
+  margin-bottom:clamp(12px,2vw,18px);
 }
 .bp-wm{
   position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
@@ -1321,7 +1327,7 @@ body.is-brand #brandPage{display:block}
   56%{opacity:0; transform:translate(16px,-22px) scale(.2)}
 }
 .bp-stage-copy{
-  position:relative; width:min(540px, 90vw); min-height:140px;
+  position:relative; width:min(540px, 90vw); min-height:126px;
 }
 .bp-copy-blk,.bp-copy-clr{
   position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
@@ -1397,7 +1403,7 @@ body.is-brand #brandPage{display:block}
      screen has left over once the wordmark, the swatches and their copy have had
      theirs (measured: nothing above it touches the chrome and nothing below it
      reaches the stage's bottom border, where MARINE FLOWER starts) */
-  --film-h:clamp(150px, min(calc(65.6vh - 200px), calc(90vh - 395px)), 400px);
+  --film-h:clamp(150px, min(calc(50.6vh), calc(100vh - 402px), calc(120vw - 41px)), 455px);
 }
 .bp-film-in-stage .bp-film-video{
   width:calc(var(--film-h) * 0.83333); height:var(--film-h); margin:0 auto;
@@ -1408,15 +1414,21 @@ body.is-brand #brandPage{display:block}
 #bpMarineSection{margin-top:clamp(96px,13vh,132px)}
 @media (min-width:861px){
   /* a touch tighter than the standalone section, so the film still fits on the
-     one screen on a 1280x900 desktop */
-  .bp-logo-pin .bp-stage-labels{margin-bottom:clamp(8px,1.6vh,18px)}
-  .bp-logo-pin .bp-wordmark-wrap{margin-bottom:clamp(12px,2vh,24px)}
-  .bp-logo-pin .bp-stage-copy{min-height:160px}
+     one screen on a 1280x900 desktop: the logo is 42vw wide at most, and the
+     swatch copy gives up the air it does not need */
+  .bp-logo-pin .bp-stage-labels{margin-bottom:10px}
+  .bp-logo-pin .bp-wordmark-wrap{width:min(420px,42vw); margin-bottom:12px}
+  .bp-logo-pin .bp-stage-copy{min-height:148px}
+  .bp-logo-pin .bp-circles{margin-bottom:12px}
+  .bp-logo-pin .bp-copy-sub{line-height:1.65}
   /* the film is as tall as the desktop colour screen can carry between the chrome
-     and the stage's bottom border (wordmark 540px wide + 160px swatch copy above it),
-     and stops growing at 480px tall / 400px wide on very large screens */
-  .bp-film-in-stage{--film-h:clamp(180px, calc(69.8vh - 310px), 480px)}
-  .bp-logo-stage{--film-drop:24px}
+     and the stage's bottom border (420px wordmark + 148px swatch copy above it):
+     468 tall on a 1280x900 screen, 520 tall on a 1920x1080 one, and it never gets
+     taller than 62vh */
+  .bp-film-in-stage{--film-h:clamp(320px, min(calc(100vh - 432px), 62vh), 520px)}
+  /* the stack now fills the pinned screen, so it no longer needs the nudge the
+     shorter composition was given to clear the stage's bottom border */
+  .bp-logo-stage{--film-drop:0px}
 }
 .bp-sub-hd{padding-bottom:clamp(22px,3vw,32px); margin-bottom:clamp(22px,3vw,32px); border-bottom:1px dashed var(--line)}
 .bp-sub-pill{
