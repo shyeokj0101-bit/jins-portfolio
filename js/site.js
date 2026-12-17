@@ -90,15 +90,15 @@
     },
     'morning-glory-spray': {
       idx: '01+', name: 'Morning Glory Room Spray 150ml', kr: '나팔꽃 룸 스프레이', en: 'room spray · 150ml', pc: '150ml', price: 15000,
-      thumb: 'assets/img/art-morning-glory.png',
+      thumb: 'assets/img/spray-morning-glory.png',
     },
     'dianthus-spray': {
       idx: '02+', name: 'Dianthus Room Spray 150ml', kr: '패랭이꽃 룸 스프레이', en: 'room spray · 150ml', pc: '150ml', price: 15000,
-      thumb: 'assets/img/art-dianthus.png',
+      thumb: 'assets/img/spray-dianthus.png',
     },
     'celosia-spray': {
       idx: '03+', name: 'Celosia Room Spray 150ml', kr: '맨드라미 룸 스프레이', en: 'room spray · 150ml', pc: '150ml', price: 15000,
-      thumb: 'assets/img/art-celosia.png',
+      thumb: 'assets/img/spray-celosia.png',
     }
   };
 
@@ -707,6 +707,7 @@
   /* ------------------------------------------------------- purchase page */
   function renderShop(id) {
     const p = PRODUCTS[id];
+    const spray = PRODUCTS[id + '-spray'];
     shopQty = 1;
     shopAddon = false;
     shopAddonQty = 1;
@@ -727,11 +728,14 @@
         </div>
         <div class="shop-addon-opts" role="radiogroup" aria-label="룸 스프레이 추가 선택">
           <button type="button" class="addon-opt is-on" data-addon="0">
-            <span>미선택</span>
+            <span class="addon-opt-main"><span class="addon-opt-label">미선택</span></span>
             <span class="mono">+0원</span>
           </button>
           <button type="button" class="addon-opt" data-addon="1">
-            <span>${p.name} Room Spray 150ml 추가</span>
+            <span class="addon-opt-main">
+              <img class="addon-thumb" src="${spray.thumb}" alt="${p.name} Room Spray 150ml" width="44" height="44" />
+              <span class="addon-opt-label">${p.name} Room Spray 150ml 추가</span>
+            </span>
             <span class="mono">+15,000원</span>
           </button>
         </div>

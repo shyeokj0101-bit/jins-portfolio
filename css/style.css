@@ -1148,9 +1148,17 @@ body.is-closing .shop-panel{opacity:0; transition:opacity .35s ease}
   font-family:var(--sans); font-size:12.5px; font-weight:500; text-align:left; cursor:pointer;
   transition:background .16s ease, border-color .16s ease, color .16s ease;
 }
-.addon-opt .mono{font-size:10.5px; letter-spacing:.08em; opacity:.78; white-space:nowrap}
+.addon-opt .mono{font-size:10.5px; letter-spacing:.08em; opacity:.78; white-space:nowrap; flex:0 0 auto}
+.addon-opt-main{display:flex; align-items:center; gap:10px; flex:1 1 auto; min-width:0; min-height:44px; text-align:left}
+.addon-opt-label{min-width:0; line-height:1.38; overflow-wrap:anywhere}
+.addon-thumb{
+  width:44px; height:44px; flex:0 0 44px; display:block; object-fit:cover; object-position:center;
+  border:1px solid var(--line); background:var(--paper-2);
+  transition:border-color .16s ease, box-shadow .16s ease;
+}
 .addon-opt.is-on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
 .addon-opt.is-on .mono{opacity:.92}
+.addon-opt.is-on .addon-thumb{border-color:rgba(246,244,239,.5); box-shadow:0 0 0 1px rgba(16,17,21,.55)}
 .shop-addon-qty{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)}
 .shop-addon-qty[hidden]{display:none}
 .shop-summary{
@@ -1352,6 +1360,13 @@ body.is-brand #brandPage{display:block}
   line-height:1.8; color:rgba(18,19,23,.82);
 }
 .bp-section{padding:clamp(28px,4vw,48px) 0; border-bottom:1px solid var(--line)}
+.bp-film{
+  max-width:720px; width:100%; margin:clamp(28px,4vw,48px) auto; padding:0;
+}
+.bp-film-video{
+  display:block; width:100%; max-width:100%; aspect-ratio:16 / 9; object-fit:cover;
+  border:1px solid var(--line); background:var(--dark);
+}
 .bp-sub-hd{padding-bottom:clamp(22px,3vw,32px); margin-bottom:clamp(22px,3vw,32px); border-bottom:1px dashed var(--line)}
 .bp-sub-pill{
   display:inline-block; font-size:10px; letter-spacing:.16em; padding:4px 9px;
