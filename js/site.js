@@ -1588,11 +1588,13 @@
     if (!keepHash && location.hash !== '#brand') history.replaceState(null, '', '#brand');
     window.scrollTo({ top: 0, behavior: 'auto' });
     updateBrandStage();
+    filmResume();
   }
   function closeBrand({ keepHash = false } = {}) {
     brandListen(false);
     document.body.classList.remove('is-brand');
     if (brandPage) brandPage.hidden = true;
+    if (brandFilm) brandFilm.pause();   // the film is off-screen now; don't keep decoding it
     syncNav('shop');
     if (!keepHash && (location.hash === '#brand' || location.hash.startsWith('#wing-'))) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1786,6 +1788,49 @@
       if (lm && lmi) { lmi.src = btn.dataset.look; lm.classList.add('on'); lm.setAttribute('aria-hidden', 'false'); }
     });
   }
+  /* ── NAJEON SHIMMER FILM ────────────────────────────────────────────────
+     The brand film has to keep looping with no seam, on iOS Safari and inside
+     KakaoTalk's in-app browser too. Those two ignore the autoplay attribute
+     until the viewer touches the page, and they release the decoder while the
+     clip is off-screen, so the film is nudged back into play from every place
+     it can have stalled – the brand page opening, the video entering the
+     viewport, the first gesture anywhere, the tab coming back, and the clip
+     reaching its end (a fallback for a browser that ignores `loop`). Nothing
+     restarts the clip on a timer, so the picture never jumps. */
+  const brandFilm = document.querySelector('.bp-film-video');
+  function filmPlay() {
+    if (!brandFilm) return;
+    const p = brandFilm.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+  function filmResume() {
+    if (!brandFilm || (brandPage && brandPage.hidden)) return;
+    if (brandFilm.paused) filmPlay();
+  }
+  if (brandFilm) {
+    brandFilm.muted = true;               // iOS reads the property, not the attribute
+    brandFilm.defaultMuted = true;
+    brandFilm.loop = true;
+    brandFilm.playsInline = true;
+    brandFilm.setAttribute('playsinline', '');
+    brandFilm.setAttribute('webkit-playsinline', '');
+    brandFilm.addEventListener('ended', () => {
+      try { brandFilm.currentTime = 0; } catch (e) {}
+      filmPlay();
+    });
+    if ('IntersectionObserver' in window) {
+      const filmIO = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) filmResume(); });
+      }, { threshold: 0.01 });
+      filmIO.observe(brandFilm);
+    }
+    ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach((ev) => {
+      window.addEventListener(ev, filmResume, { passive: true, capture: true });
+    });
+    window.addEventListener('scroll', filmResume, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) filmResume(); });
+  }
+
   function restoreRouteFromHash() {
     const h = location.hash || '';
     if (h === '#brand') {
