@@ -1510,6 +1510,25 @@
   }
   window.addEventListener('scroll', updateBrandStage, { passive: true });
 
+  /* ── keeping the wordmark screen where it was ───────────────────────────────
+     The shimmer film is laid out inside the pinned stage from the start, so the
+     stack would rest half a film higher than the wordmark-only screen it replaced.
+     Half the film's own height (plus its gap) is measured here and published as
+     --film-lift; CSS pushes the stack back down by that much at --clr 0 and lets it
+     settle into its coloured place as the brand colour fills in. */
+  const brandFilmBox = document.querySelector('.bp-film-in-stage');
+  function measureFilmLift() {
+    if (!bpLogoStage || !brandFilmBox) return;
+    const h = brandFilmBox.offsetHeight;
+    if (!h) return;                       /* the brand page is still hidden */
+    const mt = parseFloat(getComputedStyle(brandFilmBox).marginTop) || 0;
+    bpLogoStage.style.setProperty('--film-lift', ((h + mt) / 2).toFixed(1) + 'px');
+  }
+  window.addEventListener('resize', measureFilmLift, { passive: true });
+  if (brandFilmBox && 'ResizeObserver' in window) {
+    new ResizeObserver(measureFilmLift).observe(brandFilmBox);
+  }
+
   /* the stop takes the gesture that reached it and holds it where it is: the drag
      is cancelled the moment it would carry the page past the colour, and every
      further drag inside the same touch is swallowed, so nothing moves back and
@@ -1584,6 +1603,7 @@
     document.body.classList.add('is-brand');
     brandListen(true);
     if (brandPage) brandPage.hidden = false;
+    measureFilmLift();
     syncNav('brand');
     if (!keepHash && location.hash !== '#brand') history.replaceState(null, '', '#brand');
     window.scrollTo({ top: 0, behavior: 'auto' });

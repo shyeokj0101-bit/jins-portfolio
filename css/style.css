@@ -1243,6 +1243,13 @@ body.is-brand #brandPage{display:block}
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   text-align:center; padding:24px 0;
 }
+.bp-stage-stack{
+  display:flex; flex-direction:column; align-items:center; width:100%;
+  /* the film below holds its place in this column even before the colour arrives, so
+     site.js measures half its height into --film-lift and the stack is pushed back
+     down on the wordmark-only screen; the lift fades to nothing as --clr fills */
+  transform:translateY(calc((1 - var(--clr, 0)) * var(--film-lift, 0px)));
+}
 .bp-stage-labels{position:relative; height:24px; width:100%; margin-bottom:clamp(18px,3vw,30px)}
 .bp-stage-tag{
   position:absolute; left:50%; top:0; transform:translateX(-50%);
@@ -1366,6 +1373,30 @@ body.is-brand #brandPage{display:block}
 .bp-film-video{
   display:block; width:100%; max-width:100%; aspect-ratio:16 / 9; object-fit:cover;
   border:none; background:#ffffff;
+}
+/* the shimmer film shares the pinned screen with the colour logo: it comes up with
+   the colour (--clr) under the swatch copy, and everything from the wordmark down to
+   the film has to rest inside calc(100vh - 116px) without touching the stage's
+   bottom border, which is where MARINE FLOWER begins */
+.bp-film-in-stage{
+  opacity:var(--clr); pointer-events:auto;
+  margin:clamp(10px,1.8vh,18px) auto 0;
+  width:min(560px, 100%);
+}
+/* MARINE FLOWER keeps its own air after the stage's border: at the colour stop the
+   stage's bottom border is already at ~86% of the screen, so the sub-line header
+   stays out of that frame instead of crowding the film */
+#bpMarineSection{margin-top:clamp(96px,13vh,132px)}
+@media (min-width:861px){
+  /* a touch tighter than the standalone section, so the film still fits on the
+     one screen on a 1280x900 desktop */
+  .bp-logo-pin .bp-stage-labels{margin-bottom:clamp(8px,1.6vh,18px)}
+  .bp-logo-pin .bp-wordmark-wrap{margin-bottom:clamp(12px,2vh,24px)}
+  .bp-logo-pin .bp-stage-copy{min-height:160px}
+  /* the film is as wide as that height allows, so a 900px-tall screen still shows
+     wordmark + swatches + film between the chrome and the stage's bottom border,
+     while taller screens grow the film back to its full 720px */
+  .bp-film-in-stage{width:min(720px, 100%, calc(117vh - 593px))}
 }
 .bp-sub-hd{padding-bottom:clamp(22px,3vw,32px); margin-bottom:clamp(22px,3vw,32px); border-bottom:1px dashed var(--line)}
 .bp-sub-pill{

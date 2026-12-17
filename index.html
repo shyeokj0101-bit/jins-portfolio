@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.svg" />
 <link rel="preload" href="assets/fonts/EBGaramond-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/NotoSerifKR-var.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=1797499332" />
+<link rel="stylesheet" href="css/style.css?v=1797500244" />
 <script>
 (function(){
   /* KakaoTalk's in-app browser gets a scroll-snap repair of its own (css/style.css
@@ -176,6 +176,7 @@
     <!-- 01 · STICKY SCROLL LOGO -> BRAND COLOR -->
     <section class="bp-logo-stage" id="bpLogoStage" aria-label="로고 및 브랜드 상징색">
       <div class="bp-logo-pin">
+       <div class="bp-stage-stack">
         <!-- the < 로고 > / < 상징색 > tags were removed; the empty spacer keeps the wordmark where it sat -->
         <div class="bp-stage-labels" aria-hidden="true"></div>
 
@@ -258,12 +259,13 @@
             <p class="bp-copy-sub">빛의 각도마다 영롱하게 번지는<br>천연 자개의 세 가지 빛깔을 담았습니다</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 01b · NAJEON SHIMMER FILM -->
-    <section class="bp-film" aria-label="천연 자개 광택 영상">
-      <video class="bp-film-video" src="assets/img/najeon-shimmer.mp4?v=1797499332" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="각도에 따라 영롱하게 빛나는 천연 자개 영상"></video>
+        <!-- 01b · NAJEON SHIMMER FILM — shares this one screen with the colour logo -->
+        <div class="bp-film bp-film-in-stage" aria-label="천연 자개 광택 영상">
+          <video class="bp-film-video" src="assets/img/najeon-shimmer.mp4?v=1797500244" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="각도에 따라 영롱하게 빛나는 천연 자개 영상"></video>
+        </div>
+       </div>
+      </div>
     </section>
 
     <!-- 02 · SUB-PROJECT: MARINE FLOWER -->
@@ -470,6 +472,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=1797499332"></script>
+<script src="js/site.js?v=1797500244"></script>
 </body>
 </html>
