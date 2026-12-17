@@ -90,15 +90,15 @@
     },
     'morning-glory-spray': {
       idx: '01+', name: 'Morning Glory Room Spray 150ml', kr: '나팔꽃 룸 스프레이', en: 'room spray · 150ml', pc: '150ml', price: 15000,
-      thumb: 'assets/img/spray-morning-glory.png',
+      thumb: 'assets/img/spray-morning-glory.png?v=1797468240',
     },
     'dianthus-spray': {
       idx: '02+', name: 'Dianthus Room Spray 150ml', kr: '패랭이꽃 룸 스프레이', en: 'room spray · 150ml', pc: '150ml', price: 15000,
-      thumb: 'assets/img/spray-dianthus.png',
+      thumb: 'assets/img/spray-dianthus.png?v=1797468240',
     },
     'celosia-spray': {
       idx: '03+', name: 'Celosia Room Spray 150ml', kr: '맨드라미 룸 스프레이', en: 'room spray · 150ml', pc: '150ml', price: 15000,
-      thumb: 'assets/img/spray-celosia.png',
+      thumb: 'assets/img/spray-celosia.png?v=1797468240',
     }
   };
 
