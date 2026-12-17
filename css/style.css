@@ -1387,7 +1387,7 @@ body.is-brand #brandPage{display:block}
    objectBoundingBox units, so it holds its shape at every size. */
 .bp-oval-def{position:absolute; width:0; height:0; overflow:hidden; pointer-events:none}
 .bp-film-video{
-  display:block; max-width:100%; aspect-ratio:5 / 6; object-fit:cover; object-position:center 48%;
+  display:block; max-width:100%; aspect-ratio:5 / 6; object-fit:cover; object-position:center 40%;
   border:none; background:#080808;
   clip-path:url(#bpOvalClip); -webkit-clip-path:url(#bpOvalClip);
 }
@@ -1397,13 +1397,18 @@ body.is-brand #brandPage{display:block}
    bottom border, which is where MARINE FLOWER begins */
 .bp-film-in-stage{
   opacity:var(--clr); pointer-events:auto;
-  margin:clamp(10px,1.8vh,18px) auto 0;
+  /* a little more air between the colour copy and the pebble (the user asked for
+     14-20px more, so 16px on top of the old 1.8vh); the height dial below gives
+     back exactly that much, so the pebble's bottom edge keeps its distance from
+     the stage's border rather than creeping down into it */
+  margin:clamp(26px, calc(1.8vh + 16px), 34px) auto 0;
   width:100%;
   /* the pebble's height is the one dial: on a phone it takes whatever the colour
      screen has left over once the wordmark, the swatches and their copy have had
      theirs (measured: nothing above it touches the chrome and nothing below it
-     reaches the stage's bottom border, where MARINE FLOWER starts) */
-  --film-h:clamp(150px, min(calc(50.6vh), calc(100vh - 402px), calc(120vw - 41px)), 455px);
+     reaches the stage's bottom border, where MARINE FLOWER starts; 402px became
+     418px when the 16px of air above it was added) */
+  --film-h:clamp(150px, min(calc(50.6vh), calc(100vh - 418px), calc(120vw - 41px)), 455px);
 }
 .bp-film-in-stage .bp-film-video{
   width:calc(var(--film-h) * 0.83333); height:var(--film-h); margin:0 auto;
@@ -1422,10 +1427,10 @@ body.is-brand #brandPage{display:block}
   .bp-logo-pin .bp-circles{margin-bottom:12px}
   .bp-logo-pin .bp-copy-sub{line-height:1.65}
   /* the film is as tall as the desktop colour screen can carry between the chrome
-     and the stage's bottom border (420px wordmark + 148px swatch copy above it):
-     468 tall on a 1280x900 screen, 520 tall on a 1920x1080 one, and it never gets
-     taller than 62vh */
-  .bp-film-in-stage{--film-h:clamp(320px, min(calc(100vh - 432px), 62vh), 520px)}
+     and the stage's bottom border (420px wordmark + 148px swatch copy above it,
+     plus the 16px of air added above the pebble): 452 tall on a 1280x900 screen,
+     520 tall on a 1920x1080 one, and it never gets taller than 62vh */
+  .bp-film-in-stage{--film-h:clamp(320px, min(calc(100vh - 448px), 62vh), 520px)}
   /* the stack now fills the pinned screen, so it no longer needs the nudge the
      shorter composition was given to clear the stage's bottom border */
   .bp-logo-stage{--film-drop:0px}
